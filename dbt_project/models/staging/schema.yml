@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_categories
+    description: "Mô hình này trích xuất dữ liệu danh mục từ nguồn dữ liệu raw categories. Nó chứa ID và tên của các danh mục sản phẩm."
+    meta:
+      owner: "data_team"
+      sensitivity: "public"
+    columns:
+      - name: category_id
+        description: "Mã định danh duy nhất cho danh mục sản phẩm."
+        meta:
+          data_type: "integer"
+          sensitivity: "public"
+        tests:
+          - not_null
+          - unique
+      - name: category_name
+        description: "Tên của danh mục sản phẩm."
+        meta:
+          data_type: "string"
+          sensitivity: "public"
+        tests:
+          - not_null
+
+ 

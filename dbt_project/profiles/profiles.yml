@@ -1,0 +1,12 @@
+my_project:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: 172.17.90.120   # IP của Postgres bên ngoài
+      user: postgres
+      password: postgres
+      port: 5432            # port Postgres bên ngoài
+      dbname: postgres
+      schema: public
+      threads: 4
