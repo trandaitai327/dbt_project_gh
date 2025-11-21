@@ -1,0 +1,250 @@
+Step;WC name adj;WC name group;Xanh;Vàng;??
+1. CH?A VÀO S?N XU?T;CNC IN;2. PREPARATION;12;10;9
+1. CH?A VÀO S?N XU?T;Planning IN;1. PLAN;null;null;null
+1. CH?A VÀO S?N XU?T;Planning OUT;1. PLAN;null;null;null
+1. CH?A VÀO S?N XU?T;Serve Stones IN;2. PREPARATION;12;10;9
+1. CH?A VÀO S?N XU?T;Serve Stones OUT;2. PREPARATION;12;10;9
+1. CH?A VÀO S?N XU?T;Waiting CNC;2. PREPARATION;12;10;9
+1. CH?A VÀO S?N XU?T;Waiting Wax;2. PREPARATION;12;10;9
+2. X??NG TSX;Casting IN;6. CASTING;7;6;5
+2. X??NG TSX;Casting OUT;6. CASTING;7;6;5
+2. X??NG TSX;Cut carot IN;6. CASTING;7;6;5
+2. X??NG TSX;Cut carot OUT;6. CASTING;7;6;5
+2. X??NG TSX;Recasting;15. ISSUES;6;5;4
+3. ??NG B?;Serve Findings Missing;7. SYNC 2;8;7;6
+3. ??NG B?;Serve Metal OUT;7. SYNC 2;7;6;5
+3. ??NG B?;Serve Metal OUT Exchange;7. SYNC 2;7;6;5
+2. X??NG TSX;Serve Stones Missing;15. ISSUES;8;7;6
+2. X??NG TSX;Serve Stones return Missing;15. ISSUES;8;7;6
+2. X??NG TSX;Waiting Adjust mould;15. ISSUES;12;10;9
+2. X??NG TSX;Waiting Casting;6. CASTING;7;6;5
+2. X??NG TSX;Waiting Casting tree;6. CASTING;8;7;6
+3. ??NG B?;Waiting Order MF;5. ORDER MF;7;6;5
+3. ??NG B?;Waiting Serve Metal;7. SYNC 2;7;6;5
+2. X??NG TSX;Wax IN;3. WAX;8;7;6
+2. X??NG TSX;Wax OUT;3. WAX;8;7;6
+3. X??NG S?N XU?T;Barreling 4 IN;13. POLISHING;4;3;2
+3. X??NG S?N XU?T;Barreling 4 OUT;13. POLISHING;4;3;2
+3. X??NG S?N XU?T;Bombing IN;8. FILLING;6;5;4
+3. X??NG S?N XU?T;Bombing OUT;8. FILLING;6;5;4
+3. X??NG S?N XU?T;Dia Cut IN;10. DIA CUT;6;5;4
+3. X??NG S?N XU?T;Dia Cut OUT;10. DIA CUT;6;5;4
+3. X??NG S?N XU?T;Electropolishing IN;13. POLISHING;4;3;2
+3. X??NG S?N XU?T;Electropolishing OUT;13. POLISHING;4;3;2
+3. X??NG S?N XU?T;Filling IN;8. FILLING;6;5;4
+3. X??NG S?N XU?T;Filling OUT;8. FILLING;6;5;4
+3. X??NG S?N XU?T;Lacquer IN;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Lacquer OUT;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Pearl IN;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Platting IN;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Platting OUT;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Polishing IN;13. POLISHING;4;3;2
+3. X??NG S?N XU?T;Polishing OUT;13. POLISHING;4;3;2
+3. X??NG S?N XU?T;Pre platting IN;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Pre platting OUT;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Pre Sold Laser IN;8. FILLING;6;5;4
+3. X??NG S?N XU?T;Pre Sold Laser OUT;8. FILLING;6;5;4
+3. X??NG S?N XU?T;Quarlty control 3 IN;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Quarlty control 3 OUT;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Quarlty control 4 IN;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Quarlty control 4 OUT;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Repair Filling IN;8. FILLING;6;5;4
+3. X??NG S?N XU?T;Repair Filling OUT;8. FILLING;6;5;4
+3. X??NG S?N XU?T;Repair PLAT IN;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Repair Polishing IN;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Repair Polishing OUT;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Repair QC IN;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Repair QC OUT;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Repair Setting IN;11. SETTING;5;4;3
+3. X??NG S?N XU?T;Repair Stamping OUT;11. SETTING;5;4;3
+3. ??NG B?;Serve Findings IN;7. SYNC 2;7;5;4
+3. ??NG B?;Serve Findings OUT;7. SYNC 2;7;5;4
+3. ??NG B?;Serve Findings return IN;7. SYNC 2;7;5;4
+3. ??NG B?;Serve Findings return OUT;7. SYNC 2;7;5;4
+3. ??NG B?;Serve Findings return OUT Exchange;7. SYNC 2;7;5;4
+3. X??NG S?N XU?T;Serve Stones return IN;11. SETTING;5;4;3
+3. X??NG S?N XU?T;Serve Stones return OUT;11. SETTING;5;4;3
+3. X??NG S?N XU?T;Setting IN;11. SETTING;5;4;3
+3. X??NG S?N XU?T;Setting OUT;11. SETTING;5;4;3
+3. X??NG S?N XU?T;Sold laser IN;12. ASSEMBLING;4;3;2
+3. X??NG S?N XU?T;Sold laser OUT;12. ASSEMBLING;4;3;2
+3. X??NG S?N XU?T;Soldering IN;12. ASSEMBLING;4;3;2
+3. X??NG S?N XU?T;Soldering OUT;12. ASSEMBLING;4;3;2
+3. X??NG S?N XU?T;Stamping IN;8. FILLING;6;5;4
+3. X??NG S?N XU?T;Stamping OUT;8. FILLING;6;5;4
+3. X??NG S?N XU?T;Stone check IN;11. SETTING;5;4;3
+3. X??NG S?N XU?T;Stone check OUT;11. SETTING;5;4;3
+3. X??NG S?N XU?T;Waiting Bombing;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Waiting Dia Cut;10. DIA CUT;6;5;4
+3. X??NG S?N XU?T;Waiting Dia Cut Exchange;10. DIA CUT;6;5;4
+3. X??NG S?N XU?T;Waiting Filling;8. FILLING;6;5;4
+3. X??NG S?N XU?T;Waiting Polishing;13. POLISHING;4;3;2
+3. X??NG S?N XU?T;Waiting Quarlty control 3;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Waiting Quarlty control 4;14. FINISHING;3;2;1
+3. X??NG S?N XU?T;Waiting Recasting;15. ISSUES;6;5;4
+3. X??NG S?N XU?T;Waiting Recasting Exchange;15. ISSUES;6;5;4
+3. X??NG S?N XU?T;Waiting Sold laser;12. ASSEMBLING;4;3;2
+3. X??NG S?N XU?T;Waiting Soldering;12. ASSEMBLING;4;3;2
+3. X??NG S?N XU?T;Waiting Stamping;8. FILLING;6;5;4
+4. ?ÓNG GÓI;Packing IN;16. PACKING;null;null;null
+3. X??NG S?N XU?T;Barreling 4 OUT Exchange;8. FILLING;6;5;4
+3. X??NG S?N XU?T;Bombing OUT Exchange;8. FILLING;6;5;4
+2. X??NG TSX;Waiting Cancel;15. ISSUES;null;null;null
+3. X??NG S?N XU?T;Waiting Filling Exchange;8. FILLING;6;5;4
+3. X??NG S?N XU?T;Assembling Clasp IN;8. FILLING;6;5;4
+3. X??NG S?N XU?T;Diamond cut IN;8. FILLING;6;5;4
+3. X??NG S?N XU?T;Waiting Diamond cut;8. FILLING;6;5;4
+2. X??NG TSX;Waiting Information;15. ISSUES;10;8;7
+2. X??NG TSX;Wax setting OUT;3. WAX;8;7;6
+3. X??NG SX;Assembling IN;12. ASSEMBLING;4;3;2
+3. X??NG SX;Assembling OUT;12. ASSEMBLING;4;3;2
+3. X??NG SX;Barreling IN;13. POLISHING;4;3;2
+3. X??NG SX;Barreling OUT;13. POLISHING;4;3;2
+3. X??NG SX;CST IN;9. CST;6;5;4
+3. X??NG SX;CST OUT;9. CST;6;5;4
+3. X??NG SX;Diamond cut OUT;8. FILLING;6;5;4
+3. X??NG SX;Glueing IN;14. FINISHING;3;2;1
+3. X??NG SX;Glueing OUT;14. FINISHING;3;2;1
+3. X??NG SX;Stone Checking IN;11. SETTING;5;4;3
+3. X??NG SX;Stone checking OUT;11. SETTING;5;4;3
+3. X??NG SX;Waiting Assembling;12. ASSEMBLING;4;3;2
+3. X??NG SX;Waiting Platting;14. FINISHING;3;2;1
+2. X??NG TSX;Waiting Wax setting;3. WAX;8;7;6
+2. X??NG TSX;Wax injection IN;3. WAX;8;7;6
+2. X??NG TSX;Wax setting IN;3. WAX;8;7;6
+3. X??NG SX;Repair Setting OUT;11. SETTING;5;4;3
+3. X??NG SX;Repair Stamping IN;8. FILLING;6;5;4
+2. X??NG TSX;Adjust mould IN;15. ISSUES;12;10;9
+3. ??NG B?;Order MF IN;5. ORDER MF;7;6;5
+3. X??NG SX;Waiting CST;9. CST;5;4;3
+2. X??NG TSX;Waiting Wax injection;3. WAX;8;7;6
+2. X??NG TSX;Wax injection OUT;3. WAX;8;7;6
+2. X??NG TSX;Wax tree IN;3. WAX;8;7;6
+2. X??NG TSX;Wax tree OUT;3. WAX;8;7;6
+2. X??NG TSX;2D;2. PREPARATION;;;
+2. X??NG TSX;3D;2. PREPARATION;;;
+2. X??NG TSX;Adding Casting;6. CASTING;;;
+2. X??NG TSX;Adjust mould;15. ISSUES;;;
+3. X??NG SX;Assembling;12. ASSEMBLING;;;
+3. X??NG SX;Assembling Clasp;12. ASSEMBLING;;;
+3. X??NG SX;Assembling Exchange;12. ASSEMBLING;;;
+3. X??NG SX;Barreling;13. POLISHING;;;
+3. X??NG SX;Barreling Exchange;13. POLISHING;;;
+3. X??NG SX;Bombing Exchange;9. CST;;;
+3. X??NG SX;Cancel;15. ISSUES;;;
+2. X??NG TSX;Casting;6. CASTING;;;
+2. X??NG TSX;CNC;2. PREPARATION;;;
+3. X??NG SX;CST;9. CST;;;
+3. X??NG SX;CST Exchange;9. CST;;;
+3. X??NG SX;Cut carot;6. CASTING;;;
+3. X??NG SX;Diamond cut;8. FILLING;;;
+3. X??NG SX;Diamond cut Exchange;8. FILLING;;;
+3. X??NG SX;Electropolishing;13. POLISHING;;;
+3. X??NG SX;Filling;8. FILLING;;;
+3. X??NG SX;Filling Exchange;8. FILLING;;;
+3. X??NG SX;Glueing;14. FINISHING;;;
+3. X??NG SX;Glueing Exchange;14. FINISHING;;;
+3. X??NG SX;Information;15. ISSUES;;;
+3. X??NG SX;Information Exchange;15. ISSUES;;;
+3. X??NG SX;Lacquer;14. FINISHING;;;
+3. X??NG SX;Lacquer Exchange;14. FINISHING;;;
+3. ??NG B?;Order MF;5. ORDER MF;;;
+4. ?ÓNG GÓI;Packing;16. PACKING;;;
+4. ?ÓNG GÓI;Packing Exchange;16. PACKING;;;
+1. CH?A VÀO S?N XU?T;Planning;1. PLAN;;;
+1. CH?A VÀO S?N XU?T;Planning Exchange;1. PLAN;;;
+3. X??NG SX;Platting;14. FINISHING;;;
+3. X??NG SX;Platting Exchange;14. FINISHING;;;
+3. X??NG SX;Polishing;13. POLISHING;;;
+3. X??NG SX;Polishing Exchange;13. POLISHING;;;
+3. X??NG SX;Pre platting;14. FINISHING;;;
+3. X??NG SX;Pre platting Exchange;14. FINISHING;;;
+3. X??NG SX;Pre Polishing;13. POLISHING;;;
+3. X??NG SX;PreFilling;8. FILLING;;;
+3. X??NG SX;Pricing;14. FINISHING;;;
+3. X??NG SX;Quarlty control 3;14. FINISHING;;;
+3. X??NG SX;Quarlty control 3 Exchange;14. FINISHING;;;
+3. X??NG SX;Quarlty control 4;14. FINISHING;;;
+3. X??NG SX;Quarlty control 4 Exchange;14. FINISHING;;;
+3. X??NG SX;Recasting Exchange;15. ISSUES;;;
+3. X??NG SX;Repair DiaCut;10. DIA CUT;;;
+3. X??NG SX;Repair Filling;8. FILLING;;;
+3. X??NG SX;Repair PLAT;14. FINISHING;;;
+3. X??NG SX;Repair Polishing;13. POLISHING;;;
+3. X??NG SX;Repair Polishing Exchange;13. POLISHING;;;
+3. X??NG SX;Repair QC;14. FINISHING;;;
+3. X??NG SX;Repair QC Exchange;14. FINISHING;;;
+3. X??NG SX;Repair Setting;11. SETTING;;;
+3. X??NG SX;Repair Stamping;8. FILLING;;;
+3. ??NG B?;Serve Findings;7. SYNC 2;;;
+3. ??NG B?;Serve Findings Exchange;7. SYNC 2;;;
+3. ??NG B?;Serve Findings return;7. SYNC 2;;;
+3. ??NG B?;Serve Findings return Exchange;7. SYNC 2;;;
+3. ??NG B?;Serve Metal;7. SYNC 2;;;
+3. ??NG B?;Serve Metal Exchange;7. SYNC 2;;;
+2. X??NG TSX;Serve Stones;2. PREPARATION;;;
+3. X??NG SX;Serve Stones return;11. SETTING;;;
+3. X??NG SX;Setting;11. SETTING;;;
+3. X??NG SX;Setting Exchange;11. SETTING;;;
+3. X??NG SX;Setting finishing;11. SETTING;;;
+3. X??NG SX;Sold laser;12. ASSEMBLING;;;
+2. X??NG TSX;Spure1;6. CASTING;;;
+3. X??NG SX;Stamping;8. FILLING;;;
+3. X??NG SX;Stamping Exchange;8. FILLING;;;
+3. X??NG SX;Stone check;11. SETTING;;;
+3. X??NG SX;Stone Checking;11. SETTING;;;
+3. X??NG SX;Stone checking Exchange;11. SETTING;;;
+1. CH?A VÀO S?N XU?T;Waiting 3D;2. PREPARATION;;;
+3. X??NG SX;Waiting Assembling Clasp;8. FILLING;;;
+3. X??NG SX;Waiting Assembling Exchange;8. FILLING;;;
+3. X??NG SX;Waiting Barreling;13. POLISHING;;;
+3. X??NG SX;Waiting Barreling 4 Exchange;13. POLISHING;;;
+3. X??NG SX;Waiting Cancel Exchange;15. ISSUES;;;
+;Waiting Check sample;;;;
+;Waiting Check sample Exchange;;;;
+;Waiting Close Bag;;;;
+2. X??NG TSX;Waiting Cut Support;6. CASTING;;;
+3. X??NG SX;Waiting Diamond Cut Exchange;8. FILLING;;;
+3. X??NG SX;Waiting Electropolishing;13. POLISHING;;;
+2. X??NG TSX;Waiting Flasking;6. CASTING;;;
+3. X??NG SX;Waiting Glueing;14. FINISHING;;;
+3. X??NG SX;Waiting Information Exchange;15. ISSUES;;;
+3. X??NG SX;Waiting Lacquer;14. FINISHING;;;
+;Waiting Making MF;;;;
+;Waiting Making MF2;;;;
+3. ??NG B?;Waiting Order MF Exchange;7. SYNC 2;;;
+3. X??NG SX;Waiting Platting Exchange;14. FINISHING;;;
+3. X??NG SX;Waiting Polishing Exchange;14. FINISHING;;;
+3. X??NG SX;Waiting Pre platting;14. FINISHING;;;
+3. X??NG SX;Waiting Pre Polishing;14. FINISHING;;;
+3. X??NG SX;Waiting Pricing;14. FINISHING;;;
+;Waiting Proto Filling;;;;
+3. X??NG SX;Waiting Quarlty control 4 Exchange;14. FINISHING;;;
+3. X??NG SX;Waiting Repair DiaCut;10. DIA CUT;;;
+3. X??NG SX;Waiting Repair Filling;8. FILLING;;;
+3. X??NG SX;Waiting Repair PLAT;14. FINISHING;;;
+3. X??NG SX;Waiting Repair Polishing;13. POLISHING;;;
+3. X??NG SX;Waiting Repair QC;14. FINISHING;;;
+3. X??NG SX;Waiting Repair Setting;11. SETTING;;;
+3. X??NG SX;Waiting Repair Stamping;8. FILLING;;;
+;Waiting Sample stock;;;;
+3. ??NG B?;Waiting Serve Findings;7. SYNC 2;;;
+3. ??NG B?;Waiting Serve Findings return;7. SYNC 2;;;
+1. CH?A VÀO S?N XU?T;Waiting Serve Stones;2. PREPARATION;;;
+3. X??NG SX;Waiting Serve Stones return;11. SETTING;;;
+3. X??NG SX;Waiting Setting;11. SETTING;;;
+3. X??NG SX;Waiting Setting finishing;11. SETTING;;;
+;Waiting Stock sketch;;;;
+3. X??NG SX;Waiting Stone Checking;11. SETTING;;;
+2. X??NG TSX;Waiting Wax & Wax Set;3. WAX;8;7;6
+2. X??NG TSX;Waiting Wax Set;3. WAX;8;7;6
+2. X??NG TSX;Wax;3. WAX;8;7;6
+2. X??NG TSX;Wax & Wax Set;3. WAX;8;7;6
+2. X??NG TSX;Wax injection;3. WAX;8;7;6
+2. X??NG TSX;Wax setting;3. WAX;8;7;6
+2. X??NG TSX;Wax tree;3. WAX;8;7;6
+3. X??NG SX;Repair PLAT OUT;14. FINISHING;3;2;1
+1. CH?A VÀO S?N XU?T;3D OUT;2. PREPARATION;12;10;9
+3. ??NG B?;Pre Serve Findings IN;7. SYNC 1;;;
+3. ??NG B?;Pre Serve Findings OUT;7. SYNC 1;;;
+3. ??NG B?;Pre Serve Findings Missing;7. SYNC 1;;;

@@ -7,3 +7,41 @@ sources:
     schema: raw
     tables:
       - name: categories
+      - name: Employee
+      - name: tblViewProductivityFactory
+      - name: HR_tblViewCheckINOut
+      - name: BagHeader
+      - name: BagHistory
+      - name: tblMistake
+      - name: tblMistakeHistory
+      - name: dim_departments  
+      - name: Bagheader2024
+      - name: Baghistory2024
+      - name: Bagheader2025
+      - name: Baghistory2025
+      - name: TblWorkCenter
+      - name: OrderHeader
+      - name: OrderDetail
+      - name: tblFollowCustomerOrder
+      - name: tblCatalog
+      - name: tblItem
+      - name: tblCustomer
+      - name: tblInvoice
+      - name: tblPacking
+      - name: tblItemType
+      - name: viewEmplooyee
+      - name: wc_quan_ly_tien_do
+      - name: wc_name_group_sort
+      - name: HR_tblEmployee
+      - name: MPDMAT
+      - name: MPDOPE
+      - name: tblEfficHeader
+      - name: tblEfficDetail
+      - name: JournalHistory
+      - name: JournalHeader
+      - name: tblEvictionGold
+      - name: tblBagMissingComp
+      - name: JournalHistory2025
+      - name: JournalHeader2025
+      - name: wc_group_proto
+

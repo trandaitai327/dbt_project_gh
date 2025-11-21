@@ -1,0 +1,23 @@
+ProductionProcessID,DepartmentID,DepartmentName,ProductionLineID,ProductionLine,Efficiency,LinkDepartment
+NCNV_CN1,D014,Kho - CN1,PL030,Kho - CN1,No,D014Kho - CN1PL030NCNV_CN1
+NCPT,D034,Thiết Kế,PL079,Thiết Kế,No,D034Thiết KếPL079NCPT
+SX,D004,Đánh Bóng,PL011,Đánh Bóng,No,D004Đánh BóngPL011SX
+SX-XSX,D021,Lắp ráp 1,LRDT,Puk,No,D021PukLRDTSX-XSX
+SX-XSX,D049,Nguội 3,NDT,Pre Sold Lazer,No,D049Pre Sold LazerNDTSX-XSX
+NCPT,D018,Kỹ thuật thiết bị,PL106,Bảo trì,No,D018Bảo trìPL106NCPT
+SX,D016,Kiểm soát Nguyên liệu,PL043,MC SX,No,D016MC SXPL043SX
+SX - DTTN,GANDA -DT,Gắn đá - Đào tạo,GDDT2,Gắn đá trên s.phẩm - ĐT tay nghề 2,No,GANDA -DTGắn đá trên s.phẩm - ĐT tay nghề 2GDDT2SX - DTTN
+SX - DTTN,GANDA -DT,Gắn đá - Đào tạo,GDDTNC,Gắn đá trên s.phẩm - ĐT nâng cao,No,GANDA -DTGắn đá trên s.phẩm - ĐT nâng caoGDDTNCSX - DTTN
+SX - DTTN,LAPRAP-DT,Lắp ráp - Đào tạo,LAZERDT,Lazer - ĐT,No,LAPRAP-DTLazer - ĐTLAZERDTSX - DTTN
+SX - DTTN_TSC,GANDA -DT,Gắn đá - Đào tạo,GDDT1,Gắn đá trên s.phẩm - ĐT,No,GANDA -DTGắn đá trên s.phẩm - ĐTGDDT1SX - DTTN_TSC
+SX-XSX,D004,Đánh Bóng,PL129,Repair QC (Đánh Bóng),Yes,D004Repair QC (Đánh Bóng)PL129SX-XSX
+SX-XSX,D009,Hoàn thiện,PL004,Xi Boom,No,D009Xi BoomPL004SX-XSX
+SX-XSX,D021,Lắp ráp 1,PL122,Lazer,Yes,D021LazerPL122SX-XSX
+SX-XSX,D028,Nguội 2,NST,Nguội Stamp,No,D028Nguội StampNSTSX-XSX
+SX-XSX,T1,Tổ 1,NS1,Nguội Stamp,Yes,T1Nguội StampNS1SX-XSX
+SX-XSX,T2,Tổ 2,Lazer2,Lazer,Yes,T2LazerLazer2SX-XSX
+CNS_TSC,D011,IT - TSC,PL026,IT - TSC,No,D011IT - TSCPL026CNS_TSC
+NCNV_CN1,D007,Hành chính - CN1,PL048,Bảo vệ,No,D007Bảo vệPL048NCNV_CN1
+NCNV_CN1,D007,Hành chính - CN1,PL116,Giao nhận,No,D007Giao nhậnPL116NCNV_CN1
+NCNV_CN1,GDKNC,Giám đốc nội chính,GDNC,Giám đốc nội chính,No,GDKNCGiám đốc nội chínhGDNCNCNV_CN1
+SX-XSX,D004,Đánh Bóng,PL130,Repair QC (Gắn Đá),Yes,D004Repair QC (Gắn Đá)PL130SX-XSX

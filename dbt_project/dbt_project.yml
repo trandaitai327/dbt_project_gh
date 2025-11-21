@@ -2,7 +2,7 @@
 # Name your project! Project names should contain only lowercase characters
 # and underscores. A good package name should reflect your organization's
 # name or the intended use of these models
-name: 'example_dbt_project'
+name: 'dbt_project'
 version: '1.0.0'
 config-version: 2
 
@@ -36,6 +36,27 @@ clean-targets:         # directories to be removed by `dbt clean`
 #    # Config indicated by + and applies to all files under models/example/
 #    example:
 #      +materialized: view
+seeds:
+  dbt_project:
+    +enabled: true
+    +schema: data_seed
+    haohut_dim_worker_team:
+    +column_types: {
+      worker_id: text
+    }
 
 models:
   +tags: "daily"
+  dbt_project:
+    # Config indicated by + and applies to all files under models/example/
+    staging:
+      materialized: view
+    marts:
+      materialized: table
+    core:
+      fact_mistakehistory:
+        +post-hook:
+          - "CREATE INDEX IF NOT EXISTS idx_fact_mistakehistory_bag_number ON core.fact_mistakehistory(bag_number)"
+      dim_bag:
+        +post-hook:
+          - "CREATE INDEX IF NOT EXISTS idx_dim_bag_bag_number ON core.dim_bag(bag_number)"
