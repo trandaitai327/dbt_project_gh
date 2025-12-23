@@ -1,0 +1,44 @@
+services:
+  # Spark Master
+  spark-master:
+    image: spark:3.5.7-scala2.12-java17-ubuntu
+    container_name: spark-master
+    hostname: spark-master
+    env_file: ./containers/spark/spark-master.env
+    command: >
+      bash -c "cp -r /opt/spark/custom-jars/*.jar /opt/spark/jars/ &&
+      /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
+      --host spark-master --port 7077 --webui-port 8080"
+    ports:
+      - "6080:8080"   # Web UI
+      - "7077:7077"   # Master port
+    volumes:
+      - ./containers/spark/jars:/opt/spark/custom-jars
+      - ./logs/spark:/opt/spark/logs
+    networks:
+      - data_platform_net
+
+  # Spark Worker
+  spark-worker:
+    image: spark:3.5.7-scala2.12-java17-ubuntu
+    container_name: spark-worker
+    hostname: spark-worker
+    env_file: ./containers/spark/spark-worker.env
+    command: >
+      bash -c "cp -r /opt/spark/custom-jars/*.jar /opt/spark/jars/ &&
+      /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker
+      spark://spark-master:7077 --cores 4 --memory 8G --webui-port 8081"
+    depends_on:
+      - spark-master
+    ports:
+      - "6081:8081"   # Worker UI
+    volumes:
+      - ./containers/spark/jars:/opt/spark/custom-jars
+      - ./logs/spark:/opt/spark/logs
+    networks:
+      - data_platform_net
+
+# Shared network
+networks:
+  data_platform_net:
+    external: true

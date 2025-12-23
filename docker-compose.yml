@@ -38,31 +38,27 @@
 #
 # Feel free to modify this file to suit your needs.
 ---
-version: '3'
+#version: '3'
 x-airflow-common:
   &airflow-common
   # In order to add custom dependencies or upgrade provider packages you can use your extended image.
   # Comment the image line, place your Dockerfile in the directory where you placed the docker-compose.yaml
   # and uncomment the "build" line below, Then run `docker-compose build` to build the images.
   # image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:2.5.0}
-  build: .
+  build:
+    context: ./containers/airflow
+  env_file: 
+    ./containers/airflow/airflow.env
   environment:
     &airflow-common-env
     AIRFLOW__CORE__EXECUTOR: CeleryExecutor
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
-    # For backward compatibility, with Airflow <2.3
-    AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
     AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres/airflow
-    AIRFLOW__CELERY__BROKER_URL: redis://:@redis:6379/0
-    AIRFLOW__CORE__FERNET_KEY: ''
-    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
-    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
-    AIRFLOW__API__AUTH_BACKENDS: 'airflow.api.auth.backend.basic_auth'
-    _PIP_ADDITIONAL_REQUIREMENTS: ${_PIP_ADDITIONAL_REQUIREMENTS:-}
   volumes:
-    - ./dags:/opt/airflow/dags
-    - ./logs:/opt/airflow/logs
-    - ./plugins:/opt/airflow/plugins
+    - ./src:/opt/airflow/
+    - ./logs/airflow:/opt/airflow/logs
+    - ./dbt_project:/opt/airflow/dbt_project  
+    - ./containers/spark/jars:/opt/spark/custom-jars
   user: "${AIRFLOW_UID:-50000}:0"
   depends_on:
     &airflow-common-depends-on
@@ -70,7 +66,8 @@ x-airflow-common:
       condition: service_healthy
     postgres:
       condition: service_healthy
-
+  networks:
+    - data_platform_net
 services:
   postgres:
     image: postgres:13
@@ -85,7 +82,8 @@ services:
       interval: 5s
       retries: 5
     restart: always
-
+    networks:
+      - data_platform_net
   redis:
     image: redis:latest
     expose:
@@ -96,7 +94,8 @@ services:
       timeout: 30s
       retries: 50
     restart: always
-
+    networks:
+      - data_platform_net
   airflow-webserver:
     <<: *airflow-common
     command: webserver
@@ -112,7 +111,8 @@ services:
       <<: *airflow-common-depends-on
       airflow-init:
         condition: service_completed_successfully
-
+    networks:
+      - data_platform_net
   airflow-scheduler:
     <<: *airflow-common
     command: scheduler
@@ -126,7 +126,8 @@ services:
       <<: *airflow-common-depends-on
       airflow-init:
         condition: service_completed_successfully
-
+    networks:
+      - data_platform_net
   airflow-worker:
     <<: *airflow-common
     command: celery worker
@@ -147,7 +148,8 @@ services:
       <<: *airflow-common-depends-on
       airflow-init:
         condition: service_completed_successfully
-
+    networks:
+      - data_platform_net
   airflow-triggerer:
     <<: *airflow-common
     command: triggerer
@@ -161,7 +163,8 @@ services:
       <<: *airflow-common-depends-on
       airflow-init:
         condition: service_completed_successfully
-
+    networks:
+      - data_platform_net
   airflow-init:
     <<: *airflow-common
     entrypoint: /bin/bash
@@ -169,20 +172,6 @@ services:
     command:
       - -c
       - |
-        function ver() {
-          printf "%04d%04d%04d%04d" $${1//./ }
-        }
-        airflow_version=$$(AIRFLOW__LOGGING__LOGGING_LEVEL=INFO && gosu airflow airflow version)
-        airflow_version_comparable=$$(ver $${airflow_version})
-        min_airflow_version=2.2.0
-        min_airflow_version_comparable=$$(ver $${min_airflow_version})
-        if (( airflow_version_comparable < min_airflow_version_comparable )); then
-          echo
-          echo -e "\033[1;31mERROR!!!: Too old Airflow version $${airflow_version}!\e[0m"
-          echo "The minimum Airflow version supported: $${min_airflow_version}. Only use this or higher!"
-          echo
-          exit 1
-        fi
         if [[ -z "${AIRFLOW_UID}" ]]; then
           echo
           echo -e "\033[1;33mWARNING!!!: AIRFLOW_UID not set!\e[0m"
@@ -231,15 +220,16 @@ services:
     # yamllint enable rule:line-length
     environment:
       <<: *airflow-common-env
-      _AIRFLOW_DB_UPGRADE: 'true'
+      _AIRFLOW_DB_MIGRATE: 'true'
       _AIRFLOW_WWW_USER_CREATE: 'true'
       _AIRFLOW_WWW_USER_USERNAME: ${_AIRFLOW_WWW_USER_USERNAME:-airflow}
       _AIRFLOW_WWW_USER_PASSWORD: ${_AIRFLOW_WWW_USER_PASSWORD:-airflow}
       _PIP_ADDITIONAL_REQUIREMENTS: ''
     user: "0:0"
     volumes:
-      - .:/sources
-
+      - ./src:/sources
+    networks:
+      - data_platform_net
   airflow-cli:
     <<: *airflow-common
     profiles:
@@ -252,7 +242,8 @@ services:
       - bash
       - -c
       - airflow
-
+    networks:
+      - data_platform_net
   # You can enable flower by adding "--profile flower" option e.g. docker-compose --profile flower up
   # or by explicitly targeted on the command line e.g. docker-compose up flower.
   # See: https://docs.docker.com/compose/profiles/
@@ -273,19 +264,27 @@ services:
       <<: *airflow-common-depends-on
       airflow-init:
         condition: service_completed_successfully
+    networks:
+      - data_platform_net
 
   postgres-sakila:
     image: frantiseks/postgres-sakila
     expose:
       - "5433"
     ports:
-      - '5433:5433'
+      - '5434:5433'
     command: -p 5433
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - data_platform_net
 
 volumes:
   postgres-db-volume:
+
+networks:
+  data_platform_net:
+    external: true

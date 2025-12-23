@@ -44,9 +44,9 @@ with bagheader as (
         'BagHeader' as source,
         'WIP' as is_in_bagheader
     from {{ source('raw','BagHeader') }}
-    where "Origin" = 'SalesOrder'
+    where "Origin" = 'SalesOrder' and "CustomerCode" not in ('SAMPLE', 'NEW SAMPLE', 'SIP')
 
-    union all
+    union all 
 
     -- BagHeader 2025
     select
@@ -92,9 +92,9 @@ with bagheader as (
         'BagHeader2025' as source,
         'Done' as is_in_bagheader
     from {{ source('raw','Bagheader2025') }}
-    where "Origin" = 'SalesOrder'
+    where "Origin" = 'SalesOrder' and "CustomerCode" not in ('SAMPLE', 'NEW SAMPLE', 'SIP')
 
-    union all
+    union all 
 
     -- BagHeader 2024
     select
@@ -140,14 +140,28 @@ with bagheader as (
         'BagHeader2024' as source,
         'Done' as is_in_bagheader
     from {{ source('raw','Bagheader2024') }}
-    where "Origin" = 'SalesOrder'
+    where "Origin" = 'SalesOrder' and "CustomerCode" not in ('SAMPLE', 'NEW SAMPLE', 'SIP')
+),
+
+bagheader_rn as (
+	select 
+		row_number() over (
+			partition by bag_number
+			order by last_job_date desc
+		) as rn,
+		*
+	from bagheader
 )
+
 
 select
     bh.*,
     --'OrderType' as order_type
     oh."OrderType" as order_type
-from bagheader bh
+from bagheader_rn bh
 left join {{ source('raw','OrderHeader') }} oh
     on bh.order_number = oh."OrderID"
+where bh.rn = 1
+
+
 

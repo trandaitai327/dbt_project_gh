@@ -1,3 +1,3 @@
 select 
     *
-from {{ref('haohut_dim_worker_team')}}
+from {{ref('haohut_stg_worker_team')}}

@@ -1,3 +1,15 @@
+{{ config(
+    materialized = 'incremental',
+    unique_key = ['bag_number', 'bag_line'],
+
+    indexes=[
+        {'columns': ['bag_number'], 'type': 'btree'},
+        {'columns': ['bag_number', 'wc_name_adj', 'date_in'], 'type': 'btree'},
+        {'columns': ['date_in'], 'type': 'btree'}
+    ]
+) }}
+
+
 with baghistory as (
 
     -- BagHistory chính
@@ -76,7 +88,7 @@ with baghistory as (
     from {{ source('raw','Baghistory2025') }} bh
     inner join {{ source('raw','Bagheader2025') }} bhh
         on upper(bh."BagNumber") = upper(bhh."BagNumber")
-    where bhh."Origin" = 'SalesOrder'
+    where bhh."Origin" = 'SalesOrder' and DATE_PART('year', "DateIn") = 2025
 
 
 
@@ -117,7 +129,7 @@ with baghistory as (
     from {{ source('raw','Baghistory2024') }} bh
     inner join {{ source('raw','Bagheader2024') }} bhh
         on upper(bh."BagNumber") = upper(bhh."BagNumber")
-    where bhh."Origin" = 'SalesOrder'
+    where bhh."Origin" = 'SalesOrder'  and DATE_PART('year', "DateIn") = 2024 -- có các trường hợp oulier trong source, vd: BagNumber '4264493A', '4244547A', '4244213A'
   
 )
 
@@ -151,3 +163,11 @@ select
 
 
 from baghistory
+{% if is_incremental() %}
+    -- Lấy date_in lớn nhất trong bảng hiện tại
+    -- Trừ đi 3 ngày để tránh late-arriving data
+    WHERE date_in >= (
+        SELECT COALESCE(MAX(date_in), '1900-01-01'::DATE) - INTERVAL '3 days'
+        FROM {{ this }}
+    )
+{% endif %}

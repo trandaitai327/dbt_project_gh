@@ -26,7 +26,8 @@ with mistakehistory as (
         mh."WorkerIDSubj"               as worker_id_subj,
         mh."WorkerNameSubj"             as worker_name_subj,
         m."MistakeName"                 as mistake_name,
-         mh."WCCode"                 as wc_code
+         mh."WCCode"                 as wc_code,
+         mh."InputUser"                 as input_user
     from {{ source('raw','tblMistakeHistory') }} mh
     left join {{ source('raw','tblMistake') }} m 
         on mh."MistakeCode" = m."MistakeCode"

@@ -27,7 +27,7 @@ with journal_history as (
 
         'JournalHistory'        as source
     from {{ source('raw', 'JournalHistory') }}
-    where "MetalType" = 'Gold'
+    where "MetalType" = 'Gold' and "WCName" not in ('Stone checking')
 
     union all
 
@@ -59,7 +59,7 @@ with journal_history as (
 
         'JournalHistory2025'        as source
     from {{ source('raw', 'JournalHistory2025') }}
-    where "MetalType" = 'Gold'
+    where "MetalType" = 'Gold' and "WCName" not in ('Stone checking')
 )
 
 select *

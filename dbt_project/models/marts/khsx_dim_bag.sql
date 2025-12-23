@@ -39,18 +39,19 @@ joined_wc_tien_do AS (
         r.wc_name_group,
         -- trang_thai
         CASE 
-            WHEN l.qty_cancelled > 0 THEN '6.Cancel'
+            WHEN l.qty_cancelled > 0 THEN '6. Cancel'
             WHEN l.invoice_date is not null THEN '5. Đã suất Invoice'
-            WHEN r.step is null THEN '0.Chưa vào SX'
+            WHEN r.step is null THEN '0. NAN'
             ELSE r.step
-        END AS bag_status
+        END AS bag_status,
+        r.bom_wc_name  -- dùng để join với các bảng khác
     FROM src_order_detail l
-    JOIN {{ ref('khsx_wc_quan_ly_tien_do') }} r 
-    ON l.wc_name_adj = r.wc_name_adj
+    LEFT JOIN {{ ref('khsx_wc_quan_ly_tien_do') }} r 
+    ON UPPER(l.wc_name_adj) = UPPER(r.wc_name_adj)
 ),
 
 update_wc_name_group AS (
-    SELECT 
+    SELECT    
         *,
         CASE 
             WHEN bag_status = '5. Đã suất Invoice' THEN 'INVOICE'
@@ -87,88 +88,193 @@ joined_item AS (
         ON l.item_no = r.item_no
 ),
 
---  joined_min_max_date_in AS (
---     SELECT 
---         l.*,
---         r.min_date_in,
---         r.max_date_in
---     FROM joined_item l
---     LEFT JOIN (
---         SELECT 
---             bag_number,
---             MIN(date_in) AS min_date_in,
---             MAX(date_in) AS max_date_in
---         FROM {{ ref('khsx_stg_baghistory') }}  
---         GROUP BY bag_number
---     ) r ON l.bag_number = r.bag_number
--- ),
+baghistory_agg as (
+    select
+        bag_number,
+        MIN(date_in) AS min_date_in,
+        MAX(date_in) AS max_date_in,
+        MAX(date_out) AS max_date_out,
+        -- Lấy date_out lớn nhất của từng công đoạn
+        -- max(case when wc_name_adj = 'Order MF' then date_out end)        as dt_order_mf,
+        -- max(case when wc_name_adj = 'Serve Metal' then date_out end)     as dt_serve_metal,
+        -- max(case when wc_name_adj = 'Serve Findings' then date_out end)  as dt_serve_findings,
+
+        max(case when wc_name_adj = 'Serve Findings' then date_out end)        as max_dt_finding_out,
+        max(case when wc_name_adj = 'Serve Findings' then date_in end)        as max_dt_finding_in,
+
+        max(case when wc_name_adj = 'Cut carot' then date_out end)        as max_dt_cut_carot_out,
+        -- Lấy số lần vào wc issue
+        coalesce(max(case when wc_name_adj = 'Information' then cnt_bag_wc end), 0)   as count_information,
+        coalesce(max(case when wc_name_adj = 'Adjust mould' then cnt_bag_wc end), 0)   as count_adjust_mould,
+        coalesce(max(case when wc_name_adj = 'Recasting' then cnt_bag_wc end), 0)   as count_recasting
+
+
+    FROM {{ ref('khsx_stg_baghistory') }}  
+    group by bag_number
+),
+
+ joined_min_max_date_in AS (
+    SELECT 
+        l.*,
+        r.min_date_in,
+        r.max_date_in,
+        r.max_date_out,
+        -- Logic ưu tiên Order MF > Serve Metal > Serve Findings
+        -- coalesce(
+        --     r.dt_order_mf,
+        --     r.dt_serve_metal,
+        --     r.dt_serve_findings
+        -- ) as sync_date_actual,
+        r.max_dt_finding_in::date as finding_in_actual,
+        r.max_dt_finding_out::date as finding_out_actual,
+        r.max_dt_cut_carot_out:date as casting_date_actual,
+        r.count_information,
+        r.count_adjust_mould,
+        r.count_recasting
+    FROM joined_item l
+    LEFT JOIN baghistory_agg r ON l.bag_number = r.bag_number
+),
+
+add_is_current_wc_name_out AS (
+    SELECT 
+        *,
+        (max_date_out > max_date_in)::int as is_wc_out,
+        -- sync HTJ
+        CASE 
+            WHEN finding_in_actual IS NULL THEN 'Chưa Sync' --1
+            WHEN finding_in_actual IS NULL AND current_date > sync_date_target THEN 'Chưa Sync - Trễ' --1
+            WHEN finding_in_actual IS NULL AND current_date <= sync_date_target THEN 'Chưa Sync - Chưa tới hạn' --5
+
+
+            WHEN finding_in_actual <= sync_date_target  AND coalesce(finding_out_actual, current_date) > sync_date_target THEN 'Finding - Trễ' --2
+            WHEN finding_in_actual <= sync_date_target  AND coalesce(finding_out_actual, current_date) <= sync_date_target THEN 'Finding - Đúng hạn' --4
+            WHEN finding_in_actual > sync_date_target THEN 'SX - Trễ' --3
+
+            ELSE 'NAN'
+        END AS sync_status,
+        -- Đúc
+        CASE
+            WHEN casting_date_actual IS NULL AND current_date > casting_date_target THEN 'Chưa Đúc - Trễ' --1
+            WHEN casting_date_actual IS NULL AND current_date <= casting_date_target THEN 'Chưa Đúc - Chưa tới hạn' --4
+
+            WHEN casting_date_actual <= casting_date_target THEN 'Đúc - Đúng hạn'  --3
+            WHEN casting_date_actual > casting_date_target THEN 'Đúc - Trễ'  --2
+            ELSE 'NAN'  -- casting_date_target is null
+        END AS casting_status
+    FROM joined_min_max_date_in 
+),
 
 joined_finish_gap_date AS ( 
     SELECT
         l.*,
         r.finish_gap_date
-    FROM joined_item l
-    JOIN {{ ref('khsx_stg_wc_name_group_sort') }} r 
+    FROM add_is_current_wc_name_out l
+    LEFT JOIN {{ ref('khsx_stg_wc_name_group_sort') }} r 
     ON l.wc_name_group_adj = r.wc_name_group_adj
 
 )
 ,
--- add_trang_thai_tien_do as (
---     select 
---         *,
---         case
---             when wc_name_group_adj = '2. PREPARATION' then
---                 case 
---                     when start_date = max_date_in then '2.Đúng hạn'
---                     when start_date > max_date_in then '1.Sớm'
---                     else '3.Trễ hạn'
---                 end
 
---             when wc_name_group_adj = '3. WAX' then
---                 case 
---                     when sync_date_target - interval '4 day' = max_date_in then '2.Đúng hạn'
---                     when sync_date_target - interval '4 day' > max_date_in then '1.Sớm'
---                     else '3.Trễ hạn'
---                 end
+add_trang_thai_tien_do as (
+    select 
+        *,
+        case
+            when wc_name_group_adj = '2. PREPARATION' then
+                case 
+                    when casting_date_target > current_date + 4 then '1.Sớm'
+                    when casting_date_target <= current_date + 2 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
 
---             when wc_name_group_adj = '4. WAX SETTING' then
---                 case 
---                     when sync_date_target - interval '3 day' = max_date_in then '2.Đúng hạn'
---                     when sync_date_target - interval '3 day' > max_date_in then '1.Sớm'
---                     else '3.Trễ hạn'
---                 end
+            when wc_name_group_adj = '3. WAX' then
+                case 
+                    when casting_date_target > current_date + 3 then '1.Sớm'
+                    when casting_date_target <= current_date + 1 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
 
---             when wc_name_group_adj = '6. CASTING' then
---                 case 
---                     when sync_date_target - interval '1 day' = max_date_in then '2.Đúng hạn'
---                     when sync_date_target - interval '1 day' > max_date_in then '1.Sớm'
---                     else '3.Trễ hạn'
---                 end
+            when wc_name_group_adj = '3.1 WAX SET' then
+                case 
+                    when casting_date_target > current_date + 3 then '1.Sớm'
+                    when casting_date_target <= current_date + 1 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
 
---             when wc_name_group_adj in ('5. ORDER MF', '7. SYNC') then
---                 case 
---                     when sync_date_target = max_date_in then '2.Đúng hạn'
---                     when sync_date_target > max_date_in then '1.Sớm'
---                     else '3.Trễ hạn'
---                 end
+            when wc_name_group_adj = '6. CASTING' then
+                case 
+                    when casting_date_target > current_date + 2 then '1.Sớm'
+                    when casting_date_target < current_date then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
 
---             when wc_name_group_adj in ('1. PLAN', '15. ISSUES') then 'Plan/Issue'
 
---             else 
---                 case 
---                     when finish_date - (coalesce(finish_gap_date::int, 0) * interval '1 day') = max_date_in then '2.Đúng hạn'
---                     when finish_date - (coalesce(finish_gap_date::int, 0) * interval '1 day') > max_date_in then '1.Sớm'
---                     else '3.Trễ hạn'
---                 end
---         end as trang_thai_tien_do_wc
---     from joined_finish_gap_date
--- ),
+            when wc_name_group_adj in ('5. ORDER MF', '7. SYNC 2') then
+                case 
+                    when sync_date_target > current_date + 2 then '1.Sớm'
+                    when sync_date_target < current_date then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+
+            when wc_name_group_adj in ('7. SYNC 1', '6.1 SPRUE') then
+                case 
+                    when finish_date > current_date + 7 then '1.Sớm'
+                    when finish_date <= current_date + 5 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+
+            when wc_name_group_adj in ('8. FILLING', '9. CST') then
+                case 
+                    when finish_date > current_date + 6 then '1.Sớm'
+                    when finish_date <= current_date + 4 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+
+            when wc_name_group_adj in ('10. DIA CUT', '11. SETTING') then
+                case 
+                    when finish_date > current_date + 5 then '1.Sớm'
+                    when finish_date <= current_date + 3 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+
+            when wc_name_group_adj = '12. ASSEMBLING' then
+                case 
+                    when finish_date > current_date + 4 then '1.Sớm'
+                    when finish_date <= current_date + 2 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+
+            when wc_name_group_adj in ('13. POLISHING') then
+                case 
+                    when finish_date > current_date + 3 then '1.Sớm'
+                    when finish_date <= current_date + 1 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+            when wc_name_group_adj in ('14. FINISHING') then
+                case 
+                    when finish_date > current_date + 2 then '1.Sớm'
+                    when finish_date <= current_date then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+            when wc_name_group_adj in ('16. PACKING') then
+                case 
+                    when finish_date > current_date then '1.Sớm'
+                    when finish_date < current_date then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+            when wc_name_group_adj in ('1. PLAN', '15. ISSUES') then 'Plan/Issue'
+
+            else 
+                'NAN'
+
+        end as trang_thai_tien_do_wc
+    from joined_finish_gap_date
+),
 
 add_department AS (
     SELECT
         l.*,
-        r.department_name
-    FROM joined_finish_gap_date l 
+        coalesce(l.line_name, r.department_name) as department_name
+    FROM add_trang_thai_tien_do l 
     LEFT JOIN {{ref("khsx_stg_bag_department")}} r
     ON l.bag_number = r.bag_number 
 ),
@@ -192,17 +298,59 @@ add_total_std_time AS (
     ON l.item_no = r.item_no
 
 ),
+
+add_remain_std_time AS (
+    SELECT 
+        l. *,
+        --
+        CASE
+            WHEN l.is_wc_out = 1 THEN (r.remain_std_time - r.std_time) * l.actual_qty_adj -- bỏ qua thời gian của công đoạn hiện tại đã out
+            ELSE r.remain_std_time * l.actual_qty_adj 
+        END AS bag_remain_std_time,
+        --
+        CASE
+            WHEN l.is_wc_out = 1 THEN r.pass_std_time * l.actual_qty_adj
+            ELSE (r.pass_std_time - r.std_time) * l.actual_qty_adj 
+        END AS bag_pass_std_time,
+        --
+        CASE
+            WHEN l.is_wc_out = 1 THEN 0  -- đã out công đoạn hiện tại thì wc_std_time = 0
+            ELSE coalesce(r.std_time, 0) * l.actual_qty_adj 
+        END AS wc_std_time
+        
+    FROM add_total_std_time l 
+    LEFT JOIN {{ ref("khsx_dim_mpdope") }} r
+    ON l.item_no = r.item_no
+    AND l.bom_wc_name = r.wc_name
+
+),
+
 add_missing_times AS (
     SELECT 
-        --l. *,
-        l.*
-        --sum(r.is_findings) as count_findings_missing,
-        --sum(r.is_stones) as count_stones_missing
-    FROM add_total_std_time l 
+        l. *,
+        coalesce(r.count_findings_missing, 0) as count_findings_missing,
+        coalesce(r.count_findings_return, 0) as count_findings_return,
+        coalesce(r.count_stones_missing, 0) as count_stones_missing
+    FROM add_remain_std_time l 
     LEFT JOIN {{ ref("khsx_stg_tblBagMissingComp") }} r
     ON l.bag_number = r.bag_number
 
 ),
+
+add_missing_qty AS (
+    SELECT 
+        *,
+        case when count_findings_missing > 0 then actual_qty_adj * count_findings_missing else 0 end as qty_findings_missing,
+        case when count_findings_return > 0 then actual_qty_adj * count_findings_return else 0 end as qty_findings_return,
+
+        case when count_stones_missing > 0 then actual_qty_adj * count_stones_missing else 0 end as qty_stones_missing,
+                
+        case when count_information > 0 then actual_qty_adj * count_information else 0 end as qty_information,
+        case when count_adjust_mould > 0 then actual_qty_adj * count_adjust_mould else 0 end as qty_adjust_mould,
+        case when count_recasting > 0 then actual_qty_adj * count_recasting else 0 end as qty_recasting
+    FROM add_missing_times
+),
+
 -- Chuẩn bị field final (format date key, tạo surrogate key)
 final_prepared AS (
     SELECT
@@ -213,12 +361,26 @@ final_prepared AS (
         CAST(TO_CHAR(planned_date, 'YYYYMMDD') AS INT) AS planned_date_key,
         CAST(TO_CHAR(finish_date, 'YYYYMMDD') AS INT) AS finish_date_key,
         CAST(TO_CHAR(sync_date_target, 'YYYYMMDD') AS INT) AS sync_date_target_key,
+        CAST(TO_CHAR(casting_date_target, 'YYYYMMDD') AS INT) AS casting_date_target_key,
+
+        CAST(TO_CHAR(finding_in_actual, 'YYYYMMDD') AS INT) AS finding_in_date_key,
+        CAST(TO_CHAR(finding_out_actual, 'YYYYMMDD') AS INT) AS finding_out_date_key,
+        CAST(TO_CHAR(casting_date_actual, 'YYYYMMDD') AS INT) AS casting_date_key,
+        --
+        CASE 
+            WHEN packing_date IS NULL AND current_date > finish_date THEN 'Chưa Packing - Trễ' --1
+            WHEN packing_date IS NULL AND current_date <= finish_date THEN 'Chưa Packing - Chưa tới hạn' --4
+            WHEN packing_date <= finish_date THEN 'Packing - Đúng hạn' --3
+            WHEN packing_date > finish_date THEN 'Packing - Trễ' --2
+            ELSE 'NAN'  -- finish_date is null
+        END AS packing_status,
+
         *
-    FROM add_total_std_time
+    FROM add_missing_qty
 ),
 date_in_wip AS (
     SELECT 
-        fp.bag_number,
+        bh.bag_number,
         MIN(
             CASE
                 WHEN bh.wc_name_adj IN ('Waiting Order MF', 'Wax', 'Order MF', 'Wax injection', 'Wax setting')  -- đổi fp sang bh
@@ -227,16 +389,17 @@ date_in_wip AS (
         ) AS waiting_order_mf_date,
         MIN(
             CASE 
-                WHEN bh.wc_name_adj = 'Planning' 
+                WHEN bh.wc_name_adj LIKE 'Planning%' 
                 THEN bh.date_out
             END
         ) AS after_planout_date
+
+
     FROM {{ ref('khsx_stg_baghistory') }} bh
-    LEFT JOIN final_prepared fp 
-        ON fp.bag_number = bh.bag_number
     GROUP BY 
-        fp.bag_number
+        bh.bag_number
 ),
+
 final_bag_with_prodtime AS (
     SELECT
         fp.*,
@@ -269,3 +432,4 @@ final_bag_with_prodtime AS (
 )
 
 SELECT * FROM final_bag_with_prodtime
+-- joined_finish_gap_date

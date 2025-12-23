@@ -40,7 +40,7 @@ seeds:
   dbt_project:
     +enabled: true
     +schema: data_seed
-    haohut_dim_worker_team:
+    haohut_stg_worker_team:
     +column_types: {
       worker_id: text
     }

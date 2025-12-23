@@ -8,25 +8,77 @@ src_order_header AS (
     SELECT
         *
     FROM {{ ref('khsx_stg_orderheader') }}
+    WHERE order_type = 'P'  --chỉ lấy những đơn mass production
 ),
 
-joined_is_in_wip AS (
-    SELECT
-        l.*,
-        r.is_order_in_bagheader
-    FROM src_order_header l
-    LEFT JOIN {{ ref('khsx_fct_bag_summary') }} r
-        ON l.order_id = r.order_id
-),
 --  Join vào fact để lấy thông tin sản xuất
 joined AS (
     SELECT
         l.*,
+        r.is_order_in_bagheader,
         r.max_production_duration_days,
         r.po_qty_adj,
         r.min_finish_date, 
-        r.max_plan_to_invoice_day_diff AS diff_day_po
-    FROM joined_is_in_wip l
+        r.min_planned_date,
+        r.max_plan_to_invoice_day_diff AS diff_day_po,
+        -- sync status
+        r.po_sync_status,
+
+        r.pct_chua_sync_qty
+        r.pct_chua_sync_tre_qty,
+        r.pct_chua_sync_chua_toi_han_qty,
+        r.pct_finding_tre_qty,
+        r.pct_finding_dung_han_qty,
+        r.pct_sx_tre_qty,
+
+        r.chua_sync_qty
+        r.chua_sync_tre_qty,
+        r.chua_sync_chua_toi_han_qty,
+        r.finding_tre_qty,
+        r.finding_dung_han_qty,
+        r.sx_tre_qty,
+
+        -- casting status
+        r.po_casting_status,
+
+        r.pct_casting_dung_han,
+        r.pct_casting_tre,
+        r.pct_chua_casting_tre,
+        r.pct_chua_casting_chua_toi_han,
+
+        r.casting_dung_han_qty,
+        r.casting_tre_qty,
+        r.chua_casting_tre_qty,
+        r.chua_casting_chua_toi_han_qty,
+
+        -- packing
+        r.po_packing_status,
+
+        r.pct_packing_early_qty,
+        r.pct_packing_late_qty,
+        r.pct_not_packing_qty,
+        r.pct_not_packing_late_qty,
+
+        r.packing_early_qty,
+        r.packing_late_qty,
+        r.not_packing_qty,
+        r.not_packing_late_qty,
+        
+        --
+        r.pct_packed,
+        r.pct_invoice,
+        r.pct_cancel,
+        r.po_qty_cancel_adj,
+        r.po_actual_qty,
+        r.po_actual_wip_qty_adj,
+        r.po_actual_qty_packing_adj,
+        r.po_actual_qty_invoice_adj,
+        r.thoi_gian_nhan_don,
+        r.thoi_gian_trong_sx,
+        r.min_date_in_wip
+
+
+    FROM src_order_header l
     LEFT JOIN {{ ref('khsx_fct_bag_summary') }} r
         ON l.order_id = r.order_id
 ),

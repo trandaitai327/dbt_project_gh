@@ -4,6 +4,7 @@ with src as (
         step_name, 
         production_process
     from {{ ref('haohut_stg_journal_history') }}
+    where wc_name not in ('Stone checking')
     group by 1,2,3
 )
 

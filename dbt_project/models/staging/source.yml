@@ -44,4 +44,9 @@ sources:
       - name: JournalHistory2025
       - name: JournalHeader2025
       - name: wc_group_proto
+      - name: tblLOP
+      - name: tblPriceFP
+      - name: tblPacking2025
+      - name: tblPacking2024
+      - name: tblDailyStock
 

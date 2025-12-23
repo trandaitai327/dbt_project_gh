@@ -9,6 +9,7 @@ renamed as (
     select 
         UPPER("BagNumber")   as bag_number,
         "Line"               as effic_line,
+        "WCCode"             as wc_code,
         "WCName"             as wc_name,
         "WorkerID"           as worker_id,
         "DateInput"          as date_input,
@@ -21,10 +22,14 @@ renamed as (
         "Department"         as department,
         "ProductionLine"     as production_line,
         "WorkerName"         as worker_name,
-        "ProductionProcessID"   as production_process_id
+        "ProductionProcessID"   as production_process_id,
+        "QtyDisWorker" as qty_dis_worker,
+        "ReturnDate" as return_date,
+        "StatusEffic" as status_effic
     from source
-    where production_process_id in ('SX-TSX', 'SX-XSX')
+    where "ProductionProcessID" in ('SX-TSX', 'SX-XSX','SX - QLCL')
 )
+
 
 select * 
 from renamed

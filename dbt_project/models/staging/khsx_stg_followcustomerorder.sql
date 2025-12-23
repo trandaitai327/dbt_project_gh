@@ -4,19 +4,19 @@ with base as (
 select 
     "CustomerOrderID"  as customer_order_id ,
     "CustomerOrderLine"    as   customer_order_line ,
-     "CustomerDate" as customer_date,
-  "CustomerCode"   as customer_code  ,
- "LOP"  as lop ,
+    "CustomerDate" as customer_date,
+    "CustomerCode"   as customer_code  ,
+    "LOP"  as lop ,
     "DrawingNo"  as drawing_no,
-"ItemNo" as item_no,
-   "Qty" as qty ,
-  "TotalWeight" as total_weight,
-     "Planned" as planned_flag,
-"RequestDeliveryDate"  as request_delivery_date,
-     "PackingDate" as packing_date ,
-   "PlanningDate" as planning_date, 
-"InputDate" as input_date ,
- "CancelDate"  as cancel_date
+    "ItemNo" as item_no,
+    "Qty" as qty ,
+    "TotalWeight" as total_weight,
+    "Planned" as planned_flag,
+    "RequestDeliveryDate"  as request_delivery_date,
+    "PackingDate" as packing_date ,
+    "PlanningDate" as planning_date, 
+    "InputDate" as input_date ,
+    "CancelDate"  as cancel_date
 from {{ source('raw' ,  'tblFollowCustomerOrder') }}
 )
 ,

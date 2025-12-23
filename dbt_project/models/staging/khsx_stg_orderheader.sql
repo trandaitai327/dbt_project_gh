@@ -9,7 +9,11 @@ SELECT
     "LineID"         AS production_line_id,
     "LineName"       AS production_line_name,
     "GroupOrder"     AS group_order,
-    "LastModifyDate" AS last_modify_date
+    case 
+        when "LastModifyDate" ~ '^[0-9]{8}$' 
+            then "LastModifyDate" 
+        else to_char("DateReceive"::date, 'YYYYMMDD')
+    end as last_modify_date
 FROM {{ source('raw', 'OrderHeader') }})
 select {{ dbt_utils.generate_surrogate_key(['order_id']) }} AS order_key, *
 from base

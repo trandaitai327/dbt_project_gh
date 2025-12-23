@@ -15,7 +15,10 @@ base as (
         "FinishDate"         AS finish_date,
         "DeliveryDate"       AS delivery_date,
         "PreCastingDate"     AS sync_date_target,
-        "StartDate"          AS start_date
+        "CastingDate"        AS casting_date_target,
+        "StartDate"          AS start_date,
+        "LineID"             AS line_id,
+        "LineName"           AS line_name
         
     FROM {{ source('raw', 'OrderDetail') }}
 ), 
@@ -111,6 +114,8 @@ select
     CAST(finish_date AS DATE) AS finish_date,
     CAST(last_job_date AS DATE) AS last_job_date,
     CAST(sync_date_target AS DATE) AS sync_date_target,
+    CAST(casting_date_target AS DATE) AS casting_date_target,
+    
     qty,
     total_std_time,
     qty_adj,
@@ -122,5 +127,6 @@ select
     source,
     is_in_bagheader,
     type,
-    current_worker_name
+    current_worker_name,
+    line_name
 from temp_add_invoice_date

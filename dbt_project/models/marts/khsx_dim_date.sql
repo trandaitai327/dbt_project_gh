@@ -33,6 +33,7 @@ calculated as (
         extract(year from date_value)                            as fiscal_year,
         extract(quarter from date_value)                         as fiscal_quarter,
         extract(month from date_value)                           as fiscal_month,
+        extract(dow from date_value) as dow,
         case when extract(dow from date_value) in (0,6) then 1 else 0 end as is_weekend,
         0 as is_holiday,
         case when extract(dow from date_value) not in (0,6) then 1 else 0 end as is_working_day,

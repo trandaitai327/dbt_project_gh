@@ -15,6 +15,11 @@ fm_group as (
         CAST(sum(weight_24k_in) AS numeric(18,6))       as total_24k_in,
         CAST(sum(weight_24k_out) AS numeric(18,6))      as total_24k_out,
         CAST(sum(weight_24k_loss) AS numeric(18,6))     as total_24k_loss,
+
+        CAST(sum(weight_in) AS numeric(18,6))       as total_weight_in,
+        CAST(sum(weight_out) AS numeric(18,6))      as total_weight_out,
+        CAST(sum(loss_weight) AS numeric(18,6))     as total_weight_loss,
+
         CAST(sum(reject_weight_24k) AS numeric(18,6))      as total_24k_reject,
         CAST(sum(dust_weight_24k) AS numeric(18,6))     as total_24k_dust
     from fm
@@ -40,6 +45,9 @@ select
     fr_group.total_24k_refining,
     fm_group.total_24k_reject,
     fm_group.total_24k_dust,
+    fm_group.total_weight_in,
+    fm_group.total_weight_out,
+    fm_group.total_weight_loss,
     --
     CAST(
         fm_group.total_24k_loss 
@@ -58,27 +66,15 @@ select
         end
         AS numeric(18,6)
     ) as refining_rate,
-    --
-    -- real_24k_loss_after_all = total loss - refining - reject - dust
-    CAST(
-        fm_group.total_24k_loss 
-        - fm_group.total_24k_reject
-        - fm_group.total_24k_dust
-        - coalesce(fr_group.total_24k_refining,0)
-        AS numeric(18,6)
-    ) as real_24k_loss_after_all,
 
-    -- refining_all_rate
+    -- reject_per_weight_out
     CAST(
-        case 
-            when fm_group.total_24k_loss = 0 
-                then null
-            else 
-                ( coalesce(fr_group.total_24k_refining,0)::numeric + fm_group.total_24k_reject + fm_group.total_24k_dust )
-                / fm_group.total_24k_loss::numeric
-        end
-        AS numeric(18,6)
-    ) as refining_all_rate
+        ( coalesce(fm_group.total_24k_reject,0)::numeric / fm_group.total_24k_out::numeric ) as numeric(18,6)
+    ) as reject_per_weight_out,
+    -- dust_per_weight_out
+    CAST(
+        ( coalesce(fm_group.total_24k_dust,0)::numeric / fm_group.total_24k_out::numeric ) as numeric(18,6)
+    ) as dust_per_weight_out
 
 from fm_group
 left join fr_group

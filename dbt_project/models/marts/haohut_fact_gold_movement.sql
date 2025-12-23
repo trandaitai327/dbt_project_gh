@@ -60,3 +60,4 @@ left join dim_wc on jour_his.wc_name = dim_wc.wc_name and jour_his.step_name = d
 left join dim_date on (date_trunc('month', coalesce(dim_jour.to_date, current_date))::date = dim_date.date) 
 -- dựa vào ngày cuối có hiệu lực của sổ, để xác định sổ đó thuộc về tháng nào
 -- nếu to_date null, tức là sổ chứa đóng, thì xem sổ đó thuộc về tháng hiện tại, sổ ở tháng nào thì đóng ở tháng đó
+-- where dim_wc.wc_name not in ('Stone checking') --not ilike 'STONE CHECKING'

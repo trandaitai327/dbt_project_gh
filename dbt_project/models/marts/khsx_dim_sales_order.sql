@@ -10,6 +10,7 @@ WITH source AS (
         request_delivery_date,
         customer_code,
         drawing_no,
+        item_no,
         lop,
         qty,
         qty_adj,
@@ -43,7 +44,10 @@ final AS (
         -- Fact attributes
         customer_order_id,
         customer_order_line,
+        s.customer_code,
+        customer_date,
         drawing_no,
+        item_no,
         total_weight,
         lop,
         qty AS qty_so,

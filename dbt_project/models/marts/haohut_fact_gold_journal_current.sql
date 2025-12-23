@@ -6,15 +6,16 @@ with hist as (
         sum(a.total_weight_in) as total_weight_in,
         sum(a.total_weight_out) as total_weight_out,
         sum(a.total_removed_weight) as total_loss_weight,
+        --
         sum(a.reject_weight) as total_reject_weight,
         sum(a.dust_weight) as total_dust_weight,
 
-
-        sum(a.weight_24k_in) as total_24k_weight_in,
-        sum(a.weight_24k_out) as total_24k_weight_out,
-        sum(a.weight_24k_loss) as total_24k_loss_weight,
-        sum(a.reject_weight_24k) as total_reject_weight_24k,
-        sum(a.dust_weight_24k) as total_dust_weight_24k
+        --
+        cast(sum(a.weight_24k_in) as numeric(18, 6)) as total_24k_in,
+        cast(sum(a.weight_24k_out) as numeric(18, 6)) as total_24k_out,
+        cast(sum(a.weight_24k_loss) as numeric(18, 6)) as total_24k_loss,
+        cast(sum(a.reject_weight_24k) as numeric(18, 6)) as total_24k_reject,
+        cast(sum(a.dust_weight_24k) as numeric(18, 6)) as total_24k_dust
     from {{ ref('haohut_stg_journal_history') }} a
     join {{ ref('haohut_stg_journal_header') }} b
         on a.journal_id = b.journal_id
@@ -24,6 +25,7 @@ with hist as (
       and a.dsp_status = '1000'
       and a.source = 'JournalHistory'
       and b.source = 'JournalHeader'
+      and a.wc_name not ilike 'Soldering Wire'
     group by 1,2
 ),
 
@@ -31,7 +33,7 @@ evict as (
     select
         sites,
         worker_team,
-        sum(eviction_weight_24k) as refining_24k_weight
+        cast(sum(eviction_weight_24k) as numeric(18, 6)) as total_24k_refining
     from {{ ref('haohut_stg_eviction_gold') }}
     where eviction_date = TO_CHAR(current_date, 'YYYYMM')
     group by 1,2
@@ -40,17 +42,22 @@ evict as (
 final as (
     select
         h.*,
-        e.refining_24k_weight,
-        h.total_24k_loss_weight - coalesce(e.refining_24k_weight,0) - coalesce(h.total_reject_weight_24k,0) - coalesce(h.total_dust_weight_24k,0) as real_loss_weight_after_all,
-        h.total_24k_loss_weight - coalesce(e.refining_24k_weight,0) as real_loss_weight_after_refining,
+        e.total_24k_refining,
+        h.total_24k_loss - coalesce(e.total_24k_refining,0) as real_loss_weight_after_refining,
         --
-        case when h.total_24k_loss_weight = 0 then 100
-             else coalesce(e.refining_24k_weight,0) / h.total_24k_loss_weight
+        case when h.total_24k_loss = 0 then 1  -- 100%
+             else cast(
+                    coalesce(e.total_24k_refining,0) / h.total_24k_loss as numeric(18, 6)  -- cast dữ liệu để load PBI không lỗi datatype
+                )
         end as real_refining_rate,
-        --
-        case when h.total_24k_loss_weight = 0 then 100
-             else ( coalesce(e.refining_24k_weight,0) + coalesce(h.total_reject_weight_24k,0) + coalesce(h.total_dust_weight_24k,0) ) / h.total_24k_loss_weight
-        end as real_refining_after_all_rate
+        -- reject_per_weight_out
+        CAST(
+            ( coalesce(h.total_24k_reject,0)::numeric / h.total_24k_out::numeric ) as numeric(18,6)
+        ) as reject_per_weight_out,
+        -- dust_per_weight_out
+        CAST(
+            ( coalesce(h.total_24k_dust,0)::numeric / h.total_24k_out::numeric ) as numeric(18,6)
+        ) as dust_per_weight_out
     from hist h
     left join evict e
         on h.worker_team = e.worker_team

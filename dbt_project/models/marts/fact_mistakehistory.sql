@@ -24,6 +24,7 @@ select
     mh.hard,
     mh.subjective,
     mh.objective,
-    department
+    mh.department,
+    mh.input_user
 from mh
 
