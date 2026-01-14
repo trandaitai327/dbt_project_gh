@@ -13,6 +13,7 @@ src_order_detail AS (
     SELECT
         *,
         (qty_adj - qty_cancelled_adj) as actual_qty_adj,
+        (qty - qty_cancelled) as actual_qty,
         -- wc_name_adj
         CASE
             WHEN wc_name LIKE '%Waiting Serve Metal%' THEN 'Waiting Serve Metal'
@@ -98,11 +99,22 @@ baghistory_agg as (
         -- max(case when wc_name_adj = 'Order MF' then date_out end)        as dt_order_mf,
         -- max(case when wc_name_adj = 'Serve Metal' then date_out end)     as dt_serve_metal,
         -- max(case when wc_name_adj = 'Serve Findings' then date_out end)  as dt_serve_findings,
+        max(
+            case
+                when wc_name_adj = 'Order MF' then 1
+                else 0
+            end
+        ) as is_order_mf,
 
         max(case when wc_name_adj = 'Serve Findings' then date_out end)        as max_dt_finding_out,
-        max(case when wc_name_adj = 'Serve Findings' then date_in end)        as max_dt_finding_in,
+        min(case when wc_name_adj = 'Serve Findings' then date_in end)        as max_dt_finding_in,
 
         max(case when wc_name_adj = 'Cut carot' then date_out end)        as max_dt_cut_carot_out,
+        min(case when wc_name_adj = 'Serve Metal' then date_in end)        as min_dt_serve_metal_in,
+
+        min(case when wc_name_adj ilike '%waiting casting%' then date_in end)        as min_dt_waiting_casting,
+        max(case when wc_name_adj = 'Polishing' then date_out end)        as max_dt_polishing,
+        
         -- Lấy số lần vào wc issue
         coalesce(max(case when wc_name_adj = 'Information' then cnt_bag_wc end), 0)   as count_information,
         coalesce(max(case when wc_name_adj = 'Adjust mould' then cnt_bag_wc end), 0)   as count_adjust_mould,
@@ -119,18 +131,40 @@ baghistory_agg as (
         r.min_date_in,
         r.max_date_in,
         r.max_date_out,
-        -- Logic ưu tiên Order MF > Serve Metal > Serve Findings
-        -- coalesce(
-        --     r.dt_order_mf,
-        --     r.dt_serve_metal,
-        --     r.dt_serve_findings
-        -- ) as sync_date_actual,
         r.max_dt_finding_in::date as finding_in_actual,
         r.max_dt_finding_out::date as finding_out_actual,
-        r.max_dt_cut_carot_out:date as casting_date_actual,
+        coalesce(r.max_dt_cut_carot_out::date, r.min_dt_serve_metal_in::date) as casting_date_actual,
+        case
+            when 
+                r.max_dt_cut_carot_out is null 
+                and  r.min_dt_serve_metal_in is null 
+                and r.max_dt_finding_in is not null
+            then 1
+            else 0
+        end as not_casting,
+
         r.count_information,
         r.count_adjust_mould,
-        r.count_recasting
+        r.count_recasting,
+        r.is_order_mf,
+
+        -- tsx out
+        case
+            when 
+                r.min_dt_waiting_casting is not null
+            then l.actual_qty_adj
+            else 0
+
+        end as qty_adj_tsx_out,
+        -- sx out
+        case
+            when 
+                r.max_dt_polishing is not null
+            then l.actual_qty_adj
+            else 0
+        end as qty_adj_xsx_out,
+        CAST(TO_CHAR(r.min_dt_waiting_casting, 'YYYYMMDD') AS INT) AS waiting_casting_date_key,
+        CAST(TO_CHAR(r.max_dt_polishing, 'YYYYMMDD') AS INT) AS polishing_date_key
     FROM joined_item l
     LEFT JOIN baghistory_agg r ON l.bag_number = r.bag_number
 ),
@@ -141,23 +175,21 @@ add_is_current_wc_name_out AS (
         (max_date_out > max_date_in)::int as is_wc_out,
         -- sync HTJ
         CASE 
-            WHEN finding_in_actual IS NULL THEN 'Chưa Sync' --1
-            WHEN finding_in_actual IS NULL AND current_date > sync_date_target THEN 'Chưa Sync - Trễ' --1
-            WHEN finding_in_actual IS NULL AND current_date <= sync_date_target THEN 'Chưa Sync - Chưa tới hạn' --5
-
-
-            WHEN finding_in_actual <= sync_date_target  AND coalesce(finding_out_actual, current_date) > sync_date_target THEN 'Finding - Trễ' --2
-            WHEN finding_in_actual <= sync_date_target  AND coalesce(finding_out_actual, current_date) <= sync_date_target THEN 'Finding - Đúng hạn' --4
-            WHEN finding_in_actual > sync_date_target THEN 'SX - Trễ' --3
-
+            WHEN finding_in_actual IS NULL THEN 'Chưa Sync' --4
+            -- WHEN finding_in_actual IS NULL AND current_date > sync_date_target THEN 'Chưa Sync - Trễ' --1
+            -- WHEN finding_in_actual IS NULL AND current_date <= sync_date_target THEN 'Chưa Sync - Chưa tới hạn' --5
+            WHEN finding_in_actual <= sync_date_target  AND coalesce(finding_out_actual, current_date) > sync_date_target THEN 'Finding - Trễ' --1
+            WHEN finding_in_actual <= sync_date_target  AND coalesce(finding_out_actual, current_date) <= sync_date_target THEN 'Finding - Đúng hạn' --3
+            WHEN finding_in_actual > sync_date_target THEN 'SX - Trễ' --2
             ELSE 'NAN'
         END AS sync_status,
         -- Đúc
         CASE
+            WHEN casting_date_actual IS NULL AND current_date > casting_date_target + 2 THEN 'Chưa Đúc - Trễ nghiêm trọng' --1
             WHEN casting_date_actual IS NULL AND current_date > casting_date_target THEN 'Chưa Đúc - Trễ' --1
             WHEN casting_date_actual IS NULL AND current_date <= casting_date_target THEN 'Chưa Đúc - Chưa tới hạn' --4
-
-            WHEN casting_date_actual <= casting_date_target THEN 'Đúc - Đúng hạn'  --3
+            WHEN casting_date_actual <= casting_date_target + 1 THEN 'Đúc - Đúng hạn'  --3
+            WHEN casting_date_actual > casting_date_target + 2 THEN 'Đúc - Trễ nghiêm trọng'  --2
             WHEN casting_date_actual > casting_date_target THEN 'Đúc - Trễ'  --2
             ELSE 'NAN'  -- casting_date_target is null
         END AS casting_status
@@ -273,65 +305,101 @@ add_trang_thai_tien_do as (
 add_department AS (
     SELECT
         l.*,
-        coalesce(l.line_name, r.department_name) as department_name
+        coalesce(r.department_name, l.line_name) as department_name
     FROM add_trang_thai_tien_do l 
     LEFT JOIN {{ref("khsx_stg_bag_department")}} r
     ON l.bag_number = r.bag_number 
+),
+
+add_department_wax AS (
+    SELECT
+        l.*,
+        coalesce(r.department_name, l.line_wax) as department_name_wax
+    FROM add_department l 
+    LEFT JOIN {{ref("khsx_stg_bag_department_wax")}} r
+    ON l.bag_number = r.bag_number 
+),
+
+-- Tính toán trực tiếp từ fact_productivity để tránh circular dependency với khsx_fact_productivity_department
+dept_productivity_calc AS (
+    SELECT
+        department_name,
+        efficiency_date,
+        sum(total_targettime) as total_gio_lam_cua_to
+    FROM {{ ref('fact_productivity') }}
+    WHERE efficiency = 'TÍNH NĂNG SUẤT'
+        AND is_leader = 0
+        AND efficiency_date = (current_date - interval '7 days')::date
+    GROUP BY department_name, efficiency_date
 ),
 
 dept_productivity AS (
     SELECT
         l.*,
         r.total_gio_lam_cua_to
-    FROM add_department l
-    LEFT JOIN {{ ref("khsx_fact_productivity_department") }} r
+    FROM add_department_wax l
+    LEFT JOIN dept_productivity_calc r
         ON l.department_name = r.department_name
-        AND r.efficiency_date = (current_date - interval '7 day')::date
 ),
 
 add_total_std_time AS (
     SELECT 
-        l. *,
-        r.total_std_time * l.actual_qty_adj AS bag_std_time
+        l.*,
+        r.is_serve_casting
     FROM dept_productivity l 
     LEFT JOIN {{ ref("khsx_fact_mpdope_itemno") }} r
     ON l.item_no = r.item_no
-
 ),
 
-add_remain_std_time AS (
+-- Join với model khsx_dim_bag_std_time_quy_doi để lấy std_time đã quy đổi
+-- Model này đã tính toán tất cả wc và quy đổi, giúp khsx_dim_bag không tăng số dòng
+add_std_time_with_multiplier AS (
     SELECT 
-        l. *,
-        --
+        l.*,
+        -- bag_std_time: tổng tất cả wc đã quy đổi (từ model khsx_dim_bag_std_time_quy_doi)
+        COALESCE(s.bag_std_time_total, 0) * l.actual_qty AS bag_std_time,
+        -- Chỉ lấy remain/pass cho wc hiện tại (bom_wc_name)
         CASE
-            WHEN l.is_wc_out = 1 THEN (r.remain_std_time - r.std_time) * l.actual_qty_adj -- bỏ qua thời gian của công đoạn hiện tại đã out
-            ELSE r.remain_std_time * l.actual_qty_adj 
+            WHEN l.is_wc_out = 1 THEN 
+                (COALESCE(s.remain_std_time_quy_doi, 0) - COALESCE(s.std_time_quy_doi, 0)) * l.actual_qty
+            ELSE 
+                COALESCE(s.remain_std_time_quy_doi, 0) * l.actual_qty
         END AS bag_remain_std_time,
-        --
         CASE
-            WHEN l.is_wc_out = 1 THEN r.pass_std_time * l.actual_qty_adj
-            ELSE (r.pass_std_time - r.std_time) * l.actual_qty_adj 
+            WHEN l.is_wc_out = 1 THEN 
+                COALESCE(s.pass_std_time_quy_doi, 0) * l.actual_qty
+            ELSE 
+                (COALESCE(s.pass_std_time_quy_doi, 0) - COALESCE(s.std_time_quy_doi, 0)) * l.actual_qty
         END AS bag_pass_std_time,
-        --
         CASE
             WHEN l.is_wc_out = 1 THEN 0  -- đã out công đoạn hiện tại thì wc_std_time = 0
-            ELSE coalesce(r.std_time, 0) * l.actual_qty_adj 
+            ELSE 
+                COALESCE(s.std_time_quy_doi, 0) * l.actual_qty
         END AS wc_std_time
-        
-    FROM add_total_std_time l 
-    LEFT JOIN {{ ref("khsx_dim_mpdope") }} r
-    ON l.item_no = r.item_no
-    AND l.bom_wc_name = r.wc_name
-
+    FROM add_total_std_time l
+    LEFT JOIN {{ ref("khsx_dim_bag_std_time_quy_doi") }} s
+    ON l.bag_number = s.bag_number
+    AND l.item_no = s.item_no
+    AND l.bom_wc_name = s.wc_name  -- Chỉ lấy wc hiện tại, giữ số dòng không đổi
 ),
 
+add_production_line_hieu_dung AS (
+    SELECT
+        l.*,
+        coalesce(r.total_gio_lam_hieu_dung_cua_line, 0) as total_gio_lam_hieu_dung_cua_line
+    FROM add_std_time_with_multiplier l
+    LEFT JOIN {{ ref("khsx_wc_group_gio_lam_hieu_dung")  }} r
+    ON l.wc_name_group_adj = r.wc_group
+    AND l.department_name = r.department_name
+)
+,
 add_missing_times AS (
     SELECT 
         l. *,
         coalesce(r.count_findings_missing, 0) as count_findings_missing,
         coalesce(r.count_findings_return, 0) as count_findings_return,
         coalesce(r.count_stones_missing, 0) as count_stones_missing
-    FROM add_remain_std_time l 
+    FROM add_production_line_hieu_dung l 
     LEFT JOIN {{ ref("khsx_stg_tblBagMissingComp") }} r
     ON l.bag_number = r.bag_number
 
@@ -368,12 +436,23 @@ final_prepared AS (
         CAST(TO_CHAR(casting_date_actual, 'YYYYMMDD') AS INT) AS casting_date_key,
         --
         CASE 
+            WHEN packing_date IS NULL AND current_date > finish_date + interval '2 days' THEN 'Chưa Packing - Trễ nghiêm trọng' --1
             WHEN packing_date IS NULL AND current_date > finish_date THEN 'Chưa Packing - Trễ' --1
             WHEN packing_date IS NULL AND current_date <= finish_date THEN 'Chưa Packing - Chưa tới hạn' --4
             WHEN packing_date <= finish_date THEN 'Packing - Đúng hạn' --3
+            WHEN packing_date > finish_date + interval '2 days' THEN 'Packing - Trễ nghiêm trọng' --2
             WHEN packing_date > finish_date THEN 'Packing - Trễ' --2
             ELSE 'NAN'  -- finish_date is null
         END AS packing_status,
+        -- tạo thêm cột packing_status_2 giành cho anh Đồng: 
+        CASE 
+            WHEN packing_date IS NULL AND current_date > finish_date THEN 'Packing - Trễ'
+            WHEN packing_date IS NULL AND current_date <= finish_date THEN 'Chưa Packing'
+            WHEN packing_date <= finish_date THEN 'Packing - Đúng hạn'
+            WHEN packing_date > finish_date THEN 'Packing - Trễ'
+            ELSE 'NAN'  -- finish_date is null
+        END AS packing_status_2,
+
 
         *
     FROM add_missing_qty
@@ -430,6 +509,8 @@ final_bag_with_prodtime AS (
     LEFT JOIN date_in_wip dw 
         ON fp.bag_number = dw.bag_number
 )
+
+
 
 SELECT * FROM final_bag_with_prodtime
 -- joined_finish_gap_date
