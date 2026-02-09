@@ -26,13 +26,13 @@ with fact_stock as (
 
 date_dim as (
     select
-        date_day,
-        year_number,
-        quarter_number,
-        month_number,
+        date,
+        year as year_number,
+        quarter as quarter_number,
+        month as month_number,
         month_name_vi,
         week_of_year,
-        week_range
+        range_of_week as week_range
     from {{ ref('dim_date') }}
 ),
 
@@ -46,7 +46,7 @@ daily_with_date_dim as (
         d.week_of_year,
         d.week_range
     from fact_stock f
-    left join date_dim d on f.trans_date = d.date_day
+    left join date_dim d on f.trans_date = d.date
 ),
 
 -- Tính tồn đầu kỳ (ngày đầu tiên trong kỳ)
@@ -111,7 +111,7 @@ period_movements as (
 ),
 
 -- Tính tồn cuối kỳ (ngày cuối cùng trong kỳ)
-ending_period as (
+ending_period_raw as (
     select
         year_number,
         quarter_number,
@@ -138,6 +138,43 @@ ending_period as (
             order by trans_date desc
         ) as rn
     from daily_with_date_dim
+),
+
+-- Filter chỉ lấy rn = 1 để tránh duplicate
+beginning_period_filtered as (
+    select
+        year_number,
+        quarter_number,
+        month_number,
+        month_name_vi,
+        week_of_year,
+        week_range,
+        warehouse_code,
+        location_code,
+        item_no,
+        period_begin_qty,
+        period_begin_weight,
+        period_begin_24k_weight
+    from beginning_period
+    where rn = 1
+),
+
+ending_period_filtered as (
+    select
+        year_number,
+        quarter_number,
+        month_number,
+        month_name_vi,
+        week_of_year,
+        week_range,
+        warehouse_code,
+        location_code,
+        item_no,
+        period_ending_qty,
+        period_ending_weight,
+        period_ending_24k_weight
+    from ending_period_raw
+    where rn = 1
 )
 
 select
@@ -166,17 +203,33 @@ select
     coalesce(p.period_stock_out_weight, 0) as period_stock_out_weight,
     coalesce(p.period_stock_out_24k_weight, 0) as period_stock_out_24k_weight,
     
-    -- Tồn cuối kỳ
-    coalesce(e.period_ending_qty, 0) as period_ending_qty,
-    coalesce(e.period_ending_weight, 0) as period_ending_weight,
-    coalesce(e.period_ending_24k_weight, 0) as period_ending_24k_weight,
+    -- Tồn cuối kỳ (tính từ công thức để đảm bảo đúng)
+    -- Lưu ý: StockOUT đã là số âm trong dữ liệu nguồn, nên dùng công thức cộng
+    coalesce(b.period_begin_qty, 0) + coalesce(p.period_stock_in_qty, 0) + coalesce(p.period_stock_out_qty, 0) as period_ending_qty,
+    coalesce(b.period_begin_weight, 0) + coalesce(p.period_stock_in_weight, 0) + coalesce(p.period_stock_out_weight, 0) as period_ending_weight,
+    coalesce(b.period_begin_24k_weight, 0) + coalesce(p.period_stock_in_24k_weight, 0) + coalesce(p.period_stock_out_24k_weight, 0) as period_ending_24k_weight,
     
-    -- Tính toán kiểm tra: Tồn cuối = Tồn đầu + Nhập - Xuất
-    coalesce(b.period_begin_qty, 0) + coalesce(p.period_stock_in_qty, 0) - coalesce(p.period_stock_out_qty, 0) as calculated_ending_qty,
-    coalesce(b.period_begin_weight, 0) + coalesce(p.period_stock_in_weight, 0) - coalesce(p.period_stock_out_weight, 0) as calculated_ending_weight,
-    coalesce(b.period_begin_24k_weight, 0) + coalesce(p.period_stock_in_24k_weight, 0) - coalesce(p.period_stock_out_24k_weight, 0) as calculated_ending_24k_weight
+    -- Tồn cuối kỳ từ dữ liệu thực tế (để so sánh/validation)
+    coalesce(e.period_ending_qty, 0) as actual_ending_qty,
+    coalesce(e.period_ending_weight, 0) as actual_ending_weight,
+    coalesce(e.period_ending_24k_weight, 0) as actual_ending_24k_weight,
+    
+    -- Validation: Kiểm tra sự khác biệt giữa calculated và actual
+    -- Lưu ý: StockOUT đã là số âm, nên dùng công thức cộng
+    abs(
+        (coalesce(b.period_begin_qty, 0) + coalesce(p.period_stock_in_qty, 0) + coalesce(p.period_stock_out_qty, 0)) - 
+        coalesce(e.period_ending_qty, 0)
+    ) as ending_qty_difference,
+    abs(
+        (coalesce(b.period_begin_weight, 0) + coalesce(p.period_stock_in_weight, 0) + coalesce(p.period_stock_out_weight, 0)) - 
+        coalesce(e.period_ending_weight, 0)
+    ) as ending_weight_difference,
+    abs(
+        (coalesce(b.period_begin_24k_weight, 0) + coalesce(p.period_stock_in_24k_weight, 0) + coalesce(p.period_stock_out_24k_weight, 0)) - 
+        coalesce(e.period_ending_24k_weight, 0)
+    ) as ending_24k_weight_difference
 
-from beginning_period b
+from beginning_period_filtered b
 full outer join period_movements p
     on b.year_number = p.year_number
     and b.quarter_number = p.quarter_number
@@ -185,8 +238,7 @@ full outer join period_movements p
     and b.warehouse_code = p.warehouse_code
     and b.location_code = p.location_code
     and b.item_no = p.item_no
-    and b.rn = 1
-full outer join ending_period e
+full outer join ending_period_filtered e
     on coalesce(b.year_number, p.year_number) = e.year_number
     and coalesce(b.quarter_number, p.quarter_number) = e.quarter_number
     and coalesce(b.month_number, p.month_number) = e.month_number
@@ -194,7 +246,6 @@ full outer join ending_period e
     and coalesce(b.warehouse_code, p.warehouse_code) = e.warehouse_code
     and coalesce(b.location_code, p.location_code) = e.location_code
     and coalesce(b.item_no, p.item_no) = e.item_no
-    and e.rn = 1
 
 order by 
     year_number desc,

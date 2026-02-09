@@ -40,11 +40,62 @@ with bagheader as (
         "StartDate"              as start_date,
         "PreCastingDate"         as pre_casting_date,
         "Line"                   as line,
+        "LineWax"                as line_wax,
         "SO"                     as so,
         'BagHeader' as source,
         'WIP' as is_in_bagheader
     from {{ source('raw','BagHeader') }}
-    where "Origin" = 'SalesOrder' and "CustomerCode" not in ('SAMPLE', 'NEW SAMPLE', 'SIP')
+    where "Origin" = 'SalesOrder' and "CustomerCode" not in ('SAMPLE', 'NEW SAMPLE', 'SIP', 'TEST')
+
+    union all 
+
+    -- BagHeader 2026
+    select
+        "Facility",
+        upper("BagNumber"),
+        "ItemNo",
+        "DrawingNo",
+        "Qty",
+        "StepCode",
+        "WCCode",
+        "Type",
+        "OrderNumber",
+        "CustomerCode",
+        "Status",
+        "Weight",
+        "LOP",
+        "CurrentID",
+        "CurrentWorkerID",
+        "CurrentWorkerName",
+        "StepName",
+        "WCName",
+        "JournalID",
+        "StoneWeightWS",
+        "StoneWeight",
+        "NotMetalWeight",
+        "LastJobDate",
+        "FinishDate",
+        "Remark",
+        "Origin",
+        "CastingWeight",
+        "FindingWeight",
+        "RemarkServeCasting",
+        "YearGold",
+        "WorkerTeam",
+        "Sites",
+        "ProductionProcess",
+        "DeliveryOrder",
+        "Flask",
+        "StartDate",
+        "PreCastingDate",
+        "Line",
+        "LineWax",
+        "SO",
+        'BagHeader2026' as source,
+        'Done' as is_in_bagheader
+    from {{ source('raw','Bagheader2026') }}
+    where "Origin" = 'SalesOrder' and "CustomerCode" not in ('SAMPLE', 'NEW SAMPLE', 'SIP', 'TEST')
+
 
     union all 
 
@@ -88,11 +139,12 @@ with bagheader as (
         "StartDate",
         "PreCastingDate",
         "Line",
+        "LineWax",
         "SO",
         'BagHeader2025' as source,
         'Done' as is_in_bagheader
     from {{ source('raw','Bagheader2025') }}
-    where "Origin" = 'SalesOrder' and "CustomerCode" not in ('SAMPLE', 'NEW SAMPLE', 'SIP')
+    where "Origin" = 'SalesOrder' and "CustomerCode" not in ('SAMPLE', 'NEW SAMPLE', 'SIP', 'TEST')
 
     union all 
 
@@ -136,11 +188,12 @@ with bagheader as (
         "StartDate",
         "PreCastingDate",
         "Line",
+        'LineWax' as "LineWax",
         "SO",
         'BagHeader2024' as source,
         'Done' as is_in_bagheader
     from {{ source('raw','Bagheader2024') }}
-    where "Origin" = 'SalesOrder' and "CustomerCode" not in ('SAMPLE', 'NEW SAMPLE', 'SIP')
+    where "Origin" = 'SalesOrder' and "CustomerCode" not in ('SAMPLE', 'NEW SAMPLE', 'SIP', 'TEST')
 ),
 
 bagheader_rn as (

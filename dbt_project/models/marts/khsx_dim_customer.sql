@@ -1,14 +1,14 @@
 --{{ config(materialized='table')}}
 with get_customer as(
-    Select distinct customer_code 
-FROM {{ ref('khsx_stg_followcustomerorder') }}
+    select distinct customer_code 
+from {{ ref('khsx_stg_followcustomerorder') }}
 
 )
 ,
 temp as (
     Select 
     l.customer_code,
-   r.customer_name,
+    r.customer_name,
     r.customer_type,
     r.province_code,
     r.contract_date,

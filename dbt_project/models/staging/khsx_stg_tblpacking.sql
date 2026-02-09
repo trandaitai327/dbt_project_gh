@@ -11,6 +11,13 @@ with source as (
         UPPER("BagNumber") as bag_number,
         "PackingDate" as packing_date
     from{{source('raw','tblPacking')}}
+    
+    UNION ALL
+
+    SELECT  
+        UPPER("BagNumber"),
+        "PackingDate"
+    from{{source('raw','tblPacking2026')}}
 
     UNION ALL
 

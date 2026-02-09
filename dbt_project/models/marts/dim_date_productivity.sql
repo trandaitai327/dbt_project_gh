@@ -1,7 +1,7 @@
 with spine as (
     {{ dbt_utils.date_spine(
         datepart='day',
-        start_date="cast('2020-01-01' as date)",
+        start_date="cast('2023-01-01' as date)",
         end_date="cast('2030-01-01' as date)"
     ) }}
 )
@@ -43,12 +43,19 @@ select
         else
             to_char(date_day, 'YYYY-MM')
     end as productivity_month_year,
-      case
+    case
         when extract(day from date_day) >= 25
             then to_char(date_day + interval '1 month', 'MM')
         else
             to_char(date_day, 'MM')
     end as productivity_month,
+    -- Năm năng suất (từ 25 tháng trước đến 24 tháng này)
+    case
+        when extract(day from date_day) >= 25
+            then extract(year from date_day + interval '1 month')
+        else
+            extract(year from date_day)
+    end as productivity_year,
 
     -- Tên tháng năng suất tiếng Việt
     concat(

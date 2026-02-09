@@ -16,7 +16,8 @@ select
      "PackingDate" as packing_date ,
    "PlanningDate" as planning_date, 
 "InputDate" as input_date ,
- "CancelDate"  as cancel_date
+ "CancelDate"  as cancel_date,
+ "YearGold" as year_gold
 from {{ source('raw' ,  'tblFollowCustomerOrder') }}
 )
 

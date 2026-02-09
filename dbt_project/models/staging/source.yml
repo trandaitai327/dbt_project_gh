@@ -18,7 +18,9 @@ sources:
       - name: Bagheader2024
       - name: Baghistory2024
       - name: Bagheader2025
+      - name: Bagheader2026
       - name: Baghistory2025
+      - name: Baghistory2026
       - name: TblWorkCenter
       - name: OrderHeader
       - name: OrderDetail
@@ -43,10 +45,21 @@ sources:
       - name: tblBagMissingComp
       - name: JournalHistory2025
       - name: JournalHeader2025
+      - name: JournalHistory2026
+      - name: JournalHeader2026
       - name: wc_group_proto
       - name: tblLOP
       - name: tblPriceFP
       - name: tblPacking2025
       - name: tblPacking2024
+      - name: tblPacking2026
       - name: tblDailyStock
-
+      - name: khsx_wc_group_to_production_line
+      - name: HR_tblProductionLineTransfer
+      - name: HR_tblDepartment
+      - name: HR_tblProductionLine
+      - name: tblDailyIN
+      - name: tblDailyOUT
+      - name: stg_rfm_customer_segment
+      - name: customer_clv_prediction
+      

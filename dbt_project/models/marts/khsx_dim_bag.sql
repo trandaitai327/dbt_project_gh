@@ -434,6 +434,16 @@ final_prepared AS (
         CAST(TO_CHAR(finding_in_actual, 'YYYYMMDD') AS INT) AS finding_in_date_key,
         CAST(TO_CHAR(finding_out_actual, 'YYYYMMDD') AS INT) AS finding_out_date_key,
         CAST(TO_CHAR(casting_date_actual, 'YYYYMMDD') AS INT) AS casting_date_key,
+        -- Chênh lệch tháng giữa planned_date và packing_date (Plan - Packing)
+        CASE
+            WHEN packing_date IS NULL OR planned_date IS NULL THEN NULL
+            ELSE
+                (DATE_PART('year', planned_date) - DATE_PART('year', packing_date)) * 12
+                + (DATE_PART('month', planned_date) - DATE_PART('month', packing_date))
+        END AS diff_month_planning_packing,
+        -- Chênh lệch tháng giữa planned_date và invoice_date (Plan - Invoice)
+        -- Tái sử dụng chênh lệch tháng Plan - Invoice đã tính từ src_order_detail
+        plan_to_invoice_month_diff AS diff_month_planning_invoice,
         --
         CASE 
             WHEN packing_date IS NULL AND current_date > finish_date + interval '2 days' THEN 'Chưa Packing - Trễ nghiêm trọng' --1
@@ -479,6 +489,48 @@ date_in_wip AS (
         bh.bag_number
 ),
 
+final_prepared_with_plan_buckets AS (
+    SELECT
+        fp.*,
+        -- Bucket so sánh tháng Packing so với Plan (Packing vs plan month range)
+        CASE
+            WHEN diff_month_planning_packing IS NULL THEN NULL
+            WHEN diff_month_planning_packing <= -4 THEN 'e. Trước M-3'
+            WHEN diff_month_planning_packing <= -3 THEN 'd. M-3'
+            WHEN diff_month_planning_packing <= -2 THEN 'c. M-2'
+            WHEN diff_month_planning_packing <= -1 THEN 'b. M-1'
+            ELSE 'a. M'
+        END AS packing_vs_plan_month_range,
+        -- Nhãn mô tả bucket so sánh tháng Packing vs Plan (Packing vs plan month range label)
+        CASE
+            WHEN diff_month_planning_packing IS NULL THEN NULL
+            WHEN diff_month_planning_packing <= -4 THEN 'Trước Packing hơn 3 tháng'
+            WHEN diff_month_planning_packing = -3 THEN 'Trước Packing 3 tháng'
+            WHEN diff_month_planning_packing = -2 THEN 'Trước Packing 2 tháng'
+            WHEN diff_month_planning_packing = -1 THEN 'Trước Packing 1 tháng'
+            ELSE 'Cùng tháng với Packing'
+        END AS packing_vs_plan_month_range_label,
+        -- Bucket so sánh tháng Invoice so với Plan (Invoice vs plan month range)
+        CASE
+            WHEN diff_month_planning_invoice IS NULL THEN NULL
+            WHEN diff_month_planning_invoice <= -4 THEN 'e. Trước M-3'
+            WHEN diff_month_planning_invoice <= -3 THEN 'd. M-3'
+            WHEN diff_month_planning_invoice <= -2 THEN 'c. M-2'
+            WHEN diff_month_planning_invoice <= -1 THEN 'b. M-1'
+            ELSE 'a. M'
+        END AS invoice_vs_plan_month_range,
+        -- Nhãn mô tả bucket so sánh tháng Invoice vs Plan (Invoice vs plan month range label)
+        CASE
+            WHEN diff_month_planning_invoice IS NULL THEN NULL
+            WHEN diff_month_planning_invoice <= -4 THEN 'Trước Invoice hơn 3 tháng'
+            WHEN diff_month_planning_invoice = -3 THEN 'Trước Invoice 3 tháng'
+            WHEN diff_month_planning_invoice = -2 THEN 'Trước Invoice 2 tháng'
+            WHEN diff_month_planning_invoice = -1 THEN 'Trước Invoice 1 tháng'
+            ELSE 'Cùng tháng với Invoice'
+        END AS invoice_vs_plan_month_range_label
+    FROM final_prepared fp
+),
+
 final_bag_with_prodtime AS (
     SELECT
         fp.*,
@@ -494,18 +546,18 @@ final_bag_with_prodtime AS (
         --dw.waiting_order_mf_date,
         --dw.after_planout_date,
         CASE
-        WHEN fp.plan_to_invoice_month_diff IS NULL THEN ''
-        WHEN fp.plan_to_invoice_month_diff <= -4 THEN 'e. > M-3'
-        WHEN fp.plan_to_invoice_month_diff <= -3 THEN 'd. M-3'
-        WHEN fp.plan_to_invoice_month_diff <= -2 THEN 'c. M-2'
-        WHEN fp.plan_to_invoice_month_diff <= -1 THEN 'b. M-1'
-        ELSE 'a.M'  -- 18/11/2025 - CHỊ NHUNG CHECK: có case InvoiceDate/PlanedDate blank thì trả về fp.plan_to_invoice_month_diff blank 
-        -- nên rơi vào case ELSE 'a.M'
-        -- ĐỀ xuất: WHEN fp.plan_to_invoice_month_diff is null THEN ''
-    END AS invoice_timing_category
+            WHEN fp.plan_to_invoice_month_diff IS NULL THEN ''
+            WHEN fp.plan_to_invoice_month_diff <= -4 THEN 'e. > M-3'
+            WHEN fp.plan_to_invoice_month_diff <= -3 THEN 'd. M-3'
+            WHEN fp.plan_to_invoice_month_diff <= -2 THEN 'c. M-2'
+            WHEN fp.plan_to_invoice_month_diff <= -1 THEN 'b. M-1'
+            ELSE 'a.M'  -- 18/11/2025 - CHỊ NHUNG CHECK: có case InvoiceDate/PlanedDate blank thì trả về fp.plan_to_invoice_month_diff blank 
+            -- nên rơi vào case ELSE 'a.M'
+            -- ĐỀ xuất: WHEN fp.plan_to_invoice_month_diff is null THEN ''
+        END AS invoice_timing_category
 
 
-    FROM final_prepared fp
+    FROM final_prepared_with_plan_buckets fp
     LEFT JOIN date_in_wip dw 
         ON fp.bag_number = dw.bag_number
 )

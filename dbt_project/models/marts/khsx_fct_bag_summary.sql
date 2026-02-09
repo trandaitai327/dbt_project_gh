@@ -42,15 +42,24 @@ bag_metrics AS (
         SUM(CASE WHEN sync_status = 'Chưa Sync - Chưa tới hạn' THEN actual_qty_adj ELSE 0 END) AS chua_sync_chua_toi_han_qty,
         -- Casting qty
         SUM(CASE WHEN casting_status = 'Đúc - Đúng hạn' THEN actual_qty_adj ELSE 0 END) AS casting_dung_han_qty,
-        SUM(CASE WHEN casting_status = 'Đúc - Trễ' THEN actual_qty_adj ELSE 0 END) AS casting_tre_qty,
-        SUM(CASE WHEN casting_status = 'Chưa Đúc - Trễ' THEN actual_qty_adj ELSE 0 END) AS chua_casting_tre_qty,
+        -- Trễ và Trễ nghiêm trong gôm vào qty trễ
+        SUM(CASE WHEN casting_status = 'Đúc - Trễ' OR casting_status = 'Đúc - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS casting_tre_qty,
+        SUM(CASE WHEN casting_status = 'Chưa Đúc - Trễ' OR casting_status = 'Chưa Đúc - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS chua_casting_tre_qty,
         SUM(CASE WHEN casting_status = 'Chưa Đúc - Chưa tới hạn' THEN actual_qty_adj ELSE 0 END) AS chua_casting_chua_toi_han_qty,
-        
+        -- Sum sản lượng đúc trễ nghiêm trọng phục vụ cho po_casting_status
+        SUM(CASE WHEN casting_status = 'Đúc - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS casting_tre_qty_urgency,
+        SUM(CASE WHEN casting_status = 'Chưa Đúc - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS chua_casting_tre_qty_urgency,
         -- Packing quantities (tính 1 lần, dùng nhiều lần)
+        -- Sản lượng trễ sẽ bao gôm trạng thái Trễ và Trễ Nghiêm trọng 
         SUM(CASE WHEN packing_status = 'Packing - Đúng hạn' THEN actual_qty_adj ELSE 0 END) AS packing_early_qty,
-        SUM(CASE WHEN packing_status = 'Packing - Trễ' THEN actual_qty_adj ELSE 0 END) AS packing_late_qty,
+        SUM(CASE WHEN packing_status = 'Packing - Trễ' OR packing_status = 'Packing - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS packing_late_qty,
         SUM(CASE WHEN packing_status = 'Chưa Packing - Chưa tới hạn' THEN actual_qty_adj ELSE 0 END) AS not_packing_qty,
-        SUM(CASE WHEN packing_status = 'Chưa Packing - Trễ' THEN actual_qty_adj ELSE 0 END) AS not_packing_late_qty
+        SUM(CASE WHEN packing_status = 'Chưa Packing - Trễ' OR packing_status = 'Chưa Packing - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS not_packing_late_qty,
+        -- Sum sản lượng trễ nghiêm trọng phục vụ cho po_packing_status
+        SUM(CASE WHEN packing_status = 'Chưa Packing - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS not_packing_late_qty_urgency,
+        SUM(CASE WHEN packing_status = 'Packing - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS packing_late_qty_urgency
+       
+
         
     FROM {{ ref('khsx_dim_bag') }}
     WHERE is_bag_noi_bo = 'N'
@@ -92,10 +101,12 @@ final_metrics AS (
 
         -- Casting status
         CASE
-            WHEN chua_casting_tre_qty > 0 THEN 'Chưa Casting - Trễ'
-            WHEN casting_tre_qty > 0 THEN 'Casting - Trễ'
-            WHEN casting_dung_han_qty > 0 THEN 'Casting - Đúng hạn'
-            WHEN chua_casting_chua_toi_han_qty > 0 THEN 'Chưa Casting - Chưa tới hạn'
+            WHEN chua_casting_tre_qty_urgency > 0 THEN 'Chưa Đúc - Trễ nghiêm trọng'
+            WHEN chua_casting_tre_qty > 0 THEN 'Chưa Đúc - Trễ'
+            WHEN casting_tre_qty_urgency > 0 THEN 'Đúc - Trễ nghiêm trọng'
+            WHEN casting_tre_qty > 0 THEN 'Đúc - Trễ'
+            WHEN casting_dung_han_qty > 0 THEN 'Đúc - Đúng hạn'
+            WHEN chua_casting_chua_toi_han_qty > 0 THEN 'Chưa Đúc - Chưa tới hạn'
             ELSE 'NAN'
         END AS po_casting_status,
         
@@ -132,12 +143,12 @@ final_metrics AS (
         
         -- Sync status (logic đơn giản hơn)
         CASE
-            WHEN chua_sync_qty > 0 THEN 'Chưa Sync'
-            WHEN chua_sync_tre_qty > 0 THEN 'Chưa Sync - Trễ'
+            -- WHEN chua_sync_tre_qty > 0 THEN 'Chưa Sync - Trễ'
             WHEN finding_tre_qty > 0 THEN 'Finding - Trễ'
             WHEN sx_tre_qty > 0 THEN 'SX - Trễ'
             WHEN finding_dung_han_qty > 0 THEN 'Finding - Đúng hạn'
-            WHEN chua_sync_chua_toi_han_qty > 0 THEN 'Chưa Sync - Chưa tới hạn'
+            WHEN chua_sync_qty > 0 THEN 'Chưa Sync'
+            -- WHEN chua_sync_chua_toi_han_qty > 0 THEN 'Chưa Sync - Chưa tới hạn'
             ELSE 'NAN'
         END AS po_sync_status,
         
@@ -164,12 +175,21 @@ final_metrics AS (
 
         -- Packing status
         CASE
+        
+            WHEN not_packing_late_qty_urgency > 0 THEN 'Chưa Packing - Trễ nghiêm trọng'
             WHEN not_packing_late_qty > 0 THEN 'Chưa Packing - Trễ'
+            WHEN packing_late_qty_urgency > 0 THEN 'Packing - Trễ nghiêm trọng'
             WHEN packing_late_qty > 0 THEN 'Packing - Trễ'
             WHEN packing_early_qty > 0 THEN 'Packing - Đúng hạn'
             WHEN not_packing_qty > 0 THEN 'Chưa Packing - Chưa tới hạn'
             ELSE 'NAN'
         END AS po_packing_status,
+        -- Packing status 2
+        CASE
+            WHEN packing_late_qty > 0 OR not_packing_late_qty > 0 THEN 'Packing - Trễ'
+            WHEN packing_early_qty > 0 THEN 'Packing - Đúng hạn'
+            ELSE 'NAN'
+        END AS po_packing_status_2,
 
         -- % packing/ total
         CASE 

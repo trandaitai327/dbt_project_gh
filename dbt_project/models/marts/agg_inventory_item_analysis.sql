@@ -9,6 +9,7 @@ with fact_stock as (
         warehouse_code,
         location_code,
         item_no,
+        item_name,
         stock_in_qty,
         stock_in_weight,
         stock_in_24k_weight,
@@ -23,9 +24,9 @@ with fact_stock as (
 
 date_dim as (
     select
-        date_day,
-        year_number,
-        month_number
+        date,
+        year as year_number,
+        month as month_number
     from {{ ref('dim_date') }}
 ),
 
@@ -33,6 +34,7 @@ date_dim as (
 item_usage as (
     select
         item_no,
+        max(item_name) as item_name,
         warehouse_code,
         location_code,
         sum(stock_in_qty) as total_stock_in_qty,
@@ -53,6 +55,7 @@ item_usage as (
 item_inventory_stats as (
     select
         item_no,
+        max(item_name) as item_name,
         warehouse_code,
         location_code,
         avg(ending_qty) as avg_ending_qty,
@@ -70,6 +73,7 @@ item_inventory_stats as (
 item_inventory_age as (
     select
         item_no,
+        item_name,
         warehouse_code,
         location_code,
         trans_date,
@@ -91,6 +95,7 @@ item_inventory_age as (
 inventory_periods as (
     select
         item_no,
+        item_name,
         warehouse_code,
         location_code,
         trans_date,
@@ -112,6 +117,7 @@ inventory_age_calc as (
         warehouse_code,
         location_code,
         period_id,
+        max(item_name) as item_name,
         min(trans_date) as period_start_date,
         max(trans_date) as period_end_date,
         max(trans_date) - min(trans_date) + 1 as inventory_age_days,
@@ -127,6 +133,7 @@ item_max_age as (
         item_no,
         warehouse_code,
         location_code,
+        max(item_name) as item_name,
         max(inventory_age_days) as max_inventory_age_days,
         avg(inventory_age_days) as avg_inventory_age_days,
         sum(inventory_age_days) as total_inventory_age_days
@@ -136,6 +143,7 @@ item_max_age as (
 
 select
     coalesce(u.item_no, i.item_no, a.item_no) as item_no,
+    coalesce(u.item_name, i.item_name, a.item_name) as item_name,
     coalesce(u.warehouse_code, i.warehouse_code, a.warehouse_code) as warehouse_code,
     coalesce(u.location_code, i.location_code, a.location_code) as location_code,
     

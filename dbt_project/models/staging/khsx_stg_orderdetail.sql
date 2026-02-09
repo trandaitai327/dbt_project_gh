@@ -81,7 +81,11 @@ temp_add_qty_adj as (
 ),
 
 temp_add_origin as (
-    select t.*, b.origin, b.wc_name, b.last_job_date, b.source, b.is_in_bagheader, b.type, current_worker_name
+    select 
+        t.*, 
+        b.origin, b.wc_name, b.last_job_date, b.source, b.line_wax,
+        b.is_in_bagheader, b.type, current_worker_name, b.worker_team, b.year_gold,
+        b.lop, b.customer_code
     from temp_add_qty_adj t
     right join {{ ref("stg_bagheader")}} b -- bag_number có origin=SalesOrder
     on t.bag_number = b.bag_number
@@ -128,5 +132,10 @@ select
     is_in_bagheader,
     type,
     current_worker_name,
-    line_name
+    line_name,
+    worker_team,
+    line_wax,
+    year_gold,
+    lop,
+    customer_code
 from temp_add_invoice_date

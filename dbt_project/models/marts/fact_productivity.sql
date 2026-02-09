@@ -16,6 +16,7 @@ fact as (
         d.date_day          as date_key,
         date_trunc('month', d.date_day)::date as month_key,   -- partition theo tháng
         e.employee_key,
+        e.is_leader, -- is_leader = 1: tổ trưởng/ tổ phó
         dept.department_key,
         base.employee_id,
         base.efficiency_date,
@@ -80,7 +81,7 @@ fact as (
         end as seniority_range  
 
     from base 
-    left join {{ ref('dim_date') }} d on d.date_day = base.efficiency_date
+    left join {{ ref('dim_date_productivity') }} d on d.date_day = base.efficiency_date
     left join {{ ref('dim_employee') }} e on e.employee_id = base.employee_id
     --left join {{ ref('dim_department') }} dept on dept.department_id = base.department_id and dept.production_process_id = base.production_process_id
     left join {{ ref('dim_departments') }} dept --and production_line_name 
@@ -202,14 +203,15 @@ select
     pt.accumulate_3m as achieve_3months,
     (pt.accumulate_3m+we.evaluation_plus) as evaluation_3months,
  hc.time_max_str, 
- hc.time_min_str 
+ hc.time_min_str,
+ hc.is_training
 from with_eval we 
 left join partition_table pt 
 on we.employee_key = pt.employee_key 
 and we.month_key = pt.month_key
 left join {{ ref('stg_hr_checkinout') }} hc 
 on hc.emp_id = we.employee_id and we.efficiency_date::date = hc.check_in_out_date
-
+where hc.is_training = false
 
 
 

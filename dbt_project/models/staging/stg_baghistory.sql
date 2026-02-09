@@ -37,7 +37,47 @@ with baghistory as (
         on upper(bh."BagNumber") = upper(bhh."BagNumber")
     where bhh."Origin" = 'SalesOrder' or bhh."Origin" is null
 
- union all
+
+    union all
+ 
+
+    -- BagHistory backup 2026
+    select
+        bh."Facility",
+        upper(bh."BagNumber"),
+        bh."BagLine",
+        bh."WCCode",
+        bh."WCName",
+        bh."Type",
+        bh."CurrentID",
+        bh."WorkerIN",
+        bh."WorkerOut",
+        bh."ForWorker",
+        bh."Qty",
+        bh."DateIn",
+        bh."DateOut",
+        bh."WeightIN",
+        bh."WeightOUT",
+        bh."StoneQty",
+        bh."StoneWeight",
+        bh."RejectQty",
+        bh."RejectWeight",
+        bh."DustWeight",
+        bh."DspStatus",
+        bh."StoneWeightWS",
+        bh."StoneReject",
+        bh."Sites",
+        bh."ProductionProcess",
+        bh."RepairQty",
+        bh."RepairRemark",
+        bhh."OrderNumber",
+        bhh."Origin"
+    from {{ source('raw','Baghistory2026') }} bh
+    inner join {{ source('raw','Bagheader2026') }} bhh
+        on upper(bh."BagNumber") = upper(bhh."BagNumber")
+    where bhh."Origin" = 'SalesOrder'
+
+    union all
  
 
     -- BagHistory backup 2025

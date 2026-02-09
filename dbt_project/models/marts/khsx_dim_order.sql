@@ -24,14 +24,14 @@ joined AS (
         -- sync status
         r.po_sync_status,
 
-        r.pct_chua_sync_qty
+        r.pct_chua_sync_qty,
         r.pct_chua_sync_tre_qty,
         r.pct_chua_sync_chua_toi_han_qty,
         r.pct_finding_tre_qty,
         r.pct_finding_dung_han_qty,
         r.pct_sx_tre_qty,
 
-        r.chua_sync_qty
+        r.chua_sync_qty,
         r.chua_sync_tre_qty,
         r.chua_sync_chua_toi_han_qty,
         r.finding_tre_qty,
@@ -53,6 +53,7 @@ joined AS (
 
         -- packing
         r.po_packing_status,
+        r.po_packing_status_2,
 
         r.pct_packing_early_qty,
         r.pct_packing_late_qty,

@@ -31,6 +31,7 @@ select
     -- date from journal header if available, else use today
     coalesce(dim_date.date_key, extract(epoch from current_date)::int) as date_key,
     dim_jour.journal_key,
+    dim_jour.journal_id,
     dim_worker.worker_team,
     dim_wc.wc_key,
 

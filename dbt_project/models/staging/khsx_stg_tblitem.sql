@@ -24,15 +24,15 @@ SELECT
     "LastModifyDate" AS last_modify_date
 FROM {{ source('raw', 'tblItem') }}
 )
-,
-unique_item as (
-    SELECT 
-distinct item_no
-FROM {{ ref('khsx_stg_orderdetail') }}
-)
+-- ,
+-- unique_item as (
+--     SELECT 
+-- distinct item_no
+-- FROM {{ ref('khsx_stg_orderdetail') }}
+-- )
 
 SELECT 
-l.item_no,
+r.item_no,
 r.drawing_no,
 r.item_name,
 --r.item_name_vn,
@@ -43,6 +43,5 @@ r.unit,
 r.type_code,
 r.item_desc
 --r.price
-FROM unique_item l
-left join Item r
-on l.item_no = r.item_no
+FROM Item r
+--on l.item_no = r.item_no

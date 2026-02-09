@@ -1,6 +1,14 @@
-{{
-    config(materialized='table')
-}}
+{{ config(
+    materialized = 'incremental',
+    unique_key = ['bag_number', 'bag_line'],
+
+    indexes=[
+        {'columns': ['bag_number'], 'type': 'btree'},
+        {'columns': ['wc_name_adj', 'bag_number', 'date_in'], 'type': 'btree'},
+        {'columns': ['date_in'], 'type': 'btree'}
+    ]
+) }}
+
 
 WITH
 src_bag_history as (
@@ -15,59 +23,28 @@ src_bag_history as (
     FROM {{ ref('khsx_stg_baghistory') }}
 ),
 
-joined_workcenter as (
-    SELECT 
-        l.*,
-        r.wc_key
-    FROM src_bag_history l
-    LEFT JOIN {{ ref('khsx_dim_workcenter') }} r
-    ON l.wc_code = r.wc_code
-),
-
-joined_worker_in as (
-    SELECT 
-        l.*,
-        r.employee_key as worker_in_key
-    FROM joined_workcenter l
-    LEFT JOIN {{ ref('khsx_dim_employee') }} r
-    ON l.worker_in = r.employee_id
-),
-
-joined_worker_out as (
-    SELECT 
-        l.*,
-        r.employee_key as worker_out_key
-    FROM joined_worker_in l
-    LEFT JOIN {{ ref('khsx_dim_employee') }} r
-    ON l.worker_out = r.employee_id
-),
-
-joined_for_worker as (
-    SELECT 
-        l.*,
-        r.employee_key as for_worker_key
-    FROM joined_worker_out l
-    LEFT JOIN {{ ref('khsx_dim_employee') }} r
-    ON l.for_worker = r.employee_id
-),
-
-joined_bag_production as (
-    SELECT 
-        l.*,
-        r.bag_key
-    FROM joined_for_worker l
-    LEFT JOIN {{ ref('khsx_dim_bag') }} r
-    ON l.bag_number = r.bag_number
-),
-
-joined_department as (
-    SELECT 
+joined_department AS (
+    SELECT
         l.*,
         r.department_key
-    FROM joined_bag_production l
+
+    FROM src_bag_history l
     LEFT JOIN {{ ref('khsx_dim_employee') }} r
-    ON l.for_worker = r.employee_id
+        ON l.for_worker = r.employee_id
+)
+,
+
+final as (
+    select 
+        *,
+        {{ dbt_utils.generate_surrogate_key(['bag_number'])}} AS bag_key,
+        {{ dbt_utils.generate_surrogate_key(['worker_in']) }} AS worker_in_key,
+        {{ dbt_utils.generate_surrogate_key(['worker_out']) }} AS worker_out_key,
+        {{ dbt_utils.generate_surrogate_key(['for_worker']) }} AS for_worker_key,
+
+        {{ dbt_utils.generate_surrogate_key(['wc_code']) }} AS wc_key
+    from joined_department
 )
 
-SELECT * FROM joined_department
+SELECT * FROM final
 

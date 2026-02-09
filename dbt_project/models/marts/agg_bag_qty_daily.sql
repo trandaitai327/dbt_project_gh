@@ -5,7 +5,7 @@ base AS (
         COALESCE(fb.date_in, fb.date_out) AS date_in_adj,
         COALESCE(fb.date_out, fb.date_in) AS date_out_adj
     FROM {{ ref('fact_bag_process') }}  fb--postgres.core.fact_baghistory fb
-	WHERE COALESCE(fb.date_in, fb.date_out) >= '2023-01-01' --and bag_number = '4410984A'
+	WHERE fb.wc_name NOT IN ('Packing', 'Cancel') AND COALESCE(fb.date_in, fb.date_out) >= '2024-01-01' --and bag_number = '4410984A'
 ),
 bag_qty AS (
     SELECT 
