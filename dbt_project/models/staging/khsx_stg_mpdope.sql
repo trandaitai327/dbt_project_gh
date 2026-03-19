@@ -3,7 +3,7 @@
 with source as (
     select
         *
-    from {{source("raw", "MPDOPE")}}
+    from {{source("cdc", "MPDOPE")}}
 ),
 
 renamed as (

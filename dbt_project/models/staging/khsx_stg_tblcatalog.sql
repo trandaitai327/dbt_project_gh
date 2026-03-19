@@ -6,7 +6,7 @@ SELECT
     "LOP"            AS lop,
     "StdWeight"      AS std_weight,
     "TechGroup"      AS tech_group,
-    "2DDesigner"     AS designer_2d,
-    "3DDesigner"     AS designer_3d,
+    "_2DDesigner"     AS designer_2d,
+    "_3DDesigner"     AS designer_3d,
     "DateInput"      AS date_input
-FROM {{ source('raw', 'tblCatalog') }}
+FROM {{ source('cdc', 'tblCatalog') }}

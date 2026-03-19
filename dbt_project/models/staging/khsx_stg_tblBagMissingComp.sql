@@ -3,7 +3,7 @@ with source as (
         "BagNumber"         as bag_number,
         "WCCode"            as wc_code,
         "WCName"            as wc_name
-    from {{ source("raw", "tblBagMissingComp") }}
+    from {{ source("cdc", "tblBagMissingComp") }}
 ),
 
 add_findings_flag as (

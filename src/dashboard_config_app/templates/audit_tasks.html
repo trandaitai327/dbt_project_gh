@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Tasks - Airflow Pipeline{% endblock %}
+
+{% block content %}
+  <div class="row mb-3">
+    <div class="col-12">
+      <h2>✅ Audit Task Execution</h2>
+      <p class="text-muted">
+        Xem lịch sử chạy tasks (Airbyte, dbt, Power BI, ...) được ghi từ bảng
+        <code>dbo.audit_task_execution</code>.
+      </p>
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Bộ lọc</h5>
+        </div>
+        <div class="card-body">
+          <form method="get" action="{{ url_for('dashboard_config_app.view_audit_tasks') }}">
+            <div class="row g-3">
+              <div class="col-md-3">
+                <label class="form-label">DAG ID</label>
+                <select name="dag_id" class="form-select">
+                  <option value="">-- Tất cả --</option>
+                  {% for did in dag_ids %}
+                    <option value="{{ did }}" {% if dag_id == did %}selected{% endif %}>{{ did }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Task ID</label>
+                <select name="task_id" class="form-select">
+                  <option value="">-- Tất cả --</option>
+                  {% for tid in task_ids %}
+                    <option value="{{ tid }}" {% if task_id == tid %}selected{% endif %}>{{ tid }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Airbyte Connection</label>
+                <select name="connection_id" class="form-select">
+                  <option value="">-- Tất cả --</option>
+                  {% for c in connections_meta %}
+                    <option
+                      value="{{ c.connection_id }}"
+                      {% if connection_id == c.connection_id %}selected{% endif %}
+                    >
+                      {{ c.name }} ({{ c.connection_id }})
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label">Limit</label>
+                <input
+                  type="number"
+                  name="limit"
+                  class="form-control"
+                  value="{{ limit }}"
+                  min="10"
+                  max="1000"
+                >
+              </div>
+              <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                  🔍 Lọc
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Kết quả ({{ entries|length }})</h5>
+          <small class="text-muted">Mới nhất ở trên</small>
+        </div>
+        <div class="card-body p-0">
+          {% if entries %}
+            <div class="table-responsive" style="max-height: 650px; overflow-y: auto;">
+              <table class="table table-sm table-hover mb-0 table-fixed-header">
+                <thead class="table-light">
+                  <tr>
+                    <th>Execution Date</th>
+                    <th>DAG</th>
+                    <th>Task</th>
+                    <th>State</th>
+                    <th>Operator</th>
+                    <th>Start → End</th>
+                    <th>Duration (s)</th>
+                    <th>Airbyte Conn</th>
+                    <th>Extra</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for e in entries %}
+                    <tr>
+                      <td>
+                        {% if e.execution_date %}
+                          <small class="text-muted">
+                            {{ e.execution_date.isoformat()[:19]|replace('T', ' ') }}
+                          </small>
+                        {% else %}
+                          <span class="text-muted">—</span>
+                        {% endif %}
+                      </td>
+                      <td><code>{{ e.dag_id }}</code></td>
+                      <td><code>{{ e.task_id }}</code></td>
+                      <td>
+                        {% if e.state == 'success' %}
+                          <span class="badge bg-success">success</span>
+                        {% elif e.state == 'failed' %}
+                          <span class="badge bg-danger">failed</span>
+                        {% elif e.state == 'skipped' %}
+                          <span class="badge bg-secondary">skipped</span>
+                        {% else %}
+                          <span class="badge bg-light text-dark">{{ e.state or 'unknown' }}</span>
+                        {% endif %}
+                      </td>
+                      <td><code>{{ e.operator }}</code></td>
+                      <td>
+                        {% if e.start_date or e.end_date %}
+                          <small class="text-muted">
+                            {{ e.start_date.isoformat()[:19]|replace('T', ' ') if e.start_date else 'N/A' }}
+                            →
+                            {{ e.end_date.isoformat()[:19]|replace('T', ' ') if e.end_date else 'N/A' }}
+                          </small>
+                        {% else %}
+                          <span class="text-muted">—</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if e.duration_seconds is not none %}
+                          {{ "%.2f"|format(e.duration_seconds) }}
+                        {% else %}
+                          <span class="text-muted">—</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if e.airbyte_connection_id %}
+                          <code style="font-size: 0.8rem;">{{ e.airbyte_connection_id }}</code>
+                        {% else %}
+                          <span class="text-muted">—</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if e.extra_json %}
+                          <details>
+                            <summary class="text-muted" style="cursor: pointer; font-size: 0.8rem;">
+                              Xem JSON
+                            </summary>
+                            <pre class="mt-2 mb-0" style="font-size: 0.75rem; max-height: 200px; overflow-y: auto;">
+{{ e.extra_json | tojson(indent=2) }}
+                            </pre>
+                          </details>
+                        {% else %}
+                          <span class="text-muted">—</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="text-center py-5 text-muted">
+              <p>Chưa có dòng audit nào (hoặc không có dòng nào phù hợp điều kiện lọc).</p>
+              <p>
+                <small>
+                  Hãy đảm bảo các task trong DAG đã được gắn
+                  <code>on_success_callback=audit_on_task_success</code> /
+                  <code>on_failure_callback=audit_on_task_failure</code>.
+                </small>
+              </p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

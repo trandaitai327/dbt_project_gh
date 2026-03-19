@@ -9,4 +9,4 @@ SELECT
     "2DDesigner"     AS designer_2d,
     "3DDesigner"     AS designer_3d,
     "DateInput"      AS date_input
-FROM {{ source('raw', 'tblCatalog') }}
+FROM {{ source('cdc', 'tblCatalog') }}

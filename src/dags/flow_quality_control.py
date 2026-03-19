@@ -123,14 +123,45 @@ from pendulum import datetime
 from airflow.decorators import dag
 from airflow.operators.bash import BashOperator
 from airflow.providers.airbyte.operators.airbyte import AirbyteTriggerSyncOperator
+from airflow.operators.python import PythonOperator
+
+from powerbi_common import (
+    refresh_powerbi_dataset as common_refresh_powerbi_dataset,
+    on_dag_success,
+    on_dag_failure,
+)
+
+# Power BI Configuration for Quality Control Dashboard
+# Workspace ID: 974c50a4-a661-4488-a928-50d8c26cfe4e
+# Dataset ID: 47eaf310-d865-4916-81eb-cefcbd6aedf9
+# Link: https://app.powerbi.com/onelake/details/974c50a4-a661-4488-a928-50d8c26cfe4e/dataset/47eaf310-d865-4916-81eb-cefcbd6aedf9/overview
+POWER_BI_WORKSPACE_ID = "974c50a4-a661-4488-a928-50d8c26cfe4e"
+POWER_BI_DATASET_ID = "47eaf310-d865-4916-81eb-cefcbd6aedf9"
+
+
+def refresh_powerbi_dataset(**context):
+    """
+    Wrapper dùng hàm dùng chung để refresh dataset Power BI cho dashboard Quality Control.
+    Có thể tái sử dụng ở các DAG khác bằng cách truyền workspace_id / dataset_id tương ứng.
+    """
+    return common_refresh_powerbi_dataset(
+        POWER_BI_WORKSPACE_ID,
+        POWER_BI_DATASET_ID,
+        **context,
+    )
 
 
 @dag(
     dag_id="flow_quality_control",
     start_date=datetime(2025, 10, 13),
-    schedule_interval="0 */6 * * *",  # chạy 55 phút/lần trong khung giờ 06h–21h VN
+    schedule_interval="0 */12 * * *",  
     catchup=False,
-    tags=["airbyte", "dbt"],
+    tags=["airbyte", "dbt", "powerbi"],
+    # Chỉ dùng DAG-level callbacks để tránh gửi nhiều notification:
+    # - on_dag_success: gửi 1 notification khi DAG thành công
+    # - on_dag_failure: gửi 1 notification khi DAG run kết thúc ở trạng thái failed
+    on_success_callback=on_dag_success,
+    on_failure_callback=on_dag_failure,
 )
 def extract_and_transform():
     """
@@ -138,7 +169,9 @@ def extract_and_transform():
     Mục tiêu:
         - Đồng bộ dữ liệu từ Airbyte (nhiều source)
         - Chạy dbt transform
-        - Luồng thực thi: Start → Extract song song → dbt → End
+        - Refresh Power BI dataset cho Quality Control dashboard
+        - Gửi notification Telegram khi thành công/thất bại
+        - Luồng thực thi: Start → Extract song song → dbt → Refresh Power BI → End
     """
 
     # ---------------------------
@@ -164,7 +197,7 @@ def extract_and_transform():
     )
 
     extract_bagheader2025 = AirbyteTriggerSyncOperator(
-        task_id="extract_bagheader2025",
+        task_id="extract_bagheader2026",
         airbyte_conn_id=airbyte_conn_id,
         connection_id="1f3336e5-4aaa-41a2-8546-b2e64abcc00b",
         asynchronous=False,
@@ -173,7 +206,7 @@ def extract_and_transform():
     )
 
     extract_baghistory2025 = AirbyteTriggerSyncOperator(
-        task_id="extract_baghistory2025",
+        task_id="extract_baghistory2026",
         airbyte_conn_id=airbyte_conn_id,
         connection_id="1436f42c-5b22-4c2c-ab0f-cebf6f2a0e33",
         asynchronous=False,
@@ -199,6 +232,16 @@ def extract_and_transform():
         wait_seconds=3,
     )
 
+    extract_effic = AirbyteTriggerSyncOperator(
+        task_id="extract_effic",
+        airbyte_conn_id=airbyte_conn_id,
+        connection_id="016df6b2-bfe4-4717-b518-b9d73480edbd",
+        asynchronous=False,
+        timeout=3600,
+        wait_seconds=3,
+    )
+
+
     # ---------------------------
     # 3 Transform (dbt)
     # ---------------------------
@@ -213,15 +256,25 @@ def extract_and_transform():
                     --project-dir /opt/airflow/dbt_project \
                     --debug \
                     --target prod \
-                    --select stg_bagheader stg_mistakehistory stg_mistake \
+                    --select stg_bagheader stg_mistakehistory stg_mistake stg_tbldailyout stg_tbldailyin\
                              stg_employee_mistake stg_baghistory \
                              dim_bag dim_employee_mistake dim_mistake \
-                             dim_workcenter fact_bag_process fact_mistakehistory
+                             dim_workcenter fact_bag_process fact_mistakehistory \
+                             +fact_efficdetail +fct_daily_output_of_factory \
+                             agg_bag_qty_daily
         """,
     )
 
     # ---------------------------
-    # 4 End
+    # 4 Power BI Refresh
+    # ---------------------------
+    refresh_powerbi = PythonOperator(
+        task_id="refresh_powerbi_dataset",
+        python_callable=refresh_powerbi_dataset,
+    )
+
+    # ---------------------------
+    # 5 End
     # ---------------------------
     end = BashOperator(
         task_id="end",
@@ -229,7 +282,7 @@ def extract_and_transform():
     )
 
     # ---------------------------
-    # 5 Define dependencies (song song)
+    # 6 Define dependencies (song song)
     # ---------------------------
     start >> [
         extract_bag,
@@ -237,8 +290,9 @@ def extract_and_transform():
         extract_baghistory2025,
         extract_order,
         extract_mistake,
-    ] >> dbt_run >> end
+        extract_effic,
+    ] >> dbt_run >> refresh_powerbi >> end
 
-
+    # start >> dbt_run >> refresh_powerbi >> end
 # Instantiate DAG
 extract_and_transform_dag = extract_and_transform()

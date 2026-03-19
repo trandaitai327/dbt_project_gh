@@ -21,4 +21,4 @@ SELECT
     "ManufacturingMethodName" AS manufacturing_method_name,
     "CreatedDate" AS created_date,
     "LastModifyDate" AS last_modify_date
-FROM {{ source('raw', 'tblItem') }}
+FROM {{ source('cdc', 'tblItem') }}

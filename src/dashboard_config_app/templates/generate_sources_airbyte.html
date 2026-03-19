@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Generate sources_airbyte.yml{% endblock %}
+
+{% block content %}
+  <div class="row mb-3">
+    <div class="col-12">
+      <a href="{{ url_for('dashboard_config_app.list_dashboards') }}" class="btn btn-link ps-0">
+        ← Quay lại danh sách dashboards
+      </a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-8 col-xl-9">
+      <div class="form-section">
+        <h5>Generate sources_airbyte.yml</h5>
+        <p>
+          Tính năng này sẽ tự động generate (overwrite) file <code>dbt_project/models/staging/sources_airbyte.yml</code>
+          dựa trên dữ liệu từ bảng <code>dbo.airbyte_ingestion_tables</code> trong database.
+        </p>
+        
+        <div class="alert alert-info">
+          <strong>Lưu ý quan trọng:</strong>
+          <ul class="mb-0">
+            <li>
+              File <code>sources_airbyte.yml</code> chỉ chứa các bảng raw được ingest từ Airbyte.
+            </li>
+            <li>
+              Các bảng raw <strong>không từ Airbyte</strong> (ví dụ: <code>stg_rfm_customer_segment</code>, 
+              <code>customer_clv_prediction</code> được write từ Python script) nên được khai báo trong file 
+              <code>sources_manual.yml</code> (file này bạn tự tạo và quản lý thủ công).
+            </li>
+            <li>
+              dbt sẽ tự động merge cả 2 file khi compile, nên bạn không cần lo lắng về việc tách file.
+            </li>
+            <li>
+              Mỗi bảng trong <code>sources_airbyte.yml</code> sẽ có <code>meta.airbyte_connection_key</code> 
+              (chính là <code>connection_name</code> từ Airbyte) để mapping với <code>connection_id</code> 
+              trong <code>airbyte_common.py</code>.
+            </li>
+          </ul>
+        </div>
+
+        <form method="post">
+          <div class="alert alert-warning">
+            <strong>Cảnh báo:</strong>
+            <ul class="mb-0">
+              <li>File sẽ được generate tại: <code>dbt_project/models/staging/sources_airbyte.yml</code></li>
+              <li>File được đánh dấu là <strong>AUTO-GENERATED</strong>, không nên chỉnh sửa thủ công</li>
+              <li>Nếu bạn đã có file <code>sources_manual.yml</code>, file đó sẽ không bị ảnh hưởng</li>
+            </ul>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            Generate sources_airbyte.yml
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,4 +1,9 @@
-
+{{ config(
+    materialized='table',
+    indexes=[
+        { 'columns': ['bag_number'] }
+    ]
+) }}
 
 
 

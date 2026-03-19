@@ -1,4 +1,9 @@
-{{ config(materialized='table') }}
+{{ config(
+    materialized='table',
+    indexes=[
+        { 'columns': ['bag_number'] }
+    ]
+) }}
 
 select {{ dbt_utils.generate_surrogate_key(['bag_number','wc_code','date_in']) }} as baghistory_key,
 {{ dbt_utils.generate_surrogate_key(['bh.bag_number']) }} as bag_key,*

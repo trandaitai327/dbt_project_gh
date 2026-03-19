@@ -1,3 +1,5 @@
+{{ config(materialized='table')}}
+
 with bagheader as (
 
     -- BagHeader chính
@@ -44,7 +46,7 @@ with bagheader as (
         "SO"                     as so,
         'BagHeader' as source,
         'WIP' as is_in_bagheader
-    from {{ source('raw','BagHeader') }}
+    from {{ source('cdc','BagHeader') }}
     where "Origin" = 'SalesOrder' and "CustomerCode" not in ('SAMPLE', 'NEW SAMPLE', 'SIP', 'TEST')
 
     union all 
@@ -93,7 +95,7 @@ with bagheader as (
         "SO",
         'BagHeader2026' as source,
         'Done' as is_in_bagheader
-    from {{ source('raw','Bagheader2026') }}
+    from {{ source('cdc','Bagheader2026') }}
     where "Origin" = 'SalesOrder' and "CustomerCode" not in ('SAMPLE', 'NEW SAMPLE', 'SIP', 'TEST')
 
 
@@ -212,7 +214,7 @@ select
     --'OrderType' as order_type
     oh."OrderType" as order_type
 from bagheader_rn bh
-left join {{ source('raw','OrderHeader') }} oh
+left join {{ source('cdc','OrderHeader') }} oh
     on bh.order_number = oh."OrderID"
 where bh.rn = 1
 

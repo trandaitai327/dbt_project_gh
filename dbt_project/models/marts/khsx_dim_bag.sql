@@ -25,6 +25,7 @@ src_order_detail AS (
             WHEN UPPER(TRIM(bag_number)) LIKE '%B%' THEN 'Y'
             ELSE 'N'
         END AS is_bag_noi_bo,
+        (DATE_PART('year', planned_date) - DATE_PART('year', packing_date)) * 12 + (DATE_PART('month', planned_date) - DATE_PART('month', packing_date)) AS plan_to_packing_month_diff,
         (DATE_PART('year', planned_date) - DATE_PART('year', invoice_date)) * 12 + (DATE_PART('month', planned_date) - DATE_PART('month', invoice_date)) AS plan_to_invoice_month_diff,
         (invoice_date - planned_date) AS plan_to_invoice_day_diff
 
@@ -64,7 +65,8 @@ update_wc_name_group AS (
 joined_customer AS (
     SELECT
         l.*,
-        r.sales_order_line_key
+        r.sales_order_line_key,
+        r.customer_date::date as customer_date
     FROM update_wc_name_group l
     LEFT JOIN {{ ref('khsx_dim_sales_order') }} r
         ON l.customer_order_id = r.customer_order_id
@@ -107,9 +109,9 @@ baghistory_agg as (
         ) as is_order_mf,
 
         max(case when wc_name_adj = 'Serve Findings' then date_out end)        as max_dt_finding_out,
-        min(case when wc_name_adj = 'Serve Findings' then date_in end)        as max_dt_finding_in,
+        min(case when wc_name_adj = 'Serve Findings' then date_in end)        as min_dt_finding_in,
 
-        max(case when wc_name_adj = 'Cut carot' then date_out end)        as max_dt_cut_carot_out,
+        min(case when wc_name_adj = 'Cut carot' then date_out end)        as min_dt_cut_carot_out,
         min(case when wc_name_adj = 'Serve Metal' then date_in end)        as min_dt_serve_metal_in,
 
         min(case when wc_name_adj ilike '%waiting casting%' then date_in end)        as min_dt_waiting_casting,
@@ -131,14 +133,14 @@ baghistory_agg as (
         r.min_date_in,
         r.max_date_in,
         r.max_date_out,
-        r.max_dt_finding_in::date as finding_in_actual,
+        r.min_dt_finding_in::date as finding_in_actual,
         r.max_dt_finding_out::date as finding_out_actual,
-        coalesce(r.max_dt_cut_carot_out::date, r.min_dt_serve_metal_in::date) as casting_date_actual,
+        coalesce(r.min_dt_cut_carot_out::date, r.min_dt_serve_metal_in::date) as casting_date_actual,
         case
             when 
-                r.max_dt_cut_carot_out is null 
+                r.min_dt_cut_carot_out is null 
                 and  r.min_dt_serve_metal_in is null 
-                and r.max_dt_finding_in is not null
+                and r.min_dt_finding_in is not null
             then 1
             else 0
         end as not_casting,
@@ -329,7 +331,7 @@ dept_productivity_calc AS (
     FROM {{ ref('fact_productivity') }}
     WHERE efficiency = 'TÍNH NĂNG SUẤT'
         AND is_leader = 0
-        AND efficiency_date = (current_date - interval '7 days')::date
+        AND efficiency_date = (current_date - interval '6 days')::date
     GROUP BY department_name, efficiency_date
 ),
 
@@ -345,7 +347,8 @@ dept_productivity AS (
 add_total_std_time AS (
     SELECT 
         l.*,
-        r.is_serve_casting
+        r.is_serve_casting,
+        r.is_serve_findings
     FROM dept_productivity l 
     LEFT JOIN {{ ref("khsx_fact_mpdope_itemno") }} r
     ON l.item_no = r.item_no
@@ -435,15 +438,25 @@ final_prepared AS (
         CAST(TO_CHAR(finding_out_actual, 'YYYYMMDD') AS INT) AS finding_out_date_key,
         CAST(TO_CHAR(casting_date_actual, 'YYYYMMDD') AS INT) AS casting_date_key,
         -- Chênh lệch tháng giữa planned_date và packing_date (Plan - Packing)
-        CASE
-            WHEN packing_date IS NULL OR planned_date IS NULL THEN NULL
-            ELSE
-                (DATE_PART('year', planned_date) - DATE_PART('year', packing_date)) * 12
-                + (DATE_PART('month', planned_date) - DATE_PART('month', packing_date))
-        END AS diff_month_planning_packing,
+        -- Tái sử dụng chênh lệch tháng Plan - Packing đã tính từ src_order_detail
+        plan_to_packing_month_diff AS diff_month_planning_packing,
         -- Chênh lệch tháng giữa planned_date và invoice_date (Plan - Invoice)
         -- Tái sử dụng chênh lệch tháng Plan - Invoice đã tính từ src_order_detail
         plan_to_invoice_month_diff AS diff_month_planning_invoice,
+        -- Chênh lệch tháng giữa customer_date và packing_date (SO - Packing)
+        CASE
+            WHEN packing_date IS NULL OR customer_date IS NULL THEN NULL
+            ELSE
+                (DATE_PART('year', packing_date) - DATE_PART('year', customer_date)) * 12
+                + (DATE_PART('month', packing_date) - DATE_PART('month', customer_date))
+        END AS diff_month_so_packing,
+        -- Chênh lệch tháng giữa customer_date và invoice_date (SO - Invoice)
+        CASE
+            WHEN invoice_date IS NULL OR customer_date IS NULL THEN NULL
+            ELSE
+                (DATE_PART('year', invoice_date) - DATE_PART('year', customer_date)) * 12
+                + (DATE_PART('month', invoice_date) - DATE_PART('month', customer_date))
+        END AS diff_month_so_invoice,
         --
         CASE 
             WHEN packing_date IS NULL AND current_date > finish_date + interval '2 days' THEN 'Chưa Packing - Trễ nghiêm trọng' --1
@@ -492,6 +505,23 @@ date_in_wip AS (
 final_prepared_with_plan_buckets AS (
     SELECT
         fp.*,
+        CASE
+            WHEN diff_month_so_packing IS NULL THEN NULL
+            WHEN diff_month_so_packing = 0 THEN 'a. M'
+            WHEN diff_month_so_packing = 1 THEN 'b. M+1'
+            WHEN diff_month_so_packing = 2 THEN 'c. M+2'
+            WHEN diff_month_so_packing = 3 THEN 'd. M+3'
+            ELSE 'e. >= M+4'
+        END AS packing_vs_so_month_range,
+
+        CASE
+            WHEN diff_month_so_invoice IS NULL THEN NULL
+            WHEN diff_month_so_invoice = 0 THEN 'a. M'
+            WHEN diff_month_so_invoice = 1 THEN 'b. M+1'
+            WHEN diff_month_so_invoice = 2 THEN 'c. M+2'
+            WHEN diff_month_so_invoice = 3 THEN 'd. M+3'
+            ELSE 'e. >= M+4'
+        END AS invoice_vs_so_month_range,
         -- Bucket so sánh tháng Packing so với Plan (Packing vs plan month range)
         CASE
             WHEN diff_month_planning_packing IS NULL THEN NULL

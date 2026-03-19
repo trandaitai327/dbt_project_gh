@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Danh sách Dashboards{% endblock %}
+
+{% block content %}
+  <div class="row">
+    <div class="col-12 d-flex justify-content-between align-items-center mb-3">
+      <h3>Danh sách Dashboard / DAG pipelines</h3>
+      <a class="btn btn-primary" href="{{ url_for('dashboard_config_app.create_dashboard') }}">
+        + Tạo dashboard mới
+      </a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th scope="col">Code</th>
+                  <th scope="col">Tên hiển thị</th>
+                  <th scope="col">DAG ID</th>
+                  <th scope="col">Lịch chạy</th>
+                  <th scope="col">Active</th>
+                  <th scope="col" style="width: 180px;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if dashboards %}
+                  {% for d in dashboards %}
+                    <tr>
+                      <td><code>{{ d.code }}</code></td>
+                      <td>{{ d.name }}</td>
+                      <td><code>{{ d.dag_id }}</code></td>
+                      <td><code>{{ d.schedule_interval }}</code></td>
+                      <td>
+                        {% if d.is_active %}
+                          <span class="badge bg-success">Active</span>
+                        {% else %}
+                          <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <div class="d-flex gap-2">
+                          <a
+                            class="btn btn-sm btn-outline-primary"
+                            href="{{ url_for('dashboard_config_app.edit_dashboard', dashboard_id=d.id) }}"
+                          >
+                            Cấu hình
+                          </a>
+                          <form
+                            method="post"
+                            action="{{ url_for('dashboard_config_app.delete_dashboard', dashboard_id=d.id) }}"
+                            onsubmit="return confirmDeleteDashboard('{{ d.code }}');"
+                          >
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                              Xóa
+                            </button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="6" class="text-center py-3">
+                      Chưa có dashboard nào. Hãy tạo dashboard đầu tiên.
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function confirmDeleteDashboard(code) {
+      const input = prompt(
+        `Bạn sắp xóa dashboard '${code}'.\\nNhập 'delete' để xác nhận:`
+      );
+      if (input === null) {
+        // Người dùng bấm Cancel
+        return false;
+      }
+      if (input.trim().toLowerCase() === 'delete') {
+        return confirm(`Bạn chắc chắn muốn xóa dashboard '${code}'?`);
+      }
+      alert("Chuỗi xác nhận không đúng. Dashboard chưa bị xóa.");
+      return false;
+    }
+  </script>
+{% endblock %}
+

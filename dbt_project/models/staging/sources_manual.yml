@@ -1,0 +1,27 @@
+# MANUAL FILE - Quản lý thủ công các bảng raw không từ Airbyte
+#
+# File này chứa các bảng raw được tạo từ các nguồn khác (ví dụ: Python scripts, 
+# Spark jobs, hoặc các bảng được write trực tiếp vào Postgres DWH).
+#
+# Lưu ý:
+# - File sources_airbyte.yml (auto-generated) chứa các bảng từ Airbyte
+# - File này (sources_manual.yml) chứa các bảng không từ Airbyte
+# - dbt sẽ tự động merge cả 2 file khi compile
+
+version: 2
+
+sources:
+  - name: raw
+    database: postgres
+    schema: raw
+    tables:
+      # Ví dụ: Các bảng được write từ Python scripts
+      - name: stg_rfm_customer_segment
+      - name: customer_clv_prediction
+      - name: tblPacking2025
+      - name: tblPacking2024
+      - name: JournalHistory2025
+      - name: JournalHeader2025
+      - name: TblWorkCenter
+      - name: categories
+      # Thêm các bảng raw khác không từ Airbyte vào đây...

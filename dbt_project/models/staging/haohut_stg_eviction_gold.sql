@@ -9,4 +9,4 @@ select
     "YearGold"::numeric          as year_gold,
     "Remark"            as remark,
     (coalesce("Weight"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as eviction_weight_24k
-from {{ source('raw', 'tblEvictionGold') }}
+from {{ source('cdc', 'tblEvictionGold') }}

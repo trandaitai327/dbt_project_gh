@@ -21,6 +21,12 @@ src_bag_history as (
         CAST(TO_CHAR(date_out, 'YYYYMMDD') AS INT) AS date_out_key
 
     FROM {{ ref('khsx_stg_baghistory') }}
+    {% if is_incremental() %}
+    WHERE date_in >= (
+        SELECT COALESCE(MAX(date_in), '1900-01-01'::DATE) - INTERVAL '3 days'
+        FROM {{ this }}
+    )
+    {% endif %}
 ),
 
 joined_department AS (

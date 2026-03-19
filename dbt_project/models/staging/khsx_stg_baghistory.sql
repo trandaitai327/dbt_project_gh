@@ -44,8 +44,8 @@ with baghistory as (
         bhh."Origin"                as origin,
         'BagHistory'                as source
         --bhh."ty"
-    from {{ source('raw','BagHistory') }} bh
-    inner join {{ source('raw','BagHeader') }} bhh
+    from {{ source('cdc','BagHistory') }} bh
+    inner join {{ source('cdc','BagHeader') }} bhh
         on upper(bh."BagNumber") = upper(bhh."BagNumber")
     where bhh."Origin" = 'SalesOrder' or bhh."Origin" is null
 
@@ -82,8 +82,8 @@ with baghistory as (
         bhh."OrderNumber",
         bhh."Origin",
         'BagHistory2026'                as source
-    from {{ source('raw','Baghistory2026') }} bh
-    inner join {{ source('raw','Bagheader2026') }} bhh
+    from {{ source('cdc','Baghistory2026') }} bh
+    inner join {{ source('cdc','Bagheader2026') }} bhh
         on upper(bh."BagNumber") = upper(bhh."BagNumber")
     where bhh."Origin" = 'SalesOrder' and DATE_PART('year', "DateIn") = 2026
 

@@ -37,9 +37,11 @@ base_bag AS (
         packing_date_key,
         invoice_date_key,
         casting_date_key,
-        last_job_date
+        last_job_date,
+        customer_date
     FROM {{ ref('khsx_dim_bag') }}
     WHERE is_bag_noi_bo = 'N'  -- Chỉ lấy bag không phải nội bộ
+    AND packing_date is not null
 ),
 
 -- Tính toán leadtime cho từng giai đoạn
@@ -201,5 +203,6 @@ SELECT
         WHEN total_leadtime_days <= 50 THEN '41-50 days'
         WHEN total_leadtime_days <= 60 THEN '51-60 days'
         ELSE '>60 days'
-    END AS plan2packing_leadtime_bucket
+    END AS plan2packing_leadtime_bucket,
+    customer_date
 FROM weighted_leadtime

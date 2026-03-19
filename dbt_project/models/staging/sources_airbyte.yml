@@ -1,0 +1,236 @@
+# AUTO-GENERATED FILE - Được sinh bởi Dashboard Config App.
+#
+# File này chứa các bảng raw được ingest từ Airbyte, với meta.airbyte_connection_key
+# để mapping với connection_id trong airbyte_common.py.
+#
+# WARNING: Không nên chỉnh sửa file này bằng tay; hãy dùng Dashboard Config App để regenerate.
+#
+# Lưu ý: Các bảng raw không từ Airbyte nên được khai báo trong sources_manual.yml
+
+version: 2
+
+sources:
+  - name: raw
+    database: postgres
+    schema: raw
+    tables:
+      - name: dim_departments
+        meta:
+          airbyte_connection_key: file__dim_departments
+      - name: khsx_wc_group_to_production_line
+        meta:
+          airbyte_connection_key: file__khsx_wc_group_to_production_line
+      - name: wc_group_proto
+        meta:
+          airbyte_connection_key: file__wc_group_proto
+      - name: wc_group_sample
+        meta:
+          airbyte_connection_key: file__wc_group_sample
+      - name: wc_name_group_sort
+        meta:
+          airbyte_connection_key: file__wc_name_group_sort
+      - name: wc_quan_ly_tien_do
+        meta:
+          airbyte_connection_key: file__wc_quan_ly_tien_do
+      - name: BagHeader
+        meta:
+          airbyte_connection_key: mssql__bag
+      - name: BagHistory
+        meta:
+          airbyte_connection_key: mssql__bag
+      - name: Bagheader2024
+        meta:
+          airbyte_connection_key: mssql__bag__2024
+      - name: Baghistory2024
+        meta:
+          airbyte_connection_key: mssql__bag__2024
+      - name: Bagheader2025
+        meta:
+          airbyte_connection_key: mssql__bag__2025
+      - name: Baghistory2025
+        meta:
+          airbyte_connection_key: mssql__bag__2025
+      - name: Bagheader2026
+        meta:
+          airbyte_connection_key: mssql__bag_header__2026
+      - name: Baghistory2026
+        meta:
+          airbyte_connection_key: mssql__bag_history__2026
+      - name: tblBagMissingComp
+        meta:
+          airbyte_connection_key: mssql__bag_missing_comp
+      - name: tblCatalog
+        meta:
+          airbyte_connection_key: mssql__catalog
+      - name: tblCustomer
+        meta:
+          airbyte_connection_key: mssql__customer
+      - name: tblDailyIN
+        meta:
+          airbyte_connection_key: mssql__daily_in
+      - name: tblDailyOUT
+        meta:
+          airbyte_connection_key: mssql__daily_out
+      - name: tblDailyStock
+        meta:
+          airbyte_connection_key: mssql__daily_stock
+      - name: tblEfficDetail
+        meta:
+          airbyte_connection_key: mssql__efficiency
+      - name: tblEfficHeader
+        meta:
+          airbyte_connection_key: mssql__efficiency
+      - name: tblFollowCustomerOrder
+        meta:
+          airbyte_connection_key: mssql__follow_customer_order
+      - name: HR_tblDepartment
+        meta:
+          airbyte_connection_key: mssql__hr_org
+      - name: HR_tblProductionLine
+        meta:
+          airbyte_connection_key: mssql__hr_org
+      - name: HR_tblEmployee
+        meta:
+          airbyte_connection_key: mssql__hrm__employee
+      - name: HR_tblProductionLineTransfer
+        meta:
+          airbyte_connection_key: mssql__hrm__production_line_transfer
+      - name: viewEmplooyee
+        meta:
+          airbyte_connection_key: mssql__hrm__view_employee
+      - name: HR_tblViewCheckINOut
+        meta:
+          airbyte_connection_key: mssql__hrm_employee_checkinout
+      - name: tblInvoice
+        meta:
+          airbyte_connection_key: mssql__invoice
+      - name: tblItem
+        meta:
+          airbyte_connection_key: mssql__item
+      - name: tblItemType
+        meta:
+          airbyte_connection_key: mssql__item_type
+      - name: JournalHeader
+        meta:
+          airbyte_connection_key: mssql__journal
+      - name: JournalHistory
+        meta:
+          airbyte_connection_key: mssql__journal
+      - name: tblEvictionGold
+        meta:
+          airbyte_connection_key: mssql__journal
+      - name: JournalHeader2026
+        meta:
+          airbyte_connection_key: mssql__journal__2026
+      - name: JournalHistory2026
+        meta:
+          airbyte_connection_key: mssql__journal__2026
+      - name: tblLOP
+        meta:
+          airbyte_connection_key: mssql__lop
+      - name: tblMistake
+        meta:
+          airbyte_connection_key: mssql__mistake
+      - name: tblMistakeHistory
+        meta:
+          airbyte_connection_key: mssql__mistake
+      - name: MPDMAT
+        meta:
+          airbyte_connection_key: mssql__mpdmat
+      - name: MPDOPE
+        meta:
+          airbyte_connection_key: mssql__mpdope
+      - name: OrderDetail
+        meta:
+          airbyte_connection_key: mssql__order
+      - name: OrderHeader
+        meta:
+          airbyte_connection_key: mssql__order
+      - name: tblPacking
+        meta:
+          airbyte_connection_key: mssql__packing
+      - name: tblPacking2026
+        meta:
+          airbyte_connection_key: mssql__packing__2026
+      - name: tblPriceFP
+        meta:
+          airbyte_connection_key: mssql__price_fp
+      - name: Employee
+        meta:
+          airbyte_connection_key: mssql__production__employee
+      - name: tblViewProductivityFactory
+        meta:
+          airbyte_connection_key: mssql__view_productivity
+  - name: cdc
+    database: postgres
+    schema: cdc
+    tables:
+      - name: tblEfficDetail
+        meta:
+          airbyte_connection_key: cdc__mssql__effic
+      - name: tblEfficHeader
+        meta:
+          airbyte_connection_key: cdc__mssql__effic
+      - name: tblInvoice
+        meta:
+          airbyte_connection_key: cdc__mssql__invoice
+      - name: tblFollowCustomerOrder
+        meta:
+          airbyte_connection_key: cdc__mssql__follow_customer_order
+      - name: JournalHeader
+        meta:
+          airbyte_connection_key: cdc__mssql__journal
+      - name: JournalHistory
+        meta:
+          airbyte_connection_key: cdc__mssql__journal
+      - name: tblEvictionGold
+        meta:
+          airbyte_connection_key: cdc__mssql__evictiongold
+      - name: tblMistakeHistory
+        meta:
+          airbyte_connection_key: cdc__mssql__mistake_history
+      - name: BagHeader
+        meta:
+          airbyte_connection_key: cdc__mssql__bag_header
+      - name: BagHistory
+        meta:
+          airbyte_connection_key: cdc__mssql__bag_history
+      - name: tblItem
+        meta:
+          airbyte_connection_key: cdc__mssql__item
+      - name: tblBagMissingComp
+        meta:
+          airbyte_connection_key: cdc__mssql__bag_missing_comp
+      - name: tblCatalog
+        meta:
+          airbyte_connection_key: cdc__mssql__catalog
+      - name: tblPriceFP
+        meta:
+          airbyte_connection_key: cdc__mssql__pricefp
+      - name: tblPacking
+        meta:
+          airbyte_connection_key: cdc__mssql__packing
+      - name: OrderDetail
+        meta:
+          airbyte_connection_key: cdc__mssql__order
+      - name: OrderHeader
+        meta:
+          airbyte_connection_key: cdc__mssql__order
+      - name: MPDOPE
+        meta:
+          airbyte_connection_key: cdc__mssql__mpdope
+      - name: Baghistory2026
+        meta:
+          airbyte_connection_key: cdc__mssql__bag_2026
+      - name: Bagheader2026
+        meta:
+          airbyte_connection_key: cdc__mssql__bag_2026
+      - name: JournalHeader2026
+        meta:
+          airbyte_connection_key: cdc__mssql__journal_2026
+      - name: JournalHistory2026
+        meta:
+          airbyte_connection_key: cdc__mssql__journal_2026
+      - name: tblPacking2026
+        meta:
+          airbyte_connection_key: cdc__mssql__packing_2026

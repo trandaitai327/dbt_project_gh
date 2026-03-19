@@ -18,7 +18,7 @@ select
 "InputDate" as input_date ,
  "CancelDate"  as cancel_date,
  "YearGold" as year_gold
-from {{ source('raw' ,  'tblFollowCustomerOrder') }}
+from {{ source('cdc' ,  'tblFollowCustomerOrder') }}
 )
 
 ,normalize_customercode AS

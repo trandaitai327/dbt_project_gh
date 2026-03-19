@@ -14,3 +14,4 @@ unit,
 type_code,
 item_desc
 FROM {{ ref('khsx_stg_tblitem') }}
+where item_no is not null

@@ -1,0 +1,111 @@
+// =====================================================
+// POWER BI MEASURES - Grouping Tuổi vàng (Gold Age) theo Top N
+// Bảng: fact_daily_stock
+// Tuổi vàng: gold_age_code
+// Item: item_no
+// =====================================================
+
+// Measure 1: Count distinct items cho từng tuổi vàng
+Count Distinct Items = DISTINCTCOUNT('fact_daily_stock'[item_no])
+
+// Measure 2: Count distinct items với grouping động (top N + Other)
+Count Distinct Items Grouped = 
+VAR CurrentTuoiVang = SELECTEDVALUE('fact_daily_stock'[gold_age_code])
+VAR NumTop = 5  // Thay đổi số lượng top tuổi vàng muốn hiển thị riêng
+
+VAR AllTuoiVangCounts = 
+    ADDCOLUMNS(
+        VALUES('fact_daily_stock'[gold_age_code]),
+        "@DistinctCount", 
+        CALCULATE(
+            DISTINCTCOUNT('fact_daily_stock'[item_no]),
+            ALLEXCEPT('fact_daily_stock', 'fact_daily_stock'[gold_age_code])
+        )
+    )
+
+VAR RankedTuoiVang = 
+    ADDCOLUMNS(
+        AllTuoiVangCounts,
+        "@Rank", RANKX(AllTuoiVangCounts, [@DistinctCount], , DESC, Dense)
+    )
+
+VAR CurrentRank = 
+    SUMX(
+        FILTER(
+            RankedTuoiVang,
+            RankedTuoiVang[gold_age_code] = CurrentTuoiVang
+        ),
+        RankedTuoiVang[@Rank]
+    )
+
+VAR ShouldShow = 
+    IF(
+        CurrentRank <= NumTop && NOT ISBLANK(CurrentTuoiVang),
+        CurrentTuoiVang,
+        "Other"
+    )
+
+RETURN
+    IF(
+        SELECTEDVALUE('fact_daily_stock'[gold_age_code]) = CurrentTuoiVang,
+        DISTINCTCOUNT('fact_daily_stock'[item_no]),
+        BLANK()
+    )
+
+// =====================================================
+// CÁCH SỬ DỤNG:
+// 
+// Option 1: Dùng Calculated Column làm label (đơn giản hơn)
+// Tạo Calculated Column sau:
+// =====================================================
+
+// Calculated Column: Tuổi vàng Label (dùng cho Axis/Category)
+Tuổi vàng Label = 
+VAR CurrentTuoiVang = 'fact_daily_stock'[gold_age_code]
+VAR NumTop = 5  // Số lượng top tuổi vàng muốn hiển thị
+
+// Tính distinct count cho tuổi vàng hiện tại
+VAR CurrentCount = 
+    CALCULATE(
+        DISTINCTCOUNT('fact_daily_stock'[item_no]),
+        ALLEXCEPT('fact_daily_stock', 'fact_daily_stock'[gold_age_code])
+    )
+
+// Tạo bảng tất cả tuổi vàng với count của chúng
+VAR AllTuoiVangCounts = 
+    SUMMARIZE(
+        'fact_daily_stock',
+        'fact_daily_stock'[gold_age_code],
+        "@DistinctCount",
+        CALCULATE(DISTINCTCOUNT('fact_daily_stock'[item_no]))
+    )
+
+// Đếm số tuổi vàng có count lớn hơn tuổi vàng hiện tại
+VAR CountGreater = 
+    COUNTROWS(
+        FILTER(
+            AllTuoiVangCounts,
+            [@DistinctCount] > CurrentCount
+        )
+    )
+
+// Rank = số lượng có count lớn hơn + 1
+VAR CurrentRank = CountGreater + 1
+
+RETURN
+    IF(
+        CurrentRank <= NumTop && NOT ISBLANK(CurrentTuoiVang),
+        CurrentTuoiVang,
+        "Other"
+    )
+
+// =====================================================
+// Trong Power BI:
+// - Axis/Category: Dùng "Tuổi vàng Label" (calculated column)
+// - Value: Dùng "Count Distinct Items" (measure)
+// 
+// Lưu ý: Nếu tên bảng trong Power BI khác (có khoảng trắng, viết hoa),
+// thay 'fact_daily_stock' bằng tên chính xác, ví dụ:
+// - 'Fact Daily Stock'
+// - 'fact_daily_stock' (nếu giữ nguyên)
+// =====================================================

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Generate airbyte_common.py{% endblock %}
+
+{% block content %}
+  <div class="row mb-3">
+    <div class="col-12">
+      <a href="{{ url_for('dashboard_config_app.list_dashboards') }}" class="btn btn-link ps-0">
+        ← Quay lại danh sách dashboards
+      </a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-8 col-xl-9">
+      <div class="form-section">
+        <h5>Generate airbyte_common.py</h5>
+        <p>
+          Tính năng này sẽ tự động generate (overwrite) file <code>src/dags/airbyte_common.py</code>
+          dựa trên dữ liệu từ bảng <code>dbo.airbyte_ingestion_tables</code> trong database.
+        </p>
+        <p>
+          <strong>Lưu ý:</strong> File được generate sẽ chứa tất cả các Airbyte connections hiện có trong database,
+          không phải chỉ riêng cho một dashboard cụ thể.
+        </p>
+
+        <form method="post">
+          <div class="alert alert-info">
+            <strong>Thông tin:</strong>
+            <ul class="mb-0">
+              <li>File sẽ được generate tại: <code>src/dags/airbyte_common.py</code></li>
+              <li>Key trong dict <code>AIRBYTE_CONNECTIONS</code> sẽ là <code>connection_name</code> từ bảng <code>dbo.airbyte_ingestion_tables</code></li>
+              <li>Value sẽ là <code>AirbyteConnection(id=connection_id, ui_name=connection_name, description=None)</code></li>
+              <li>File được đánh dấu là <strong>AUTO-GENERATED</strong>, không nên chỉnh sửa thủ công</li>
+            </ul>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            Generate airbyte_common.py
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

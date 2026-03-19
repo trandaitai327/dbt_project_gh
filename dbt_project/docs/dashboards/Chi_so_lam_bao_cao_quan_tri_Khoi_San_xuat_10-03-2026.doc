@@ -1,0 +1,3683 @@
+Date: Tue, 10 Mar 2026 10:47:28 +0700 (ICT)
+Message-ID: <2016230993.41.1773114448983@0a3f3d7d9056>
+Subject: Exported From Confluence
+MIME-Version: 1.0
+Content-Type: multipart/related; 
+	boundary="----=_Part_40_1993499387.1773114448982"
+
+------=_Part_40_1993499387.1773114448982
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+Content-Location: file:///C:/exported.html
+
+<html xmlns:o=3D'urn:schemas-microsoft-com:office:office'
+      xmlns:w=3D'urn:schemas-microsoft-com:office:word'
+      xmlns:v=3D'urn:schemas-microsoft-com:vml'
+      xmlns=3D'urn:w3-org-ns:HTML'>
+<head>
+    <meta http-equiv=3D"Content-Type" content=3D"text/html; charset=3Dutf-8=
+">
+    <title>[Dashboards] - C=C3=A1c ch=E1=BB=89 s=E1=BB=91 b=C3=A1o c=C3=A1o=
+ G=C4=90 Kh=E1=BB=91i S=E1=BA=A3n xu=E1=BA=A5t y=C3=AAu c=E1=BA=A7u</title>
+    <!--[if gte mso 9]>
+    <xml>
+        <o:OfficeDocumentSettings>
+            <o:TargetScreenSize>1024x640</o:TargetScreenSize>
+            <o:PixelsPerInch>72</o:PixelsPerInch>
+            <o:AllowPNG/>
+        </o:OfficeDocumentSettings>
+        <w:WordDocument>
+            <w:View>Print</w:View>
+            <w:Zoom>90</w:Zoom>
+            <w:DoNotOptimizeForBrowser/>
+        </w:WordDocument>
+    </xml>
+    <![endif]-->
+    <style>
+                <!--
+        @page Section1 {
+            size: 8.5in 11.0in;
+            margin: 1.0in;
+            mso-header-margin: .5in;
+            mso-footer-margin: .5in;
+            mso-paper-source: 0;
+        }
+
+        table {
+            border: solid 1px;
+            border-collapse: collapse;
+        }
+
+        table td, table th {
+            border: solid 1px;
+            padding: 5px;
+        }
+
+        td {
+            page-break-inside: avoid;
+        }
+
+        tr {
+            page-break-after: avoid;
+        }
+
+        div.Section1 {
+            page: Section1;
+        }
+
+        /* Confluence print stylesheet. Common to all themes for print medi=
+a */
+/* Full of !important until we improve batching for print CSS */
+
+@media print {
+    #main {
+        padding-bottom: 1em !important; /* The default padding of 6em is to=
+o much for printouts */
+    }
+
+    body {
+        font-family: Arial, Helvetica, FreeSans, sans-serif;
+        font-size: 10pt;
+        line-height: 1.2;
+    }
+
+    body, #full-height-container, #main, #page, #content, .has-personal-sid=
+ebar #content {
+        background: var(--ds-surface, #fff) !important;
+        color: var(--ds-text, #000) !important;
+        border: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+    }
+
+    a, a:link, a:visited, a:focus, a:hover, a:active {
+        color: var(--ds-link-pressed, #000);
+    }
+
+    #content h1,
+    #content h2,
+    #content h3,
+    #content h4,
+    #content h5,
+    #content h6 {
+        font-family: Arial, Helvetica, FreeSans, sans-serif;
+        page-break-after: avoid;
+    }
+
+    pre {
+        font-family: Monaco, "Courier New", monospace;
+    }
+
+    #header,
+    .aui-header-inner,
+    #navigation,
+    #sidebar,
+    .sidebar,
+    #personal-info-sidebar,
+    .ia-fixed-sidebar,
+    .page-actions,
+    .navmenu,
+    .ajs-menu-bar,
+    .noprint,
+    .inline-control-link,
+    .inline-control-link a,
+    a.show-labels-editor,
+    .global-comment-actions,
+    .comment-actions,
+    .quick-comment-container,
+    #addcomment {
+        display: none !important;
+    }
+
+    /* CONF-28544 cannot print multiple pages in IE */
+    #splitter-content {
+        position: relative !important;
+    }
+
+    .comment .date::before {
+        content: none !important; /* remove middot for print view */
+    }
+
+    h1.pagetitle img {
+        height: auto;
+        width: auto;
+    }
+
+    .print-only {
+        display: block;
+    }
+
+    #footer {
+        position: relative !important; /* CONF-17506 Place the footer at en=
+d of the content */
+        margin: 0;
+        padding: 0;
+        background: none;
+        clear: both;
+    }
+
+    #poweredby {
+        border-top: none;
+        background: none;
+    }
+
+    #poweredby li.print-only {
+        display: list-item;
+        font-style: italic;
+    }
+
+    #poweredby li.noprint {
+        display: none;
+    }
+
+    /* no width controls in print */
+    .wiki-content .table-wrap,
+    .wiki-content p,
+    .panel .codeContent,
+    .panel .codeContent pre,
+    .image-wrap {
+        overflow: visible !important;
+    }
+
+    /* TODO - should this work? */
+    #children-section,
+    #comments-section .comment,
+    #comments-section .comment .comment-body,
+    #comments-section .comment .comment-content,
+    #comments-section .comment p {
+        page-break-inside: avoid;
+    }
+
+    #page-children a {
+        text-decoration: none;
+    }
+
+    /**
+     hide twixies
+
+     the specificity here is a hack because print styles
+     are getting loaded before the base styles. */
+    #comments-section.pageSection .section-header,
+    #comments-section.pageSection .section-title,
+    #children-section.pageSection .section-header,
+    #children-section.pageSection .section-title,
+    .children-show-hide {
+        padding-left: 0;
+        margin-left: 0;
+    }
+
+    .children-show-hide.icon {
+        display: none;
+    }
+
+    /* personal sidebar */
+    .has-personal-sidebar #content {
+        margin-right: 0px;
+    }
+
+    .has-personal-sidebar #content .pageSection {
+        margin-right: 0px;
+    }
+
+    .no-print, .no-print * {
+        display: none !important;
+    }
+}
+-->
+    </style>
+</head>
+<body>
+    <h1>[Dashboards] - C=C3=A1c ch=E1=BB=89 s=E1=BB=91 b=C3=A1o c=C3=A1o G=
+=C4=90 Kh=E1=BB=91i S=E1=BA=A3n xu=E1=BA=A5t y=C3=AAu c=E1=BA=A7u</h1>
+    <div class=3D"Section1">
+        <div class=3D"contentLayout2">
+ <div class=3D"columnLayout single" data-layout=3D"single">
+  <div class=3D"cell normal" data-type=3D"normal">
+   <div class=3D"innerCell">
+    <div class=3D"table-wrap">
+     <table class=3D"wrapped confluenceTable">
+      <tbody>
+       <tr>
+        <td colspan=3D"8" class=3D"confluenceTd">
+         <p><strong>Ch=C3=BA th=C3=ADch (*): </strong></p>
+         <p>x (ho=C3=A0n th=C3=A0nh)</p>
+         <p>o (ch=C6=B0a ho=C3=A0n th=C3=A0nh)</p>
+         <p>- (phi=C3=AAn b=E1=BA=A3n c=C5=A9)</p></td>
+       </tr>
+      </tbody>
+     </table>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class=3D"columnLayout single" data-layout=3D"single">
+  <div class=3D"cell normal" data-type=3D"normal">
+   <div class=3D"innerCell">
+    <div class=3D"table-wrap">
+     <table class=3D"wrapped confluenceTable">
+      <tbody>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p><strong>CH=E1=BB=88 S=E1=BB=90 THEO D=C3=95I V=C3=80 =C4=90O L=
+=C6=AF=E1=BB=9CNG</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>=C4=90V</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>C=C3=99NG K=E1=BB=B2</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>M=E1=BB=A4C TI=C3=8AU</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>GHI CH=C3=9A</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>T=C3=8AN B=C3=81O C=C3=81O</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>HO=C3=80N TH=C3=80NH <sup>(*)</sup></strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>GHI CH=C3=9A</strong></p></td>
+       </tr>
+       <tr>
+        <td colspan=3D"5" class=3D"confluenceTd">
+         <p><strong>I.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp=
+;&nbsp;&nbsp;&nbsp;&nbsp; </strong><strong>S=E1=BA=A3n l=C6=B0=E1=BB=A3ng =
+=C4=91=C6=A1n hang v=C3=A0 ch=E1=BB=89 s=E1=BB=91 =C4=91=C3=A1p =E1=BB=A9ng=
+ =C4=91=C6=A1n h=C3=A0ng</strong></p></td>
+        <td rowspan=3D"10" class=3D"confluenceTd">
+         <p>T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=
+=A1ch s=E1=BA=A3n xu=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>&nbsp;</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>&nbsp;</strong></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>1.&nbsp;&nbsp;&nbsp; S=E1=BA=A3n l=C6=B0=E1=BB=A3ng =C4=90H the=
+o KH c=E1=BB=A7a KD</p></td>
+        <td class=3D"confluenceTd">
+         <p>SO, Pcs</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>2,200,000</p></td>
+        <td class=3D"confluenceTd">
+         <p>T=E1=BB=ABng th=C3=A1ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>2.&nbsp;&nbsp;&nbsp; S=E1=BA=A3n l=C6=B0=E1=BB=A3ng =C4=90H =C4=
+=91=C3=A3 nh=E1=BA=ADn =C4=91=C6=B0=E1=BB=A3c c=E1=BB=A7a KD</p></td>
+        <td class=3D"confluenceTd">
+         <p>SO, Pcs</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>3.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 =C4=91=C3=A1p =E1=BB=
+=A9ng =C4=91h cho kinh doanh</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>90%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>4.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 =C4=91=C3=A1p =E1=BB=
+=A9ng =C4=90H c=E1=BB=A7a t=E1=BB=ABng x=C6=B0=E1=BB=9Fng</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>95%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>5.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 =C4=91=C3=A1p =E1=BB=
+=A9ng =C4=90H c=E1=BB=A7a t=E1=BB=ABng t=E1=BB=95</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>95%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>6.&nbsp;&nbsp;&nbsp; Leadtime s=E1=BA=A3n xu=E1=BA=A5t v=C3=A0 =
+giao h=C3=A0ng t=E1=BB=AB l=C3=BAc nh=E1=BA=ADn SO- Packing</p></td>
+        <td class=3D"confluenceTd">
+         <p>Ng=C3=A0y</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>10</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>7.&nbsp;&nbsp;&nbsp; S=E1=BB=91 l=C6=B0=E1=BB=A3ng invoice</p><=
+/td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>8.&nbsp;&nbsp;&nbsp; S=E1=BB=91 l=C6=B0=E1=BB=A3ng s=E1=BA=A3n =
+xu=E1=BA=A5t packing</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>9.&nbsp;&nbsp;&nbsp; Nguy=C3=AAn nh=C3=A2n kh=C3=B4ng =C4=91=C3=
+=A1p =E1=BB=A9ng =C4=90H c=E1=BB=A7a t=E1=BB=ABng x=C6=B0=E1=BB=9Fng v=C3=
+=A0 t=E1=BB=ABng t=E1=BB=95</p></td>
+        <td class=3D"confluenceTd">
+         <p>PO</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>D=E1=BA=A1ng bi=E1=BB=83u =C4=91=E1=BB=93</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>10.&nbsp; Chi ti=E1=BA=BFt c=C3=A1c PO v=C3=A0 kh=C3=A1ch h=C3=
+=A0ng b=E1=BB=8B tr=E1=BB=85 =C4=90H</p>
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>T=E1=BB=B7 l=E1=BB=87 =C4=91=C3=A1p =E1=BB=A9ng</p>
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td colspan=3D"5" class=3D"confluenceTd">
+         <p><strong>II. K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n xu=E1=BA=A5t</=
+strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>&nbsp;</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>&nbsp;</strong></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>1.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh=
+ KHSX</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>90%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=
+=A1ch s=E1=BA=A3n xu=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>2.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh=
+ KHSX c=E1=BB=A7a t=E1=BB=ABng x=C6=B0=E1=BB=9Fng</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>95%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=
+=A1ch s=E1=BA=A3n xu=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>3.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh=
+ KHSX c=E1=BB=A7a t=E1=BB=ABng t=E1=BB=95</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>95%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=
+=A1ch s=E1=BA=A3n xu=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>4.&nbsp;&nbsp;&nbsp; Ph=C3=A2n t=C3=ADch t=E1=BB=B7 l=E1=BB=87 =
+v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng kh=C3=B4ng ho=C3=A0n th=C3=
+=A0nh KHSX c=E1=BB=A7a x=C6=B0=E1=BB=9Fng</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>D=E1=BA=A1ng bi=E1=BB=83u =C4=91=E1=BB=93</p></td>
+        <td class=3D"confluenceTd">
+         <p>T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=
+=A1ch s=E1=BA=A3n xu=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>5.&nbsp;&nbsp;&nbsp; Ph=C3=A2n t=C3=ADch t=E1=BB=B7 l=E1=BB=87 =
+v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng kh=C3=B4ng ho=C3=A0n th=C3=
+=A0nh KHSX c=E1=BB=A7a t=E1=BB=95</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>D=E1=BA=A1ng bi=E1=BB=83u =C4=91=E1=BB=93</p></td>
+        <td class=3D"confluenceTd">
+         <p>T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=
+=A1ch s=E1=BA=A3n xu=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>6.&nbsp;&nbsp;&nbsp; Ph=C3=A2n t=C3=ADch t=E1=BB=B7 l=E1=BB=87 =
+v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng kh=C3=B4ng ho=C3=A0n th=C3=
+=A0nh KHSX c=E1=BB=A7a c=C3=A1 nh=C3=A2n</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>D=E1=BA=A1ng bi=E1=BB=83u =C4=91=E1=BB=93</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+        <td class=3D"confluenceTd">
+         <p>Ch=C6=B0a x=C3=A1c =C4=91=E1=BB=8Bnh =C4=91=C6=B0=E1=BB=A3c</p>=
+</td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>7.&nbsp;&nbsp;&nbsp; Chi ti=E1=BA=BFt c=C3=A1c Bag, PO h=C3=A0n=
+g b=E1=BB=8B tr=E1=BB=85 trong t=E1=BB=ABng c=C3=B4ng =C4=91o=E1=BA=A1n.</p=
+></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>Ti=E1=BA=BFn =C4=91=E1=BB=99 s=E1=BA=A3n xu=E1=BA=A5t</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>8.&nbsp;&nbsp;&nbsp; S=E1=BB=91 l=C6=B0=E1=BB=A3ng packing theo=
+ th=C3=A1ng nh=E1=BA=ADn =C4=91=C6=A1n</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=
+=A1ch s=E1=BA=A3n xu=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>9.&nbsp;&nbsp;&nbsp; S=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng n=
+=E1=BA=B1m trong t=E1=BB=ABng c=C3=B4ng =C4=91o=E1=BA=A1n.</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>Ti=E1=BA=BFn =C4=91=E1=BB=99 s=E1=BA=A3n xu=E1=BA=A5t</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>10.&nbsp; Th=E1=BB=9Di gian =C4=91=E1=BB=93ng b=E1=BB=99 findin=
+g v=C3=A0 th=E1=BB=9Di gian In Out kh=C3=A2u Finding</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>3 ng=C3=A0y &amp; 1 ng=C3=A0y</p></td>
+        <td class=3D"confluenceTd">
+         <p>Leadtime</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td colspan=3D"5" class=3D"confluenceTd">
+         <p><strong>III.N=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng</stron=
+g></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>&nbsp;</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>&nbsp;</strong></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <ol>
+          <li data-uuid=3D"8f8448ac-af3d-485a-9b77-572a030d4bde">N=C4=83ng =
+su=E1=BA=A5t lao =C4=91=E1=BB=99ng trong kh=E1=BB=91i</li>
+         </ol></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>85%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>N=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>2.&nbsp;&nbsp;&nbsp; N=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99=
+ng c=E1=BB=A7a t=E1=BB=ABng x=C6=B0=E1=BB=9Fng</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>85%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>N=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>3.&nbsp;&nbsp;&nbsp; N=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99=
+ng c=E1=BB=A7a t=E1=BB=ABng t=E1=BB=95</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>85%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>N=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>4.&nbsp;&nbsp;&nbsp; N=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99=
+ng c=E1=BB=A7a t=E1=BB=ABng c=C3=A1 nh=C3=A2n</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>90%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>N=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>5.&nbsp;&nbsp;&nbsp; N=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99=
+ng c=E1=BB=A7a MC</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>N=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>6.&nbsp;&nbsp;&nbsp; N=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99=
+ng c=E1=BB=A7a KCS</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>N=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>7.&nbsp;&nbsp;&nbsp; N=C4=83ng su=E1=BA=A5t Pcs/ gi=E1=BB=9D t=
+=E1=BB=ABng t=E1=BB=95</p></td>
+        <td class=3D"confluenceTd">
+         <p>SL/h/ ng=C6=B0=E1=BB=9Di</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>1.5/h/ng=C6=B0=E1=BB=9Di</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>N=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>8.&nbsp;&nbsp;&nbsp; Ph=C3=A2n t=C3=ADch nguy=C3=AAn nh=C3=A2n =
+kh=C3=B4ng =C4=91=E1=BA=A1t n=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng c=
+=E1=BB=A7a t=E1=BB=ABng t=E1=BB=95.</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>N=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p><strong>IV. B=C3=A1o c=C3=A1o v=E1=BB=81 c=C3=B4ng t=C3=A1c nh=
+=C3=A2n s=E1=BB=B1!</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>1.&nbsp;&nbsp;&nbsp; T=E1=BB=95ng s=E1=BB=91 l=C6=B0=E1=BB=A3ng=
+ nh=C3=A2n s=E1=BB=B1 c=E1=BB=A7a kh=E1=BB=91i</p></td>
+        <td class=3D"confluenceTd">
+         <p>S=C3=B4 CBCNV</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>Nh=C3=A2n s=E1=BB=B1</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>2.&nbsp;&nbsp;&nbsp; T=E1=BB=95ng s=E1=BB=91 l=C6=B0=E1=BB=A3ng=
+ nh=C3=A2n s=E1=BB=B1 c=E1=BB=A7a t=E1=BB=ABng b=E1=BB=99 ph=E1=BA=ADn</p><=
+/td>
+        <td class=3D"confluenceTd">
+         <p>S=E1=BB=91 CBCNV</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>Nh=C3=A2n s=E1=BB=B1</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>3.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 bi=E1=BA=BFn =C4=91=
+=E1=BB=99ng nh=C3=A2n s=E1=BB=B1</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>&lt;5%</p></td>
+        <td class=3D"confluenceTd">
+         <p>Nh=C3=A2n s=E1=BB=B1</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>4.&nbsp;&nbsp;&nbsp; S=E1=BB=91 ng=C6=B0=E1=BB=9Di ngh=E1=BB=89=
+</p></td>
+        <td class=3D"confluenceTd">
+         <p>S=E1=BB=91 CBCNV</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>Nh=C3=A2n s=E1=BB=B1</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>5.&nbsp;&nbsp;&nbsp; S=E1=BB=91 ng=C6=B0=E1=BB=9Di tuy=E1=BB=83=
+n d=E1=BB=A5ng m=E1=BB=9Bi</p></td>
+        <td class=3D"confluenceTd">
+         <p>S=E1=BB=91 CBCNV</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>Nh=C3=A2n s=E1=BB=B1</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>6.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 nam n=E1=BB=AF v=C3=
+=A0 theo nh=C3=B3m tu=E1=BB=95i</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>Nh=C3=A2n s=E1=BB=B1</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>7.&nbsp;&nbsp;&nbsp; Tr=C3=ACnh =C4=91=E1=BB=99 h=E1=BB=8Dc v=
+=E1=BA=A5n</p></td>
+        <td class=3D"confluenceTd">
+         <p>Level</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>Nh=C3=A2n s=E1=BB=B1</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>8.&nbsp;&nbsp;&nbsp; Nh=C3=A2n vi=C3=AAn theo nh=C3=B3m th=C3=
+=A2m ni=C3=AAn</p></td>
+        <td class=3D"confluenceTd">
+         <p>N=C4=83m</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>Nh=C3=A2n s=E1=BB=B1</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>9.&nbsp;&nbsp;&nbsp; T=E1=BB=95ng s=E1=BB=91 gi=E1=BB=9D =C4=91=
+=C3=A0o t=E1=BA=A1o/ 1 ng=C6=B0=E1=BB=9Di</p></td>
+        <td class=3D"confluenceTd">
+         <p>h/ ng=C6=B0=E1=BB=9Di</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>48h/ n=C4=83m</p></td>
+        <td class=3D"confluenceTd">
+         <p>Nh=C3=A2n s=E1=BB=B1</p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+        <td class=3D"confluenceTd">
+         <p>Ch=C6=B0a x=C3=A1c =C4=91=E1=BB=8Bnh</p></td>
+       </tr>
+       <tr>
+        <td colspan=3D"5" class=3D"confluenceTd">
+         <p><strong>IV.&nbsp; B=C3=A1o C=C3=A1o T=C3=ACnh h=C3=ACnh ch=E1=
+=BA=A5t l=C6=B0=E1=BB=A3ng</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>&nbsp;</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>&nbsp;</strong></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>1.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 l=E1=BB=97i ch=E1=BA=
+=A5t l=C6=B0=E1=BB=A3ng trong s=E1=BA=A3n xu=E1=BA=A5t t=E1=BA=A1i nh=C3=A0=
+ m=C3=A1y</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>5%</p></td>
+        <td class=3D"confluenceTd">
+         <p>Qu=E1=BA=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>2.&nbsp;&nbsp;&nbsp; Ch=E1=BB=89 s=E1=BB=91 FPY</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>95%</p></td>
+        <td class=3D"confluenceTd">
+         <p>Qu=E1=BA=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>3.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 l=E1=BB=97i ch=E1=BA=
+=A5t l=C6=B0=E1=BB=A3ng t=E1=BB=ABng x=C6=B0=E1=BB=9Fng</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>5%</p></td>
+        <td class=3D"confluenceTd">
+         <p>Qu=E1=BA=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>4.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 l=E1=BB=97i ch=E1=BA=
+=A5t l=C6=B0=E1=BB=A3ng trong t=E1=BB=ABng t=E1=BB=95 c=E1=BB=A7a t=E1=BB=
+=ABng x=C6=B0=E1=BB=9Fng</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>5%</p></td>
+        <td class=3D"confluenceTd">
+         <p>Qu=E1=BA=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>5.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 l=E1=BB=97i ch=E1=BA=
+=A5t l=C6=B0=E1=BB=A3ng t=E1=BB=ABng c=C3=A1 nh=C3=A2n trong t=E1=BB=ABng t=
+=E1=BB=95 c=E1=BB=A7a t=E1=BB=ABng x=C6=B0=E1=BB=9Fng</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>1%</p></td>
+        <td class=3D"confluenceTd">
+         <p>Qu=E1=BA=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>6.&nbsp;&nbsp;&nbsp; Nguy=C3=AAn nh=C3=A2n chi=E1=BA=BFm t=E1=
+=BB=B7 tr=E1=BB=8Dng l=E1=BB=9Bn g=C3=A2y ra l=E1=BB=97i.</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>Qu=E1=BA=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>7.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 khi=E1=BA=BFu n=E1=
+=BA=A1i kh=C3=A1ch h=C3=A0ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>0%</p></td>
+        <td class=3D"confluenceTd">
+         <p>Qu=E1=BA=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>8.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 khi=E1=BA=BFu n=E1=
+=BA=A1i l=E1=BB=97i do t=E1=BB=ABng BP</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>0%</p></td>
+        <td class=3D"confluenceTd">
+         <p>Qu=E1=BA=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>9.&nbsp;&nbsp;&nbsp; S=E1=BB=91 gi=E1=BB=9D =C4=91=C3=A0o t=E1=
+=BA=A1o v=E1=BB=81 c=C3=B4ng t=C3=A1c ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng cho c=
+=C3=B4ng nh=C3=A2n vi=C3=AAn thu=E1=BB=99c s=E1=BA=A3n xu=E1=BA=A5t</p></td=
+>
+        <td class=3D"confluenceTd">
+         <p>Gi=E1=BB=9D</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>Qu=E1=BA=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+        <td class=3D"confluenceTd">
+         <p>Ch=C6=B0a c=C3=B3 d=E1=BB=AF li=E1=BB=87u</p></td>
+       </tr>
+       <tr>
+        <td colspan=3D"5" class=3D"confluenceTd">
+         <p><strong>V. Hao ph=C3=AD v=C3=A0 Thu h=E1=BB=93i</strong></p></t=
+d>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>&nbsp;</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>&nbsp;</strong></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>1.&nbsp;&nbsp;&nbsp; T=E1=BB=95ng kh=E1=BB=91i l=C6=B0=E1=BB=A3=
+ng =C4=91=C6=B0a v=C3=A0o x=C6=B0=E1=BB=9Fng, t=E1=BB=95, c=C3=B4ng =C4=91o=
+=E1=BA=A1n</p></td>
+        <td class=3D"confluenceTd">
+         <p>L=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>Tr=E1=BB=8Dng l=C6=B0=E1=BB=A3ng v=C3=A0ng v=C3=A0o - ra =E1=BB=
+=9F c=C3=A1c t=E1=BB=95</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>2.&nbsp;&nbsp;&nbsp; T=E1=BB=95ng kh=E1=BB=91i l=C6=B0=E1=BB=A3=
+ng out ra x=C6=B0=E1=BB=9Fng, t=E1=BB=95, c=C3=B4ng =C4=91o=E1=BA=A1n</p></=
+td>
+        <td class=3D"confluenceTd">
+         <p>L=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>Tr=E1=BB=8Dng l=C6=B0=E1=BB=A3ng v=C3=A0ng v=C3=A0o - ra =E1=BB=
+=9F c=C3=A1c t=E1=BB=95</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>3.&nbsp;&nbsp;&nbsp; T=E1=BB=95ng kh=E1=BB=91i l=C6=B0=E1=BB=A3=
+ng b=C3=B3c t=C3=A1ch ra c=E1=BB=A7a x=C6=B0=E1=BB=9Fng, t=E1=BB=95, c=C3=
+=B4ng =C4=91o=E1=BA=A1n</p></td>
+        <td class=3D"confluenceTd">
+         <p>L=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>Tr=E1=BB=8Dng l=C6=B0=E1=BB=A3ng v=C3=A0ng v=C3=A0o - ra =E1=BB=
+=9F c=C3=A1c t=E1=BB=95</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>4.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 b=E1=BB=91c t=C3=A1c=
+h ra c=E1=BB=A7a x=C6=B0=E1=BB=9Fng, t=E1=BB=95, c=C3=B4ng =C4=91o=E1=BA=A1=
+n</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>1.6-2%</p></td>
+        <td class=3D"confluenceTd">
+         <p>Tr=E1=BB=8Dng l=C6=B0=E1=BB=A3ng v=C3=A0ng v=C3=A0o - ra =E1=BB=
+=9F c=C3=A1c t=E1=BB=95</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>5.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 thu h=E1=BB=93i c=E1=
+=BB=A7a x=C6=B0=E1=BB=9Fng, t=E1=BB=95, c=C3=B4ng =C4=91o=E1=BA=A1n/ tr=E1=
+=BB=8Dng l=C6=B0=E1=BB=A3ng b=E1=BB=91c t=C3=A1ch ra.</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>100%</p></td>
+        <td class=3D"confluenceTd">
+         <p>Tr=E1=BB=8Dng l=C6=B0=E1=BB=A3ng v=C3=A0ng v=C3=A0o - ra =E1=BB=
+=9F c=C3=A1c t=E1=BB=95</p></td>
+        <td class=3D"confluenceTd">
+         <p>x</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>6.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 thu h=E1=BB=93i t=E1=
+=BB=95ng th=E1=BB=83 nh=C3=A0 m=C3=A1y</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>100%</p></td>
+        <td class=3D"confluenceTd">
+         <p>Tr=E1=BB=8Dng l=C6=B0=E1=BB=A3ng v=C3=A0ng v=C3=A0o - ra =E1=BB=
+=9F c=C3=A1c t=E1=BB=95</p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+        <td class=3D"confluenceTd">
+         <p>Ch=C6=B0a x=C3=A1c =C4=91=E1=BB=8Bnh =C4=91=C6=B0=E1=BB=A3c =C4=
+=91=E1=BB=A7 d=E1=BB=AF li=E1=BB=87u ngu=E1=BB=93n</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p><strong>VI. B=C3=A1o c=C3=A1o t=E1=BB=93n kho</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>1.&nbsp;&nbsp;&nbsp; T=E1=BB=93n kho th=C3=A0nh ph=E1=BA=A9m</p=
+></td>
+        <td class=3D"confluenceTd">
+         <p>L=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>B=C3=A1o c=C3=A1o kho</p></td>
+        <td class=3D"confluenceTd">
+         <p>-</p></td>
+        <td rowspan=3D"9" class=3D"confluenceTd">
+         <p>Phi=C3=AAn b=E1=BA=A3n c=C5=A9</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>2.&nbsp;&nbsp;&nbsp; T=E1=BB=93n kho NL v=C3=A0ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>L=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>B=C3=A1o c=C3=A1o kho</p></td>
+        <td class=3D"confluenceTd">
+         <p>-</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>3.&nbsp;&nbsp;&nbsp; T=E1=BB=95ng NL nh=C3=A0 m=C3=A1y</p></td>
+        <td class=3D"confluenceTd">
+         <p>L=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>B=C3=A1o c=C3=A1o kho</p></td>
+        <td class=3D"confluenceTd">
+         <p>-</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>4.&nbsp;&nbsp;&nbsp; T=E1=BB=93n kho Finding h=C3=A0ng c=C3=B3 =
+m=E1=BB=A5c =C4=91=C3=ADch</p></td>
+        <td class=3D"confluenceTd">
+         <p>L=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>B=C3=A1o c=C3=A1o kho</p></td>
+        <td class=3D"confluenceTd">
+         <p>-</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>5.&nbsp;&nbsp;&nbsp; T=E1=BB=93n kho Finding h=C3=A0ng ch=C6=B0=
+a c=C3=B3 m=E1=BB=A5c =C4=91=C3=ADch</p></td>
+        <td class=3D"confluenceTd">
+         <p>L=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>&lt;5%</p></td>
+        <td class=3D"confluenceTd">
+         <p>B=C3=A1o c=C3=A1o kho</p></td>
+        <td class=3D"confluenceTd">
+         <p>-</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>6.&nbsp;&nbsp;&nbsp; S=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng =
+=C4=91ang n=E1=BA=B1m trong x=C6=B0=E1=BB=9Fng s=E1=BA=A3n xu=E1=BA=A5t</p>=
+</td>
+        <td class=3D"confluenceTd">
+         <p>L=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>B=C3=A1o c=C3=A1o kho</p></td>
+        <td class=3D"confluenceTd">
+         <p>-</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>7.&nbsp;&nbsp;&nbsp; S=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng =
+=C4=91ang n=E1=BA=B1m HTJ</p></td>
+        <td class=3D"confluenceTd">
+         <p>L=C6=B0=E1=BB=A3ng</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>B=C3=A1o c=C3=A1o kho</p></td>
+        <td class=3D"confluenceTd">
+         <p>-</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>8.&nbsp;&nbsp;&nbsp; T=E1=BB=93n kho CCDC s=E1=BA=A3n xu=E1=BA=
+=A5t</p></td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>B=C3=A1o c=C3=A1o kho</p></td>
+        <td class=3D"confluenceTd">
+         <p>-</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>9.&nbsp;&nbsp;&nbsp; T=E1=BB=93n kho =C4=91=C3=A1</p></td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90/ ch=E1=BB=A7ng lo=E1=BA=A1i</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>B=C3=A1o c=C3=A1o kho</p></td>
+        <td class=3D"confluenceTd">
+         <p>-</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p><strong>VIII. B=C3=A1o c=C3=A1o t=C3=ACnh h=C3=ACnh MMTB</stron=
+g></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>1.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 Downtime</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>1%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+        <td rowspan=3D"4" class=3D"confluenceTd">
+         <p>Ch=C6=B0a c=C3=B3 d=E1=BB=AF li=E1=BB=87u</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>2.&nbsp;&nbsp;&nbsp; T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh=
+ KHBT</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>95%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>3.&nbsp;&nbsp;&nbsp; T=E1=BB=93n kho spare part d=C3=A0nh cho M=
+MTB</p></td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>4.&nbsp;&nbsp;&nbsp; Hi=E1=BB=87u su=E1=BA=A5t s=E1=BB=AD d=E1=
+=BB=A5ng thi=E1=BA=BFt b=E1=BB=8B</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>85%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p><strong>IX. Chi ph=C3=AD s=E1=BA=A3n xu=E1=BA=A5t</strong></p><=
+/td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>1.&nbsp;&nbsp;&nbsp; T=E1=BB=95ng chi ph=C3=AD s=E1=BA=A3n xu=
+=E1=BA=A5t th=C3=A1ng c=E1=BB=A7a kh=E1=BB=91i, ph=C3=B2ng ban</p></td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+        <td rowspan=3D"14" class=3D"confluenceTd">
+         <p>Ch=C6=B0a c=C3=B3 d=E1=BB=AF li=E1=BB=87u</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>2.&nbsp;&nbsp;&nbsp; Chi ph=C3=AD s=E1=BA=A3n xu=E1=BA=A5t / =
+=C4=90VSP</p></td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90/ 1 SP</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>3.&nbsp;&nbsp;&nbsp; Chi ph=C3=AD x=C6=B0=E1=BB=9Fng SX/ =C4=90=
+VSP</p></td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90/ 1 SP</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>4.&nbsp;&nbsp;&nbsp; Chi Ph=C3=AD x=C6=B0=E1=BB=9Fng TSX/ =C4=
+=90VSP</p></td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90/ 1 SP</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>5.&nbsp;&nbsp;&nbsp; Chi Ph=C3=AD Ph=C3=B2ng MC/ =C4=90VSP</p><=
+/td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90/ 1 SP</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>6.&nbsp;&nbsp;&nbsp; Chi Ph=C3=AD Ph=C3=B2ng QLCL/ =C4=90VSP</p=
+></td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90/ 1 SP</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>7.&nbsp;&nbsp;&nbsp; Chi Ph=C3=AD Ph=C3=B2ng KTBT/ =C4=90VSP</p=
+></td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90/ 1 SP</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>8.&nbsp;&nbsp;&nbsp; Chi Ph=C3=AD ph=C3=B2ng KTSX/ =C4=90VSP</p=
+></td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90/ 1 SP</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>9.&nbsp;&nbsp;&nbsp; Chi Ph=C3=AD ph=C3=B2ng KHSX / =C4=90VSP</=
+p></td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90/ 1 SP</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>10.&nbsp; Chi ph=C3=AD CCDC/ =C4=90VSP</p></td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90/ 1 SP</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>11.&nbsp; Chi Ph=C3=AD h=C3=B3a ch=E1=BA=A5t / =C4=90VSP</p></t=
+d>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90/ 1 SP</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>12.&nbsp; T=E1=BB=B7 l=E1=BB=87 chi ph=C3=AD s=E1=BA=A3n xu=E1=
+=BA=A5t / gi=C3=A1 b=C3=A1n</p></td>
+        <td class=3D"confluenceTd">
+         <p>%</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>13.&nbsp; Chi ph=C3=AD =C4=91i=E1=BB=87n/ =C4=90VSP</p></td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90/ 1 SP</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>14.&nbsp; Chi ph=C3=AD n=C6=B0=E1=BB=9Bc/ =C4=90VSP</p></td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90/ 1 SP</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td colspan=3D"5" class=3D"confluenceTd">
+         <p><strong>X. An To=C3=A0n v=C3=A0 an ninh</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>&nbsp;</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>&nbsp;</strong></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>1.&nbsp;&nbsp;&nbsp; Tai n=E1=BA=A1n lao =C4=91=E1=BB=99ng n=E1=
+=BA=B7ng</p></td>
+        <td class=3D"confluenceTd">
+         <p>S=E1=BB=91 l=E1=BA=A7n</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>0</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+        <td rowspan=3D"2" class=3D"confluenceTd">
+         <p>Ch=C6=B0a c=C3=B3 d=E1=BB=AF li=E1=BB=87u</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>2.&nbsp;&nbsp;&nbsp; VI ph=E1=BA=A1m v=E1=BB=81 an ninh</p></td=
+>
+        <td class=3D"confluenceTd">
+         <p>S=E1=BB=91 l=E1=BA=A7n</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>0</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+       <tr>
+        <td colspan=3D"5" class=3D"confluenceTd">
+         <p><strong>XI. C=E1=BA=A3i ti=E1=BA=BFn</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>&nbsp;</strong></p></td>
+        <td class=3D"confluenceTd">
+         <p><strong>&nbsp;</strong></p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>1.&nbsp;&nbsp;&nbsp; T=E1=BB=95ng s=E1=BB=91 =C4=91=E1=BB=81 t=
+=C3=A0i =C4=91=C4=83ng k=C3=BD c=E1=BA=A3i ti=E1=BA=BFn</p></td>
+        <td class=3D"confluenceTd">
+         <p>S=E1=BB=91 =C4=91=E1=BB=81 t=C3=A0i</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>200</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+        <td rowspan=3D"2" class=3D"confluenceTd">
+         <p>Ch=C6=B0a c=C3=B3 d=E1=BB=AF li=E1=BB=87u</p></td>
+       </tr>
+       <tr>
+        <td class=3D"confluenceTd">
+         <p>2.&nbsp;&nbsp;&nbsp; S=E1=BB=91 ti=E1=BB=81n ti=E1=BA=BFt ki=E1=
+=BB=87m Saving cost</p></td>
+        <td class=3D"confluenceTd">
+         <p>VN=C4=90</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>5 t=E1=BB=B7</p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p><br></p></td>
+        <td class=3D"confluenceTd">
+         <p>o</p></td>
+       </tr>
+      </tbody>
+     </table>
+    </div>
+    <p><br></p>
+    <div role=3D"region" aria-label=3D"Note" class=3D"confluence-informatio=
+n-macro  confluence-information-macro-note">
+     <span role=3D"presentation" class=3D"aui-icon aui-icon-small aui-iconf=
+ont-warning confluence-information-macro-icon"></span>
+     <div class=3D"confluence-information-macro-body">
+      <p>C=E1=BA=ADp nh=E1=BA=ADt ng=C3=A0y 06/03/2026</p>
+     </div>
+    </div>
+    <p><br></p>
+   </div>
+  </div>
+ </div>
+ <div class=3D"columnLayout single" data-layout=3D"single">
+  <div class=3D"cell normal" data-type=3D"normal">
+   <div class=3D"innerCell">
+    <div class=3D"table-wrap">
+     <table class=3D"confluenceTable">
+      <colgroup class=3D"">
+       <col class=3D"">
+       <col class=3D"">
+       <col class=3D"">
+       <col class=3D"">
+       <col class=3D"">
+       <col class=3D"">
+       <col class=3D"">
+       <col class=3D"">
+       <col class=3D"">
+      </colgroup>
+      <tbody class=3D"">
+       <tr class=3D"">
+        <td style=3D"text-align: center;vertical-align: middle;" class=3D"c=
+onfluenceTd">CH=E1=BB=88 S=E1=BB=90 THEO D=C3=95I V=C3=80 =C4=90O L=C6=AF=
+=E1=BB=9CNG</td>
+        <td style=3D"text-align: center;vertical-align: middle;" class=3D"c=
+onfluenceTd">=C4=90V</td>
+        <td style=3D"text-align: center;vertical-align: middle;" class=3D"c=
+onfluenceTd">C=C3=99NG K=E1=BB=B2</td>
+        <td style=3D"text-align: center;vertical-align: middle;" class=3D"c=
+onfluenceTd">M=E1=BB=A4C TI=C3=8AU</td>
+        <td style=3D"text-align: center;vertical-align: middle;" class=3D"c=
+onfluenceTd">GHI CH=C3=9A</td>
+        <td style=3D"text-align: center;vertical-align: middle;" class=3D"c=
+onfluenceTd">T=C3=8AN B=C3=81O C=C3=81O</td>
+        <td style=3D"text-align: center;vertical-align: middle;" class=3D"c=
+onfluenceTd">HO=C3=80N TH=C3=80NH (*)</td>
+        <td style=3D"text-align: center;vertical-align: middle;" class=3D"c=
+onfluenceTd">GHI CH=C3=9A</td>
+        <td style=3D"text-align: center;vertical-align: middle;" class=3D"c=
+onfluenceTd">=C4=90=E1=BB=80 XU=E1=BA=A4T <br>
+          =C4=90I=E1=BB=80U CH=E1=BB=88NH B=E1=BB=90 C=E1=BB=A4C<br>
+          (n=E1=BA=BFu c=C3=B3)</td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: middle;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" colspan=3D"8" rowspan=3D"1" clas=
+s=3D"confluenceTd">I. S=E1=BA=A3n l=C6=B0=E1=BB=A3ng =C4=91=C6=A1n h=C3=A0n=
+g v=C3=A0 ch=E1=BB=89 s=E1=BB=91 =C4=91=C3=A1p =E1=BB=A9ng =C4=91=C6=A1n h=
+=C3=A0ng</td>
+        <td style=3D"vertical-align: middle;" colspan=3D"1" rowspan=3D"22" =
+class=3D"confluenceTd">
+         <p><a href=3D"#id-[Dashboards]C=C3=A1cch=E1=BB=89s=E1=BB=91b=C3=A1=
+oc=C3=A1oG=C4=90Kh=E1=BB=91iS=E1=BA=A3nxu=E1=BA=A5ty=C3=AAuc=E1=BA=A7u-khsx=
+">K=E1=BA=BE HO=E1=BA=A0CH S=E1=BA=A2N XU=E1=BA=A4T</a></p></td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">1. S=E1=
+=BA=A3n l=C6=B0=E1=BB=A3ng =C4=90H theo KH c=E1=BB=A7a KD</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">SO, Pcs</=
+td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">2,200,000=
+</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=ABng th=C3=A1ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n x=
+u=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">2. S=E1=
+=BA=A3n l=C6=B0=E1=BB=A3ng =C4=90H =C4=91=C3=A3 nh=E1=BA=ADn =C4=91=C6=B0=
+=E1=BB=A3c c=E1=BB=A7a KD</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">SO, Pcs</=
+td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n x=
+u=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">3. T=E1=
+=BB=B7 l=E1=BB=87 =C4=91=C3=A1p =E1=BB=A9ng =C4=91h cho kinh doanh</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">90%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n x=
+u=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">4. T=E1=
+=BB=B7 l=E1=BB=87 =C4=91=C3=A1p =E1=BB=A9ng =C4=90H c=E1=BB=A7a t=E1=BB=ABn=
+g x=C6=B0=E1=BB=9Fng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">95%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n x=
+u=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">5. T=E1=
+=BB=B7 l=E1=BB=87 =C4=91=C3=A1p =E1=BB=A9ng =C4=90H c=E1=BB=A7a t=E1=BB=ABn=
+g t=E1=BB=95</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">95%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n x=
+u=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">6. Leadti=
+me s=E1=BA=A3n xu=E1=BA=A5t v=C3=A0 giao h=C3=A0ng t=E1=BB=AB l=C3=BAc nh=
+=E1=BA=ADn SO- Packing</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Ng=C3=A0y=
+</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">10</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n x=
+u=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">7. S=E1=
+=BB=91 l=C6=B0=E1=BB=A3ng invoice</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n x=
+u=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">8. S=E1=
+=BB=91 l=C6=B0=E1=BB=A3ng s=E1=BA=A3n xu=E1=BA=A5t packing</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n x=
+u=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">9. Nguy=
+=C3=AAn nh=C3=A2n kh=C3=B4ng =C4=91=C3=A1p =E1=BB=A9ng =C4=90H c=E1=BB=A7a =
+t=E1=BB=ABng x=C6=B0=E1=BB=9Fng v=C3=A0 t=E1=BB=ABng t=E1=BB=95</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">PO</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">D=E1=BA=
+=A1ng bi=E1=BB=83u =C4=91=E1=BB=93</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n x=
+u=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">N=C3=AAu =
+r=C3=B5 h=C6=A1n, c=C3=A1c ch=E1=BB=89 s=E1=BB=91 c=E1=BA=A7n =C4=91=E1=BB=
+=83 x=C3=A1c =C4=91=E1=BB=8Bnh =C4=91=C6=B0=E1=BB=A3c nguy=C3=AAn nh=C3=A2n=
+ kh=C3=B4ng =C4=91=C3=A1p =E1=BB=A9ng =C4=90H c=E1=BB=A7a t=E1=BB=ABng x=C6=
+=B0=E1=BB=9Fng v=C3=A0 t=E1=BB=ABng t=E1=BB=95, DA s=E1=BA=BD tr=E1=BB=B1c =
+quan ch=E1=BB=89 s=E1=BB=91 =C4=91=C3=B3 l=C3=AAn =C4=91=E1=BB=83 theo d=C3=
+=B5i</td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">10. Chi t=
+i=E1=BA=BFt c=C3=A1c PO v=C3=A0 kh=C3=A1ch h=C3=A0ng b=E1=BB=8B tr=E1=BB=85=
+ =C4=90H</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 =C4=91=C3=A1p =E1=BB=A9ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" colspan=3D"8" rowspan=3D"1" clas=
+s=3D"confluenceTd">II. K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n xu=E1=BA=A5t</t=
+d>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">1. T=E1=
+=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh KHSX</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">90%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n x=
+u=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Tr=C3=B9n=
+g v=E1=BB=9Bi I.3 (T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh KHSX =C4=91=
+=E1=BB=93ng ngh=C4=A9a v=E1=BB=9Bi K=E1=BA=BF ho=E1=BA=A1ch =C4=91=C3=A3 =
+=C4=91=C6=B0a v=C3=A0o s=E1=BA=A3n xu=E1=BA=A5t bao nhi=C3=AAu trong s=E1=
+=BB=91 =C4=91=C6=A1n kinh doanh nh=E1=BA=ADn v=E1=BB=81)<br>
+          X=C3=A1c nh=E1=BA=ADn l=E1=BA=A1i c=C3=B3 ch=C3=ADnh x=C3=A1c tr=
+=C3=B9ng kh=C3=B4ng</td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">2. T=E1=
+=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh KHSX c=E1=BB=A7a t=E1=BB=ABng x=C6=
+=B0=E1=BB=9Fng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">95%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n x=
+u=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Tr=C3=B9n=
+g v=E1=BB=9Bi I.4</td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">3. T=E1=
+=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh KHSX c=E1=BB=A7a t=E1=BB=ABng t=E1=
+=BB=95</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">95%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n x=
+u=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Tr=C3=B9n=
+g v=E1=BB=9Bi I.5</td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">4. Ph=C3=
+=A2n t=C3=ADch t=E1=BB=B7 l=E1=BB=87 v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng =
+h=C3=A0ng kh=C3=B4ng ho=C3=A0n th=C3=A0nh KHSX c=E1=BB=A7a x=C6=B0=E1=BB=9F=
+ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">D=E1=BA=
+=A1ng bi=E1=BB=83u =C4=91=E1=BB=93</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n x=
+u=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Tr=C3=B9n=
+g v=E1=BB=9Bi I.4/II.2 (T=E1=BB=B7 l=E1=BB=87 v=C3=A0 s=E1=BB=91 l=C6=B0=E1=
+=BB=A3ng h=C3=A0ng kh=C3=B4ng ho=C3=A0n th=C3=A0nh =C4=91ang tr=C3=B9ng v=
+=E1=BB=9Bi T=E1=BB=B7 l=E1=BB=87 v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng ho=
+=C3=A0n th=C3=A0nh)</td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">5. Ph=C3=
+=A2n t=C3=ADch t=E1=BB=B7 l=E1=BB=87 v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng =
+h=C3=A0ng kh=C3=B4ng ho=C3=A0n th=C3=A0nh KHSX c=E1=BB=A7a t=E1=BB=95</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">D=E1=BA=
+=A1ng bi=E1=BB=83u =C4=91=E1=BB=93</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n x=
+u=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Tr=C3=B9n=
+g v=E1=BB=9Bi I.5/II.3 (T=E1=BB=B7 l=E1=BB=87 v=C3=A0 s=E1=BB=91 l=C6=B0=E1=
+=BB=A3ng h=C3=A0ng kh=C3=B4ng ho=C3=A0n th=C3=A0nh =C4=91ang tr=C3=B9ng v=
+=E1=BB=9Bi T=E1=BB=B7 l=E1=BB=87 v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng ho=
+=C3=A0n th=C3=A0nh)</td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">
+         <p>6. Ph=C3=A2n t=C3=ADch t=E1=BB=B7 l=E1=BB=87 v=C3=A0 s=E1=BB=91=
+ l=C6=B0=E1=BB=A3ng h=C3=A0ng kh=C3=B4ng ho=C3=A0n th=C3=A0nh KHSX c=E1=BB=
+=A7a c=C3=A1 nh=C3=A2n</p></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">D=E1=BA=
+=A1ng bi=E1=BB=83u =C4=91=E1=BB=93</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Ch=C6=B0a=
+ x=C3=A1c =C4=91=E1=BB=8Bnh =C4=91=C6=B0=E1=BB=A3c ngu=E1=BB=93n d=E1=BB=AF=
+ li=E1=BB=87u, c=E1=BA=A7n support</td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">7. Chi ti=
+=E1=BA=BFt c=C3=A1c Bag, PO h=C3=A0ng b=E1=BB=8B tr=E1=BB=85 trong t=E1=BB=
+=ABng c=C3=B4ng =C4=91o=E1=BA=A1n.</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Ti=E1=BA=
+=BFn =C4=91=E1=BB=99 s=E1=BA=A3n xu=E1=BA=A5t</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">8. S=E1=
+=BB=91 l=C6=B0=E1=BB=A3ng packing theo th=C3=A1ng nh=E1=BA=ADn =C4=91=C6=A1=
+n</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">T=E1=BB=
+=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh (K=E1=BA=BF ho=E1=BA=A1ch s=E1=BA=A3n x=
+u=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi)</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">9. S=E1=
+=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng n=E1=BA=B1m trong t=E1=BB=ABng c=C3=B4n=
+g =C4=91o=E1=BA=A1n.</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Ti=E1=BA=
+=BFn =C4=91=E1=BB=99 s=E1=BA=A3n xu=E1=BA=A5t</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">10. Th=E1=
+=BB=9Di gian =C4=91=E1=BB=93ng b=E1=BB=99 finding v=C3=A0 th=E1=BB=9Di gian=
+ In Out kh=C3=A2u Finding</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">3 ng=C3=
+=A0y &amp; 1 ng=C3=A0y</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Leadtime<=
+/td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd">Ch=C6=
+=B0a x=C3=A1c =C4=91=E1=BB=8Bnh =C4=91=C6=B0=E1=BB=A3c ngu=E1=BB=93n d=E1=
+=BB=AF li=E1=BB=87u. =C4=90=E1=BB=81 xu=E1=BA=A5t thay th=E1=BA=BF b=E1=BA=
+=B1ng Leadtime c=E1=BB=A7a c=C3=A1c giai =C4=91o=E1=BA=A1n: Planning, TSX, =
+XSX, Invoice</td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" colspan=3D"8" rowspan=3D"1" clas=
+s=3D"confluenceTd">III.N=C4=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">1. N=C4=
+=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng trong kh=E1=BB=91i</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">85%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">N=C4=83ng=
+ su=E1=BA=A5t lao =C4=91=E1=BB=99ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">2. N=C4=
+=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng c=E1=BB=A7a t=E1=BB=ABng x=C6=B0=
+=E1=BB=9Fng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">85%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">N=C4=83ng=
+ su=E1=BA=A5t lao =C4=91=E1=BB=99ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">3. N=C4=
+=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng c=E1=BB=A7a t=E1=BB=ABng t=E1=BB=
+=95</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">85%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">N=C4=83ng=
+ su=E1=BA=A5t lao =C4=91=E1=BB=99ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">4. N=C4=
+=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng c=E1=BB=A7a t=E1=BB=ABng c=C3=A1 n=
+h=C3=A2n</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">90%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">N=C4=83ng=
+ su=E1=BA=A5t lao =C4=91=E1=BB=99ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">5. N=C4=
+=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng c=E1=BB=A7a MC</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">N=C4=83ng=
+ su=E1=BA=A5t lao =C4=91=E1=BB=99ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Tr=C3=B9n=
+g v=E1=BB=9Bi v=E1=BB=9Bi III.2</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">6. N=C4=
+=83ng su=E1=BA=A5t lao =C4=91=E1=BB=99ng c=E1=BB=A7a KCS</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">N=C4=83ng=
+ su=E1=BA=A5t lao =C4=91=E1=BB=99ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Tr=C3=B9n=
+g v=E1=BB=9Bi v=E1=BB=9Bi III.2</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">7. N=C4=
+=83ng su=E1=BA=A5t Pcs/ gi=E1=BB=9D t=E1=BB=ABng t=E1=BB=95</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">SL/h/ ng=
+=C6=B0=E1=BB=9Di</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">1.5/h/ng=
+=C6=B0=E1=BB=9Di</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">N=C4=83ng=
+ su=E1=BA=A5t lao =C4=91=E1=BB=99ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">=C4=90=E1=
+=BB=81 xu=E1=BA=A5t ch=E1=BB=89 s=E1=BB=91 n=E1=BA=B1m =E1=BB=9F B=C3=A1o c=
+=C3=A1o T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">8. Ph=C3=
+=A2n t=C3=ADch nguy=C3=AAn nh=C3=A2n kh=C3=B4ng =C4=91=E1=BA=A1t n=C4=83ng =
+su=E1=BA=A5t lao =C4=91=E1=BB=99ng c=E1=BB=A7a t=E1=BB=ABng t=E1=BB=95</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">N=C4=83ng=
+ su=E1=BA=A5t lao =C4=91=E1=BB=99ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">=C4=90=C6=
+=A1n kinh doanh g=E1=BB=ADi qu=C3=A1 nhi=E1=BB=81u, nh=C3=A2n s=E1=BB=B1 ng=
+h=E1=BB=89 nhi=E1=BB=81u, gi=E1=BB=9D hi=E1=BB=87u d=E1=BB=A5ng =C3=ADt. Ng=
+=C6=B0=E1=BB=9Di d=C3=B9ng =C4=91=C3=A1nh gi=C3=A1 nguy=C3=AAn nh=C3=A2n d=
+=E1=BB=B1a tr=C3=AAn vi=E1=BB=87c quan s=C3=A1t nhi=E1=BB=81u bi=E1=BB=83u =
+=C4=91=E1=BB=93</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" colspan=3D"8" rowspan=3D"1" clas=
+s=3D"confluenceTd">IV. B=C3=A1o c=C3=A1o v=E1=BB=81 c=C3=B4ng t=C3=A1c nh=
+=C3=A2n s=E1=BB=B1</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">1. T=E1=
+=BB=95ng s=E1=BB=91 l=C6=B0=E1=BB=A3ng nh=C3=A2n s=E1=BB=B1 c=E1=BB=A7a kh=
+=E1=BB=91i</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">S=C3=B4 C=
+BCNV</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Nh=C3=A2n=
+ s=E1=BB=B1</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">2. T=E1=
+=BB=95ng s=E1=BB=91 l=C6=B0=E1=BB=A3ng nh=C3=A2n s=E1=BB=B1 c=E1=BB=A7a t=
+=E1=BB=ABng b=E1=BB=99 ph=E1=BA=ADn</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">S=E1=BB=
+=91 CBCNV</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Nh=C3=A2n=
+ s=E1=BB=B1</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">3. T=E1=
+=BB=B7 l=E1=BB=87 bi=E1=BA=BFn =C4=91=E1=BB=99ng nh=C3=A2n s=E1=BB=B1</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">&lt;5%</t=
+d>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Nh=C3=A2n=
+ s=E1=BB=B1</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">C=E1=BA=
+=A7n l=C3=A0m r=C3=B5 c=C3=B4ng th=E1=BB=A9c t=C3=ADnh</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">4. S=E1=
+=BB=91 ng=C6=B0=E1=BB=9Di ngh=E1=BB=89</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">S=E1=BB=
+=91 CBCNV</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Nh=C3=A2n=
+ s=E1=BB=B1</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Xem theo =
+c=E1=BA=A5p =C4=91=E1=BB=99 chi ti=E1=BA=BFt n=C3=A0o? (Th=C3=A1ng/Tu=E1=BA=
+=A7n/Ng=C3=A0y)</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">5. S=E1=
+=BB=91 ng=C6=B0=E1=BB=9Di tuy=E1=BB=83n d=E1=BB=A5ng m=E1=BB=9Bi</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">S=E1=BB=
+=91 CBCNV</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Nh=C3=A2n=
+ s=E1=BB=B1</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Xem theo =
+c=E1=BA=A5p =C4=91=E1=BB=99 chi ti=E1=BA=BFt n=C3=A0o? (Th=C3=A1ng/Tu=E1=BA=
+=A7n/Ng=C3=A0y)</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">6. T=E1=
+=BB=B7 l=E1=BB=87 nam n=E1=BB=AF v=C3=A0 theo nh=C3=B3m tu=E1=BB=95i</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Nh=C3=A2n=
+ s=E1=BB=B1</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">C=E1=BA=
+=A7n xem theo kho=E1=BA=A3ng th=E1=BB=9Di gian n=C3=A0o (hi=E1=BB=87n t=E1=
+=BA=A1i/ qu=C3=A1 kh=E1=BB=A9)</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">7. Tr=C3=
+=ACnh =C4=91=E1=BB=99 h=E1=BB=8Dc v=E1=BA=A5n</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Level</td=
+>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Nh=C3=A2n=
+ s=E1=BB=B1</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">C=E1=BA=
+=A7n xem theo kho=E1=BA=A3ng th=E1=BB=9Di gian n=C3=A0o (hi=E1=BB=87n t=E1=
+=BA=A1i/ qu=C3=A1 kh=E1=BB=A9)</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">8. Nh=C3=
+=A2n vi=C3=AAn theo nh=C3=B3m th=C3=A2m ni=C3=AAn</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">N=C4=83m<=
+/td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Nh=C3=A2n=
+ s=E1=BB=B1</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">C=E1=BA=
+=A7n xem theo kho=E1=BA=A3ng th=E1=BB=9Di gian n=C3=A0o (hi=E1=BB=87n t=E1=
+=BA=A1i/ qu=C3=A1 kh=E1=BB=A9)</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">9. T=E1=
+=BB=95ng s=E1=BB=91 gi=E1=BB=9D =C4=91=C3=A0o t=E1=BA=A1o/ 1 ng=C6=B0=E1=BB=
+=9Di</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">h/ ng=C6=
+=B0=E1=BB=9Di</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">48h/ n=C4=
+=83m</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Nh=C3=A2n=
+ s=E1=BB=B1</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Ch=C6=B0a=
+ x=C3=A1c =C4=91=E1=BB=8Bnh =C4=91=C6=B0=E1=BB=A3c ngu=E1=BB=93n d=E1=BB=AF=
+ li=E1=BB=87u</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" colspan=3D"8" rowspan=3D"1" clas=
+s=3D"confluenceTd">IV. B=C3=A1o C=C3=A1o T=C3=ACnh h=C3=ACnh ch=E1=BA=A5t l=
+=C6=B0=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">1. T=E1=
+=BB=B7 l=E1=BB=87 l=E1=BB=97i ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng trong s=E1=BA=
+=A3n xu=E1=BA=A5t t=E1=BA=A1i nh=C3=A0 m=C3=A1y</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">5%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Qu=E1=BA=
+=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" colspan=3D"1" rowspan=3D"5" clas=
+s=3D"confluenceTd">
+         <p>Kh=C3=B4ng r=C3=B5 l=C3=A0 l=E1=BB=97i theo bag hay s=E1=BA=A3n=
+ l=C6=B0=E1=BB=A3ng? =C4=90=E1=BB=8Bnh ngh=C4=A9a th=E1=BA=BF n=C3=A0o l=C3=
+=A0 1 bag l=E1=BB=97i</p></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">2. Ch=E1=
+=BB=89 s=E1=BB=91 FPY</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">95%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Qu=E1=BA=
+=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">3. T=E1=
+=BB=B7 l=E1=BB=87 l=E1=BB=97i ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng t=E1=BB=ABng =
+x=C6=B0=E1=BB=9Fng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">5%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Qu=E1=BA=
+=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">4. T=E1=
+=BB=B7 l=E1=BB=87 l=E1=BB=97i ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng trong t=E1=BB=
+=ABng t=E1=BB=95 c=E1=BB=A7a t=E1=BB=ABng x=C6=B0=E1=BB=9Fng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">5%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Qu=E1=BA=
+=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">5. T=E1=
+=BB=B7 l=E1=BB=87 l=E1=BB=97i ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng t=E1=BB=ABng =
+c=C3=A1 nh=C3=A2n trong t=E1=BB=ABng t=E1=BB=95 c=E1=BB=A7a t=E1=BB=ABng x=
+=C6=B0=E1=BB=9Fng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">1%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Qu=E1=BA=
+=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">6. Nguy=
+=C3=AAn nh=C3=A2n chi=E1=BA=BFm t=E1=BB=B7 tr=E1=BB=8Dng l=E1=BB=9Bn g=C3=
+=A2y ra l=E1=BB=97i.</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Qu=E1=BA=
+=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">7. T=E1=
+=BB=B7 l=E1=BB=87 khi=E1=BA=BFu n=E1=BA=A1i kh=C3=A1ch h=C3=A0ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">0%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Qu=E1=BA=
+=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">8. T=E1=
+=BB=B7 l=E1=BB=87 khi=E1=BA=BFu n=E1=BA=A1i l=E1=BB=97i do t=E1=BB=ABng BP<=
+/td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">0%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Qu=E1=BA=
+=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Kh=C3=B4n=
+g x=C3=A1c =C4=91=E1=BB=8Bnh =C4=91=C6=B0=E1=BB=A3c l=C3=A0 l=E1=BB=97i =C4=
+=91=E1=BA=BFn t=E1=BB=AB BP n=C3=A0o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">9. S=E1=
+=BB=91 gi=E1=BB=9D =C4=91=C3=A0o t=E1=BA=A1o v=E1=BB=81 c=C3=B4ng t=C3=A1c =
+ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng cho c=C3=B4ng nh=C3=A2n vi=C3=AAn thu=E1=BB=
+=99c s=E1=BA=A3n xu=E1=BA=A5t</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Gi=E1=BB=
+=9D</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Qu=E1=BA=
+=A3n l=C3=BD ch=E1=BA=A5t l=C6=B0=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Ch=C6=B0a=
+ x=C3=A1c =C4=91=E1=BB=8Bnh =C4=91=C6=B0=E1=BB=A3c ngu=E1=BB=93n d=E1=BB=AF=
+ li=E1=BB=87u</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" colspan=3D"8" rowspan=3D"1" clas=
+s=3D"confluenceTd">V. Hao ph=C3=AD v=C3=A0 Thu h=E1=BB=93i</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">1. T=E1=
+=BB=95ng kh=E1=BB=91i l=C6=B0=E1=BB=A3ng =C4=91=C6=B0a v=C3=A0o x=C6=B0=E1=
+=BB=9Fng, t=E1=BB=95, c=C3=B4ng =C4=91o=E1=BA=A1n</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">L=C6=B0=
+=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Tr=E1=BB=
+=8Dng l=C6=B0=E1=BB=A3ng v=C3=A0ng v=C3=A0o - ra =E1=BB=9F c=C3=A1c t=E1=BB=
+=95</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">2. T=E1=
+=BB=95ng kh=E1=BB=91i l=C6=B0=E1=BB=A3ng out ra x=C6=B0=E1=BB=9Fng, t=E1=BB=
+=95, c=C3=B4ng =C4=91o=E1=BA=A1n</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">L=C6=B0=
+=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Tr=E1=BB=
+=8Dng l=C6=B0=E1=BB=A3ng v=C3=A0ng v=C3=A0o - ra =E1=BB=9F c=C3=A1c t=E1=BB=
+=95</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">3. T=E1=
+=BB=95ng kh=E1=BB=91i l=C6=B0=E1=BB=A3ng b=C3=B3c t=C3=A1ch ra c=E1=BB=A7a =
+x=C6=B0=E1=BB=9Fng, t=E1=BB=95, c=C3=B4ng =C4=91o=E1=BA=A1n</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">L=C6=B0=
+=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Tr=E1=BB=
+=8Dng l=C6=B0=E1=BB=A3ng v=C3=A0ng v=C3=A0o - ra =E1=BB=9F c=C3=A1c t=E1=BB=
+=95</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">4. T=E1=
+=BB=B7 l=E1=BB=87 b=E1=BB=91c t=C3=A1ch ra c=E1=BB=A7a x=C6=B0=E1=BB=9Fng, =
+t=E1=BB=95, c=C3=B4ng =C4=91o=E1=BA=A1n</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">1.6-2%</t=
+d>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Tr=E1=BB=
+=8Dng l=C6=B0=E1=BB=A3ng v=C3=A0ng v=C3=A0o - ra =E1=BB=9F c=C3=A1c t=E1=BB=
+=95</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Tr=E1=BB=
+=8Dng l=C6=B0=E1=BB=A3ng b=E1=BB=91c t=C3=A1ch (=C4=91=E1=BB=93ng ngh=C4=A9=
+a v=E1=BB=9Bi tr=E1=BB=8Dng l=C6=B0=E1=BB=A3ng hao h=E1=BB=A5t kh=C3=B4ng)<=
+/td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">5. T=E1=
+=BB=B7 l=E1=BB=87 thu h=E1=BB=93i c=E1=BB=A7a x=C6=B0=E1=BB=9Fng, t=E1=BB=
+=95, c=C3=B4ng =C4=91o=E1=BA=A1n/ tr=E1=BB=8Dng l=C6=B0=E1=BB=A3ng b=E1=BB=
+=91c t=C3=A1ch ra.</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">100%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Tr=E1=BB=
+=8Dng l=C6=B0=E1=BB=A3ng v=C3=A0ng v=C3=A0o - ra =E1=BB=9F c=C3=A1c t=E1=BB=
+=95</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">x</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">6. T=E1=
+=BB=B7 l=E1=BB=87 thu h=E1=BB=93i t=E1=BB=95ng th=E1=BB=83 nh=C3=A0 m=C3=A1=
+y</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">100%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Tr=E1=BB=
+=8Dng l=C6=B0=E1=BB=A3ng v=C3=A0ng v=C3=A0o - ra =E1=BB=9F c=C3=A1c t=E1=BB=
+=95</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">Ch=C6=B0a=
+ x=C3=A1c =C4=91=E1=BB=8Bnh =C4=91=C6=B0=E1=BB=A3c =C4=91=E1=BB=A7 d=E1=BB=
+=AF li=E1=BB=87u ngu=E1=BB=93n</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" colspan=3D"8" rowspan=3D"1" clas=
+s=3D"confluenceTd">VI. B=C3=A1o c=C3=A1o t=E1=BB=93n kho</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">1. T=E1=
+=BB=93n kho th=C3=A0nh ph=E1=BA=A9m</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">L=C6=B0=
+=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">B=C3=A1o =
+c=C3=A1o kho</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">-</td>
+        <td style=3D"vertical-align: top;" colspan=3D"1" rowspan=3D"9" clas=
+s=3D"confluenceTd">
+         <p>C=E1=BA=A7n l=C3=A0m r=C3=B5 y=C3=AAu c=E1=BA=A7u v=C3=A0 h=E1=
+=BB=97 tr=E1=BB=A3 nghi=E1=BB=87p v=E1=BB=A5, x=C3=A1c =C4=91=E1=BB=8Bnh ng=
+u=E1=BB=93n d=E1=BB=AF li=E1=BB=87u</p></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">2. T=E1=
+=BB=93n kho NL v=C3=A0ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">L=C6=B0=
+=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">B=C3=A1o =
+c=C3=A1o kho</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">-</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">3. T=E1=
+=BB=95ng NL nh=C3=A0 m=C3=A1y</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">L=C6=B0=
+=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">B=C3=A1o =
+c=C3=A1o kho</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">-</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">4. T=E1=
+=BB=93n kho Finding h=C3=A0ng c=C3=B3 m=E1=BB=A5c =C4=91=C3=ADch</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">L=C6=B0=
+=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">B=C3=A1o =
+c=C3=A1o kho</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">-</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">5. T=E1=
+=BB=93n kho Finding h=C3=A0ng ch=C6=B0a c=C3=B3 m=E1=BB=A5c =C4=91=C3=ADch<=
+/td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">L=C6=B0=
+=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">&lt;5%</t=
+d>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">B=C3=A1o =
+c=C3=A1o kho</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">-</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">6. S=E1=
+=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng =C4=91ang n=E1=BA=B1m trong x=C6=B0=E1=
+=BB=9Fng s=E1=BA=A3n xu=E1=BA=A5t</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">L=C6=B0=
+=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">B=C3=A1o =
+c=C3=A1o kho</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">-</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">7. S=E1=
+=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng =C4=91ang n=E1=BA=B1m HTJ</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">L=C6=B0=
+=E1=BB=A3ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">B=C3=A1o =
+c=C3=A1o kho</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">-</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">8. T=E1=
+=BB=93n kho CCDC s=E1=BA=A3n xu=E1=BA=A5t</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90<=
+/td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">B=C3=A1o =
+c=C3=A1o kho</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">-</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">9. T=E1=
+=BB=93n kho =C4=91=C3=A1</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90/=
+ ch=E1=BB=A7ng lo=E1=BA=A1i</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">B=C3=A1o =
+c=C3=A1o kho</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">-</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" colspan=3D"8" rowspan=3D"1" clas=
+s=3D"confluenceTd">VIII. B=C3=A1o c=C3=A1o t=C3=ACnh h=C3=ACnh MMTB</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">1. T=E1=
+=BB=B7 l=E1=BB=87 Downtime</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">1%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: top;" colspan=3D"1" rowspan=3D"4" clas=
+s=3D"confluenceTd">
+         <p>C=E1=BA=A7n l=C3=A0m r=C3=B5 y=C3=AAu c=E1=BA=A7u v=C3=A0 h=E1=
+=BB=97 tr=E1=BB=A3 nghi=E1=BB=87p v=E1=BB=A5, x=C3=A1c =C4=91=E1=BB=8Bnh ng=
+u=E1=BB=93n d=E1=BB=AF li=E1=BB=87u</p></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">2. T=E1=
+=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh KHBT</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">95%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">3. T=E1=
+=BB=93n kho spare part d=C3=A0nh cho MMTB</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90<=
+/td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">4. Hi=E1=
+=BB=87u su=E1=BA=A5t s=E1=BB=AD d=E1=BB=A5ng thi=E1=BA=BFt b=E1=BB=8B</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">85%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" colspan=3D"8" rowspan=3D"1" clas=
+s=3D"confluenceTd">IX. Chi ph=C3=AD s=E1=BA=A3n xu=E1=BA=A5t</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">1. T=E1=
+=BB=95ng chi ph=C3=AD s=E1=BA=A3n xu=E1=BA=A5t th=C3=A1ng c=E1=BB=A7a kh=E1=
+=BB=91i, ph=C3=B2ng ban</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90<=
+/td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: top;" colspan=3D"1" rowspan=3D"14" cla=
+ss=3D"confluenceTd">
+         <p>Ch=C6=B0a c=C3=B3 d=E1=BB=AF li=E1=BB=87u</p></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">2. Chi ph=
+=C3=AD s=E1=BA=A3n xu=E1=BA=A5t / =C4=90VSP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90/=
+ 1 SP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">3. Chi ph=
+=C3=AD x=C6=B0=E1=BB=9Fng SX/ =C4=90VSP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90/=
+ 1 SP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">4. Chi Ph=
+=C3=AD x=C6=B0=E1=BB=9Fng TSX/ =C4=90VSP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90/=
+ 1 SP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">5. Chi Ph=
+=C3=AD Ph=C3=B2ng MC/ =C4=90VSP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90/=
+ 1 SP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">6. Chi Ph=
+=C3=AD Ph=C3=B2ng QLCL/ =C4=90VSP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90/=
+ 1 SP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">7. Chi Ph=
+=C3=AD Ph=C3=B2ng KTBT/ =C4=90VSP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90/=
+ 1 SP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">8. Chi Ph=
+=C3=AD ph=C3=B2ng KTSX/ =C4=90VSP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90/=
+ 1 SP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">9. Chi Ph=
+=C3=AD ph=C3=B2ng KHSX / =C4=90VSP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90/=
+ 1 SP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">10. Chi p=
+h=C3=AD CCDC/ =C4=90VSP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90/=
+ 1 SP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">11. Chi P=
+h=C3=AD h=C3=B3a ch=E1=BA=A5t / =C4=90VSP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90/=
+ 1 SP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">12. T=E1=
+=BB=B7 l=E1=BB=87 chi ph=C3=AD s=E1=BA=A3n xu=E1=BA=A5t / gi=C3=A1 b=C3=A1n=
+</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">%</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">13. Chi p=
+h=C3=AD =C4=91i=E1=BB=87n/ =C4=90VSP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90/=
+ 1 SP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">14. Chi p=
+h=C3=AD n=C6=B0=E1=BB=9Bc/ =C4=90VSP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90/=
+ 1 SP</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" colspan=3D"8" rowspan=3D"1" clas=
+s=3D"confluenceTd">X. An To=C3=A0n v=C3=A0 an ninh</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">1. Tai n=
+=E1=BA=A1n lao =C4=91=E1=BB=99ng n=E1=BA=B7ng</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">S=E1=BB=
+=91 l=E1=BA=A7n</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">0</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: top;" colspan=3D"1" rowspan=3D"2" clas=
+s=3D"confluenceTd">
+         <p>Ch=C6=B0a c=C3=B3 d=E1=BB=AF li=E1=BB=87u</p></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">2. VI ph=
+=E1=BA=A1m v=E1=BB=81 an ninh</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">S=E1=BB=
+=91 l=E1=BA=A7n</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">0</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" colspan=3D"8" rowspan=3D"1" clas=
+s=3D"confluenceTd">XI. C=E1=BA=A3i ti=E1=BA=BFn</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">1. T=E1=
+=BB=95ng s=E1=BB=91 =C4=91=E1=BB=81 t=C3=A0i =C4=91=C4=83ng k=C3=BD c=E1=BA=
+=A3i ti=E1=BA=BFn</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">S=E1=BB=
+=91 =C4=91=E1=BB=81 t=C3=A0i</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">200</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: top;" colspan=3D"1" rowspan=3D"2" clas=
+s=3D"confluenceTd">
+         <p>Ch=C6=B0a c=C3=B3 d=E1=BB=AF li=E1=BB=87u</p></td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+       <tr class=3D"">
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">2. S=E1=
+=BB=91 ti=E1=BB=81n ti=E1=BA=BFt ki=E1=BB=87m Saving cost</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">VN=C4=90<=
+/td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">5 t=E1=BB=
+=B7</td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd"><br></td>
+        <td style=3D"vertical-align: top;" class=3D"confluenceTd">o</td>
+        <td style=3D"vertical-align: bottom;" class=3D"confluenceTd"><br></=
+td>
+       </tr>
+      </tbody>
+     </table>
+    </div>
+    <h1 id=3D"id-[Dashboards]C=C3=A1cch=E1=BB=89s=E1=BB=91b=C3=A1oc=C3=A1oG=
+=C4=90Kh=E1=BB=91iS=E1=BA=A3nxu=E1=BA=A5ty=C3=AAuc=E1=BA=A7u-=C4=90=E1=BB=
+=80XU=E1=BA=A4T=C4=90I=E1=BB=80UCH=E1=BB=88NHB=E1=BB=90C=E1=BB=A4Ckhsx">=C4=
+=90=E1=BB=80 XU=E1=BA=A4T&nbsp;=C4=90I=E1=BB=80U CH=E1=BB=88NH B=E1=BB=90 C=
+=E1=BB=A4C&nbsp;<span class=3D"confluence-anchor-link" id=3D"id-[Dashboards=
+]C=C3=A1cch=E1=BB=89s=E1=BB=91b=C3=A1oc=C3=A1oG=C4=90Kh=E1=BB=91iS=E1=BA=A3=
+nxu=E1=BA=A5ty=C3=AAuc=E1=BA=A7u-khsx"></span></h1>
+    <div class=3D"table-wrap">
+     <table class=3D"confluenceTable">
+      <tbody class=3D"">
+       <tr class=3D"">
+        <td rowspan=3D"23" class=3D"confluenceTd">CH=E1=BB=88 S=E1=BB=90 =
+=C4=90=E1=BB=80 XU=E1=BA=A4T C=E1=BB=A6A ANH =C4=90=E1=BB=92NG</td>
+        <td class=3D"confluenceTd">CH=E1=BB=88 S=E1=BB=90 THEO D=C3=95I V=
+=C3=80 =C4=90O L=C6=AF=E1=BB=9CNG</td>
+        <td class=3D"confluenceTd">HO=C3=80N TH=C3=80NH (*)</td>
+        <td class=3D"confluenceTd">GHI CH=C3=9A</td>
+       </tr>
+       <tr class=3D"">
+        <td colspan=3D"2" class=3D"confluenceTd">I.&nbsp; S=E1=BA=A3n l=C6=
+=B0=E1=BB=A3ng =C4=91=C6=A1n h=C3=A0ng v=C3=A0 ch=E1=BB=89 s=E1=BB=91 =C4=
+=91=C3=A1p =E1=BB=A9ng =C4=91=C6=A1n h=C3=A0ng</td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">1. S=E1=BA=A3n l=C6=B0=E1=BB=A3ng =C4=90=
+H theo KH c=E1=BB=A7a KD</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">2. S=E1=BA=A3n l=C6=B0=E1=BB=A3ng =C4=90=
+H =C4=91=C3=A3 nh=E1=BA=ADn =C4=91=C6=B0=E1=BB=A3c c=E1=BB=A7a KD</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">3. T=E1=BB=B7 l=E1=BB=87 =C4=91=C3=A1p =
+=E1=BB=A9ng =C4=91h cho kinh doanh</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">4. T=E1=BB=B7 l=E1=BB=87 =C4=91=C3=A1p =
+=E1=BB=A9ng =C4=90H c=E1=BB=A7a t=E1=BB=ABng x=C6=B0=E1=BB=9Fng</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">5. T=E1=BB=B7 l=E1=BB=87 =C4=91=C3=A1p =
+=E1=BB=A9ng =C4=90H c=E1=BB=A7a t=E1=BB=ABng t=E1=BB=95</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">6. Leadtime s=E1=BA=A3n xu=E1=BA=A5t v=
+=C3=A0 giao h=C3=A0ng t=E1=BB=AB l=C3=BAc nh=E1=BA=ADn SO- Packing</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">7. S=E1=BB=91 l=C6=B0=E1=BB=A3ng invoice=
+</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">8. S=E1=BB=91 l=C6=B0=E1=BB=A3ng s=E1=BA=
+=A3n xu=E1=BA=A5t packing</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">9. Nguy=C3=AAn nh=C3=A2n kh=C3=B4ng =C4=
+=91=C3=A1p =E1=BB=A9ng =C4=90H c=E1=BB=A7a t=E1=BB=ABng x=C6=B0=E1=BB=9Fng =
+v=C3=A0 t=E1=BB=ABng t=E1=BB=95</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd">N=C3=AAu r=C3=B5 h=C6=A1n, c=C3=A1c ch=
+=E1=BB=89 s=E1=BB=91 c=E1=BA=A7n =C4=91=E1=BB=83 x=C3=A1c =C4=91=E1=BB=8Bnh=
+ =C4=91=C6=B0=E1=BB=A3c nguy=C3=AAn nh=C3=A2n kh=C3=B4ng =C4=91=C3=A1p =E1=
+=BB=A9ng =C4=90H c=E1=BB=A7a t=E1=BB=ABng x=C6=B0=E1=BB=9Fng v=C3=A0 t=E1=
+=BB=ABng t=E1=BB=95, DA s=E1=BA=BD tr=E1=BB=B1c quan ch=E1=BB=89 s=E1=BB=91=
+ =C4=91=C3=B3 l=C3=AAn =C4=91=E1=BB=83 theo d=C3=B5i</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">10. Chi ti=E1=BA=BFt c=C3=A1c PO v=C3=A0=
+ kh=C3=A1ch h=C3=A0ng b=E1=BB=8B tr=E1=BB=85 =C4=90H</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td colspan=3D"2" class=3D"confluenceTd">II. K=E1=BA=BF ho=E1=BA=A1=
+ch s=E1=BA=A3n xu=E1=BA=A5t</td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">1. T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=
+=A0nh KHSX</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd">Tr=C3=B9ng v=E1=BB=9Bi I.3 (T=E1=BB=B7 l=
+=E1=BB=87 ho=C3=A0n th=C3=A0nh KHSX =C4=91=E1=BB=93ng ngh=C4=A9a v=E1=BB=9B=
+i K=E1=BA=BF ho=E1=BA=A1ch =C4=91=C3=A3 =C4=91=C6=B0a v=C3=A0o s=E1=BA=A3n =
+xu=E1=BA=A5t bao nhi=C3=AAu trong s=E1=BB=91 =C4=91=C6=A1n kinh doanh nh=E1=
+=BA=ADn v=E1=BB=81)</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">2. T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=
+=A0nh KHSX c=E1=BB=A7a t=E1=BB=ABng x=C6=B0=E1=BB=9Fng</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd">Tr=C3=B9ng v=E1=BB=9Bi I.4</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">3. T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=
+=A0nh KHSX c=E1=BB=A7a t=E1=BB=ABng t=E1=BB=95</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd">Tr=C3=B9ng v=E1=BB=9Bi I.5</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">4. Ph=C3=A2n t=C3=ADch t=E1=BB=B7 l=E1=
+=BB=87 v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng kh=C3=B4ng ho=C3=A0n=
+ th=C3=A0nh KHSX c=E1=BB=A7a x=C6=B0=E1=BB=9Fng</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd">Tr=C3=B9ng v=E1=BB=9Bi I.4/II.2 (T=E1=BB=
+=B7 l=E1=BB=87 v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng kh=C3=B4ng h=
+o=C3=A0n th=C3=A0nh =C4=91ang tr=C3=B9ng v=E1=BB=9Bi T=E1=BB=B7 l=E1=BB=87 =
+v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng ho=C3=A0n th=C3=A0nh)</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">5. Ph=C3=A2n t=C3=ADch t=E1=BB=B7 l=E1=
+=BB=87 v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng kh=C3=B4ng ho=C3=A0n=
+ th=C3=A0nh KHSX c=E1=BB=A7a t=E1=BB=95</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd">Trung v=E1=BB=9Bi I.5/II.3 (T=E1=BB=B7 l=
+=E1=BB=87 v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng kh=C3=B4ng ho=C3=
+=A0n th=C3=A0nh =C4=91ang tr=C3=B9ng v=E1=BB=9Bi T=E1=BB=B7 l=E1=BB=87 v=C3=
+=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng ho=C3=A0n th=C3=A0nh)</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">6. Ph=C3=A2n t=C3=ADch t=E1=BB=B7 l=E1=
+=BB=87 v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng kh=C3=B4ng ho=C3=A0n=
+ th=C3=A0nh KHSX c=E1=BB=A7a c=C3=A1 nh=C3=A2n</td>
+        <td class=3D"confluenceTd">o</td>
+        <td class=3D"confluenceTd">Ch=C6=B0a x=C3=A1c =C4=91=E1=BB=8Bnh =C4=
+=91=C6=B0=E1=BB=A3c ngu=E1=BB=93n d=E1=BB=AF li=E1=BB=87u</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">7. Chi ti=E1=BA=BFt c=C3=A1c Bag, PO h=
+=C3=A0ng b=E1=BB=8B tr=E1=BB=85 trong t=E1=BB=ABng c=C3=B4ng =C4=91o=E1=BA=
+=A1n.</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">8. S=E1=BB=91 l=C6=B0=E1=BB=A3ng packing=
+ theo th=C3=A1ng nh=E1=BA=ADn =C4=91=C6=A1n</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">9. S=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0=
+ng n=E1=BA=B1m trong t=E1=BB=ABng c=C3=B4ng =C4=91o=E1=BA=A1n.</td>
+        <td class=3D"confluenceTd">x</td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">10. Th=E1=BB=9Di gian =C4=91=E1=BB=93ng =
+b=E1=BB=99 finding v=C3=A0 th=E1=BB=9Di gian In Out kh=C3=A2u Finding</td>
+        <td class=3D"confluenceTd">o</td>
+        <td class=3D"confluenceTd">Ch=C6=B0a x=C3=A1c =C4=91=E1=BB=8Bnh =C4=
+=91=C6=B0=E1=BB=A3c ngu=E1=BB=93n d=E1=BB=AF li=E1=BB=87u. =C4=90=E1=BB=81 =
+xu=E1=BA=A5t thay th=E1=BA=BF b=E1=BA=B1ng Leadtime c=E1=BB=A7a c=C3=A1c gi=
+ai =C4=91o=E1=BA=A1n: Planning, TSX, XSX, Invoice</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd"><br></td>
+        <td class=3D"confluenceTd"><br></td>
+        <td class=3D"confluenceTd"><br></td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd"><br></td>
+        <td class=3D"confluenceTd"><br></td>
+        <td class=3D"confluenceTd"><br></td>
+        <td class=3D"confluenceTd"><br></td>
+       </tr>
+       <tr class=3D"">
+        <td rowspan=3D"18" class=3D"confluenceTd">=C4=90=E1=BB=80 XU=E1=BA=
+=A4T S=E1=BA=AEP X=E1=BA=BEP C=C3=81C CH=E1=BB=88 S=E1=BB=90 THEO T=C3=8AN =
+B=C3=81O C=C3=81O T=E1=BB=AA DA</td>
+        <td class=3D"confluenceTd">T=C3=8AN B=C3=81O C=C3=81O</td>
+        <td class=3D"confluenceTd">LINK B=C3=81O C=C3=81O</td>
+        <td class=3D"confluenceTd">CH=E1=BB=88 S=E1=BB=90 THEO D=C3=95I V=
+=C3=80 =C4=90O L=C6=AF=E1=BB=9CNG</td>
+       </tr>
+       <tr class=3D"">
+        <td rowspan=3D"9" class=3D"confluenceTd">I. K=E1=BA=BF ho=E1=BA=A1c=
+h s=E1=BA=A3n xu=E1=BA=A5t =E2=80=93 M=E1=BB=9Bi<br>
+          (T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh c=E1=BB=A7a K=E1=BA=
+=BF ho=E1=BA=A1ch cho Kinh doanh)<br><br></td>
+        <td rowspan=3D"9" class=3D"confluenceTd">Link</td>
+        <td class=3D"confluenceTd">I.1. S=E1=BA=A3n l=C6=B0=E1=BB=A3ng =C4=
+=90H theo KH c=E1=BB=A7a KD</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">I.2. S=E1=BA=A3n l=C6=B0=E1=BB=A3ng =C4=
+=90H =C4=91=C3=A3 nh=E1=BA=ADn =C4=91=C6=B0=E1=BB=A3c c=E1=BB=A7a KD</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">I.3. T=E1=BB=B7 l=E1=BB=87 =C4=91=C3=A1p=
+ =E1=BB=A9ng =C4=91h cho kinh doanh</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">I.6. Leadtime s=E1=BA=A3n xu=E1=BA=A5t v=
+=C3=A0 giao h=C3=A0ng t=E1=BB=AB l=C3=BAc nh=E1=BA=ADn SO- Packing</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">I.7. S=E1=BB=91 l=C6=B0=E1=BB=A3ng invoi=
+ce</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">I.8. S=E1=BB=91 l=C6=B0=E1=BB=A3ng s=E1=
+=BA=A3n xu=E1=BA=A5t packing</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">I.9. Nguy=C3=AAn nh=C3=A2n kh=C3=B4ng =
+=C4=91=C3=A1p =E1=BB=A9ng =C4=90H c=E1=BB=A7a t=E1=BB=ABng x=C6=B0=E1=BB=9F=
+ng v=C3=A0 t=E1=BB=ABng t=E1=BB=95</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">II.8. S=E1=BB=91 l=C6=B0=E1=BB=A3ng pack=
+ing theo th=C3=A1ng nh=E1=BA=ADn =C4=91=C6=A1n</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">II.10. Th=E1=BB=9Di gian =C4=91=E1=BB=93=
+ng b=E1=BB=99 finding v=C3=A0 th=E1=BB=9Di gian In Out kh=C3=A2u Finding</t=
+d>
+       </tr>
+       <tr class=3D"">
+        <td rowspan=3D"5" class=3D"confluenceTd">II. T=E1=BB=B7 l=E1=BB=87 =
+ho=C3=A0n th=C3=A0nh<br>
+          (T=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh c=E1=BB=A7a X=C6=B0=
+=E1=BB=9Fng cho K=E1=BA=BF ho=E1=BA=A1ch)</td>
+        <td rowspan=3D"5" class=3D"confluenceTd">Link</td>
+        <td class=3D"confluenceTd">I.4. T=E1=BB=B7 l=E1=BB=87 =C4=91=C3=A1p=
+ =E1=BB=A9ng =C4=90H c=E1=BB=A7a t=E1=BB=ABng x=C6=B0=E1=BB=9Fng (II.2. T=
+=E1=BB=B7 l=E1=BB=87 ho=C3=A0n th=C3=A0nh KHSX c=E1=BB=A7a t=E1=BB=ABng x=
+=C6=B0=E1=BB=9Fng)</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">I.5. T=E1=BB=B7 l=E1=BB=87 =C4=91=C3=A1p=
+ =E1=BB=A9ng =C4=90H c=E1=BB=A7a t=E1=BB=ABng t=E1=BB=95 (II.3. T=E1=BB=B7 =
+l=E1=BB=87 ho=C3=A0n th=C3=A0nh KHSX c=E1=BB=A7a t=E1=BB=ABng t=E1=BB=95)</=
+td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">II.4. Ph=C3=A2n t=C3=ADch t=E1=BB=B7 l=
+=E1=BB=87 v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng kh=C3=B4ng ho=C3=
+=A0n th=C3=A0nh KHSX c=E1=BB=A7a x=C6=B0=E1=BB=9Fng</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">II.5. Ph=C3=A2n t=C3=ADch t=E1=BB=B7 l=
+=E1=BB=87 v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng kh=C3=B4ng ho=C3=
+=A0n th=C3=A0nh KHSX c=E1=BB=A7a t=E1=BB=95</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">II.6. Ph=C3=A2n t=C3=ADch t=E1=BB=B7 l=
+=E1=BB=87 v=C3=A0 s=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=A0ng kh=C3=B4ng ho=C3=
+=A0n th=C3=A0nh KHSX c=E1=BB=A7a c=C3=A1 nh=C3=A2n. C=E1=BA=A7n l=C3=A0m r=
+=C3=B5 b=C3=A1o c=C3=A1o anh =C4=90=E1=BB=93ng mu=E1=BB=91n xem l=C3=A0 b=
+=C3=A1o c=C3=A1o qu=E1=BA=A3n tr=E1=BB=8B, kh=C3=B4ng n=C3=AAn chi ti=E1=BA=
+=BFt t=E1=BB=9Bi c=E1=BA=A5p =C4=91=E1=BB=99 c=C3=A1 nh=C3=A2n, c=E1=BA=A5p=
+ =C4=91=E1=BB=99 c=C3=A1 nh=C3=A2n n=C3=AAn =C4=91=E1=BA=B7t =E1=BB=9F b=C3=
+=A1o c=C3=A1o v=E1=BA=ADn h=C3=A0nh</td>
+       </tr>
+       <tr class=3D"">
+        <td rowspan=3D"3" class=3D"confluenceTd">III. Ti=E1=BA=BFn =C4=91=
+=E1=BB=99 s=E1=BA=A3n xu=E1=BA=A5t</td>
+        <td rowspan=3D"3" class=3D"confluenceTd">Ti=E1=BA=BFn =C4=91=E1=BB=
+=99 s=E1=BA=A3n xu=E1=BA=A5t hi=E1=BB=87n t=E1=BA=A1i<br>
+          Ti=E1=BA=BFn =C4=91=E1=BB=99 s=E1=BA=A3n xu=E1=BA=A5t theo th=E1=
+=BB=9Di gian</td>
+        <td class=3D"confluenceTd">I.10. Chi ti=E1=BA=BFt c=C3=A1c PO v=C3=
+=A0 kh=C3=A1ch h=C3=A0ng b=E1=BB=8B tr=E1=BB=85 =C4=90H</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">II.9. S=E1=BB=91 l=C6=B0=E1=BB=A3ng h=C3=
+=A0ng n=E1=BA=B1m trong t=E1=BB=ABng c=C3=B4ng =C4=91o=E1=BA=A1n.</td>
+       </tr>
+       <tr class=3D"">
+        <td class=3D"confluenceTd">II.7. Chi ti=E1=BA=BFt c=C3=A1c Bag, PO =
+h=C3=A0ng b=E1=BB=8B tr=E1=BB=85 trong t=E1=BB=ABng c=C3=B4ng =C4=91o=E1=BA=
+=A1n.</td>
+       </tr>
+      </tbody>
+     </table>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+    </div>
+</body>
+</html>
+------=_Part_40_1993499387.1773114448982--

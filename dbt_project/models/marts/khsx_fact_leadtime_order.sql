@@ -61,6 +61,10 @@ bag_aggregation AS (
         COALESCE(SUM(CASE WHEN tsx_leadtime_days IS NOT NULL AND actual_qty_adj IS NOT NULL AND actual_qty_adj > 0 THEN actual_qty_adj ELSE 0 END), 0) AS qty_with_tsx_leadtime,
         COALESCE(SUM(CASE WHEN xsx_leadtime_days IS NOT NULL AND actual_qty_adj IS NOT NULL AND actual_qty_adj > 0 THEN actual_qty_adj ELSE 0 END), 0) AS qty_with_xsx_leadtime,
         COALESCE(SUM(CASE WHEN wip_leadtime_days IS NOT NULL AND actual_qty_adj IS NOT NULL AND actual_qty_adj > 0 THEN actual_qty_adj ELSE 0 END), 0) AS qty_with_wip_leadtime,
+        COUNT(DISTINCT CASE WHEN plan_leadtime_days IS NOT NULL AND actual_qty_adj IS NOT NULL AND actual_qty_adj > 0 THEN order_id END) AS order_count_plan_stage,
+        COUNT(DISTINCT CASE WHEN tsx_leadtime_days IS NOT NULL AND actual_qty_adj IS NOT NULL AND actual_qty_adj > 0 THEN order_id END) AS order_count_tsx_stage,
+        COUNT(DISTINCT CASE WHEN xsx_leadtime_days IS NOT NULL AND actual_qty_adj IS NOT NULL AND actual_qty_adj > 0 THEN order_id END) AS order_count_xsx_stage,
+        COUNT(DISTINCT CASE WHEN packing_leadtime_days IS NOT NULL AND actual_qty_adj IS NOT NULL AND actual_qty_adj > 0 THEN order_id END) AS order_count_packing_invoice_stage,
         COALESCE(SUM(CASE WHEN packing_leadtime_days IS NOT NULL AND actual_qty_adj IS NOT NULL AND actual_qty_adj > 0 THEN actual_qty_adj ELSE 0 END), 0) AS qty_with_packing_leadtime,
         COALESCE(SUM(CASE WHEN total_leadtime_days IS NOT NULL AND actual_qty_adj IS NOT NULL AND actual_qty_adj > 0 THEN actual_qty_adj ELSE 0 END), 0) AS qty_with_total_leadtime,
         COALESCE(SUM(CASE WHEN total_leadtime_plan_invoice_days IS NOT NULL AND actual_qty_adj IS NOT NULL AND actual_qty_adj > 0 THEN actual_qty_adj ELSE 0 END), 0) AS qty_with_total_leadtime_plan_invoice
@@ -68,6 +72,97 @@ bag_aggregation AS (
     FROM {{ ref('khsx_fact_leadtime_bag') }}
     WHERE order_id IS NOT NULL
     GROUP BY order_id
+),
+
+-- CTE 2: Tính weighted leadtime cho các giai đoạn theo điều kiện serve
+-- Đúc: chỉ lấy bag có is_serve_casting = 1, leadtime = casting_date_actual - date_in_wip
+-- HTJ: chỉ lấy bag có is_serve_findings = 1, leadtime = finding_out_actual - date_in_wip
+serve_stage_aggregation AS (
+    SELECT
+        b.order_id,
+        COALESCE(
+            SUM(
+                CASE
+                    WHEN d.is_serve_casting = 1
+                        AND b.date_in_wip IS NOT NULL
+                        AND b.casting_date_actual IS NOT NULL
+                        AND b.actual_qty_adj IS NOT NULL
+                        AND b.actual_qty_adj > 0
+                    THEN ((b.casting_date_actual - b.date_in_wip)::integer * b.actual_qty_adj)
+                    ELSE 0
+                END
+            ),
+            0
+        ) AS sum_weighted_casting_serve_leadtime,
+        COALESCE(
+            SUM(
+                CASE
+                    WHEN d.is_serve_casting = 1
+                        AND b.date_in_wip IS NOT NULL
+                        AND b.casting_date_actual IS NOT NULL
+                        AND b.actual_qty_adj IS NOT NULL
+                        AND b.actual_qty_adj > 0
+                    THEN b.actual_qty_adj
+                    ELSE 0
+                END
+            ),
+            0
+        ) AS qty_with_casting_serve_leadtime,
+        COALESCE(
+            SUM(
+                CASE
+                    WHEN d.is_serve_findings = 1
+                        AND b.date_in_wip IS NOT NULL
+                        AND d.finding_out_actual IS NOT NULL
+                        AND b.actual_qty_adj IS NOT NULL
+                        AND b.actual_qty_adj > 0
+                    THEN ((d.finding_out_actual::date - b.date_in_wip)::integer * b.actual_qty_adj)
+                    ELSE 0
+                END
+            ),
+            0
+        ) AS sum_weighted_htj_serve_leadtime,
+        COALESCE(
+            SUM(
+                CASE
+                    WHEN d.is_serve_findings = 1
+                        AND b.date_in_wip IS NOT NULL
+                        AND d.finding_out_actual IS NOT NULL
+                        AND b.actual_qty_adj IS NOT NULL
+                        AND b.actual_qty_adj > 0
+                    THEN b.actual_qty_adj
+                    ELSE 0
+                END
+            ),
+            0
+        ) AS qty_with_htj_serve_leadtime,
+        COUNT(
+            DISTINCT CASE
+                WHEN d.is_serve_casting = 1
+                    AND b.date_in_wip IS NOT NULL
+                    AND b.casting_date_actual IS NOT NULL
+                    AND b.actual_qty_adj IS NOT NULL
+                    AND b.actual_qty_adj > 0
+                THEN b.order_id
+            END
+        ) AS order_count_casting_serve_stage,
+        COUNT(
+            DISTINCT CASE
+                WHEN d.is_serve_findings = 1
+                    AND b.date_in_wip IS NOT NULL
+                    AND d.finding_out_actual IS NOT NULL
+                    AND b.actual_qty_adj IS NOT NULL
+                    AND b.actual_qty_adj > 0
+                THEN b.order_id
+            END
+        ) AS order_count_htj_serve_stage
+    FROM {{ ref('khsx_fact_leadtime_bag') }} b
+    LEFT JOIN {{ ref('khsx_dim_bag') }} d
+        ON b.bag_key = d.bag_key
+    WHERE b.order_id IS NOT NULL
+    AND d.is_bag_noi_bo = 'N'  -- Chỉ lấy bag không phải nội bộ
+    AND d.packing_date is not null
+    GROUP BY b.order_id
 ),
 
 -- CTE 2: Tính F2L (First to Last) leadtime - cả weighted và non-weighted
@@ -178,56 +273,76 @@ f2l_leadtime AS (
 -- CTE 3: Tính Weighted Average leadtime
 weighted_avg_leadtime AS (
     SELECT
-        *,
+        f.*,
+        s.sum_weighted_casting_serve_leadtime,
+        s.qty_with_casting_serve_leadtime,
+        s.sum_weighted_htj_serve_leadtime,
+        s.qty_with_htj_serve_leadtime,
+        s.order_count_casting_serve_stage,
+        s.order_count_htj_serve_stage,
         -- Weighted Average Plan Leadtime = SUM(plan_leadtime × qty) / SUM(qty)
         CASE 
-            WHEN qty_with_plan_leadtime > 0
-            THEN sum_weighted_plan_leadtime / qty_with_plan_leadtime
+            WHEN f.qty_with_plan_leadtime > 0
+            THEN f.sum_weighted_plan_leadtime / f.qty_with_plan_leadtime
             ELSE NULL
         END AS po_weighted_avg_plan_leadtime,
         
         -- Weighted Average TSX Leadtime
         CASE 
-            WHEN qty_with_tsx_leadtime > 0
-            THEN sum_weighted_tsx_leadtime / qty_with_tsx_leadtime
+            WHEN f.qty_with_tsx_leadtime > 0
+            THEN f.sum_weighted_tsx_leadtime / f.qty_with_tsx_leadtime
             ELSE NULL
         END AS po_weighted_avg_tsx_leadtime,
         
         -- Weighted Average XSX Leadtime
         CASE 
-            WHEN qty_with_xsx_leadtime > 0
-            THEN sum_weighted_xsx_leadtime / qty_with_xsx_leadtime
+            WHEN f.qty_with_xsx_leadtime > 0
+            THEN f.sum_weighted_xsx_leadtime / f.qty_with_xsx_leadtime
             ELSE NULL
         END AS po_weighted_avg_xsx_leadtime,
         
         -- Weighted Average WIP Leadtime
         CASE 
-            WHEN qty_with_wip_leadtime > 0
-            THEN sum_weighted_wip_leadtime / qty_with_wip_leadtime
+            WHEN f.qty_with_wip_leadtime > 0
+            THEN f.sum_weighted_wip_leadtime / f.qty_with_wip_leadtime
             ELSE NULL
         END AS po_weighted_avg_wip_leadtime,
         
         -- Weighted Average Packing Leadtime
         CASE 
-            WHEN qty_with_packing_leadtime > 0
-            THEN sum_weighted_packing_leadtime / qty_with_packing_leadtime
+            WHEN f.qty_with_packing_leadtime > 0
+            THEN f.sum_weighted_packing_leadtime / f.qty_with_packing_leadtime
             ELSE NULL
         END AS po_weighted_avg_packing_leadtime,
         
         -- Weighted Average Total Leadtime (Plan to Packing)
         CASE 
-            WHEN qty_with_total_leadtime > 0
-            THEN sum_weighted_total_leadtime / qty_with_total_leadtime
+            WHEN f.qty_with_total_leadtime > 0
+            THEN f.sum_weighted_total_leadtime / f.qty_with_total_leadtime
             ELSE NULL
         END AS po_weighted_avg_total_leadtime,
         
         -- Weighted Average Total Leadtime (Plan to Invoice)
         CASE 
-            WHEN qty_with_total_leadtime_plan_invoice > 0
-            THEN sum_weighted_total_leadtime_plan_invoice / qty_with_total_leadtime_plan_invoice
+            WHEN f.qty_with_total_leadtime_plan_invoice > 0
+            THEN f.sum_weighted_total_leadtime_plan_invoice / f.qty_with_total_leadtime_plan_invoice
             ELSE NULL
-        END AS po_weighted_avg_total_leadtime_plan_invoice
-    FROM f2l_leadtime
+        END AS po_weighted_avg_total_leadtime_plan_invoice,
+        -- Weighted Average Đúc (serve casting)
+        CASE
+            WHEN s.qty_with_casting_serve_leadtime > 0
+            THEN s.sum_weighted_casting_serve_leadtime / s.qty_with_casting_serve_leadtime
+            ELSE NULL
+        END AS po_weighted_avg_casting_serve_leadtime,
+        -- Weighted Average HTJ (serve findings)
+        CASE
+            WHEN s.qty_with_htj_serve_leadtime > 0
+            THEN s.sum_weighted_htj_serve_leadtime / s.qty_with_htj_serve_leadtime
+            ELSE NULL
+        END AS po_weighted_avg_htj_serve_leadtime
+    FROM f2l_leadtime f
+    LEFT JOIN serve_stage_aggregation s
+        ON f.order_id = s.order_id
 ),
 
 -- CTE 4: Tính percentiles cho leadtime distribution (từ bag level)
@@ -306,6 +421,8 @@ SELECT
     po_weighted_avg_packing_leadtime,
     po_weighted_avg_total_leadtime,
     po_weighted_avg_total_leadtime_plan_invoice,
+    po_weighted_avg_casting_serve_leadtime,
+    po_weighted_avg_htj_serve_leadtime,
     -- Sum weighted leadtimes và qty (để tính weighted average khi aggregate trong Power BI)
     -- Lưu ý: KHÔNG SUM trực tiếp po_weighted_avg_*_leadtime, mà dùng công thức:
     -- Weighted Avg = SUM(sum_weighted_*_leadtime) / SUM(qty_with_*_leadtime)
@@ -320,9 +437,19 @@ SELECT
     qty_with_tsx_leadtime,
     qty_with_xsx_leadtime,
     qty_with_wip_leadtime,
+    order_count_plan_stage,
+    order_count_tsx_stage,
+    order_count_xsx_stage,
+    order_count_packing_invoice_stage,
     qty_with_packing_leadtime,
     qty_with_total_leadtime,
     qty_with_total_leadtime_plan_invoice,
+    sum_weighted_casting_serve_leadtime,
+    qty_with_casting_serve_leadtime,
+    sum_weighted_htj_serve_leadtime,
+    qty_with_htj_serve_leadtime,
+    order_count_casting_serve_stage,
+    order_count_htj_serve_stage,
     -- Percentiles
     po_leadtime_p50,
     po_leadtime_p75,

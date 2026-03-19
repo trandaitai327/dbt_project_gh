@@ -26,7 +26,7 @@ with journal_history as (
         (coalesce("TotalRemovedWeight"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as weight_24k_loss,
 
         'JournalHistory'        as source
-    from {{ source('raw', 'JournalHistory') }}
+    from {{ source('cdc', 'JournalHistory') }}
     where "MetalType" = 'Gold' and "WCName" not in ('Stone checking')
 
     union all
@@ -58,7 +58,7 @@ with journal_history as (
         (coalesce("TotalRemovedWeight"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as weight_24k_loss,
 
         'JournalHistory2026'        as source
-    from {{ source('raw', 'JournalHistory2026') }}
+    from {{ source('cdc', 'JournalHistory2026') }}
     where "MetalType" = 'Gold' and "WCName" not in ('Stone checking')
 
     union all

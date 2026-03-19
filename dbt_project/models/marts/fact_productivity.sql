@@ -13,8 +13,8 @@ END AS ngay_quy_doi
 ),
 fact as (
     select
-        d.date_day          as date_key,
-        date_trunc('month', d.date_day)::date as month_key,   -- partition theo tháng
+        coalesce(d.date_day, base.efficiency_date::date) as date_key,
+        date_trunc('month', coalesce(d.date_day, base.efficiency_date::date))::date as month_key,   -- partition theo tháng
         e.employee_key,
         e.is_leader, -- is_leader = 1: tổ trưởng/ tổ phó
         dept.department_key,
@@ -81,7 +81,7 @@ fact as (
         end as seniority_range  
 
     from base 
-    left join {{ ref('dim_date_productivity') }} d on d.date_day = base.efficiency_date
+    left join {{ ref('dim_date_productivity') }} d on d.date_day = base.efficiency_date::date
     left join {{ ref('dim_employee') }} e on e.employee_id = base.employee_id
     --left join {{ ref('dim_department') }} dept on dept.department_id = base.department_id and dept.production_process_id = base.production_process_id
     left join {{ ref('dim_departments') }} dept --and production_line_name 
@@ -98,16 +98,18 @@ add_protivity_month as (
     select *,
     -- Tháng năng suất (từ 25 tháng trước đến 24 tháng này) 
     case
-        when extract(day from date_key) >= 25 
+        when date_key is not null and extract(day from date_key) >= 25 
             then to_char(date_key + interval '1 month', 'YYYY-MM')
-        else
-            to_char(date_key, 'YYYY-MM') 
+        when date_key is not null
+            then to_char(date_key, 'YYYY-MM')
+        else null
     end as productivity_month_year, 
       case 
-        when extract(day from date_key) >= 25
+        when date_key is not null and extract(day from date_key) >= 25
             then to_char(date_key + interval '1 month', 'MM')
-        else
-            to_char(date_key, 'MM')
+        when date_key is not null
+            then to_char(date_key, 'MM')
+        else null
     end as productivity_month 
     from fact  
 ) 
@@ -211,7 +213,7 @@ on we.employee_key = pt.employee_key
 and we.month_key = pt.month_key
 left join {{ ref('stg_hr_checkinout') }} hc 
 on hc.emp_id = we.employee_id and we.efficiency_date::date = hc.check_in_out_date
-where hc.is_training = false
+where coalesce(hc.is_training, false) = false
 
 
 

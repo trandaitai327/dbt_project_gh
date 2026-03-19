@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Quản lý dbt Models - Assign Dashboards{% endblock %}
+
+{% block content %}
+  <div class="row mb-3">
+    <div class="col-12">
+      <a href="{{ url_for('dashboard_config_app.list_dashboards') }}" class="btn btn-link ps-0">
+        ← Quay lại danh sách dashboards
+      </a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">📋 Quản lý dbt Models - Assign Dashboards</h4>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-info">
+            <strong>Hướng dẫn:</strong>
+            <ul class="mb-0">
+              <li>Chọn các dashboards cho mỗi model bằng cách check vào checkbox</li>
+              <li>Một model có thể được assign cho nhiều dashboards</li>
+              <li>Sau khi save, file <code>{{ schema_path.name }}</code> sẽ được cập nhật</li>
+              <li><strong>Quan trọng:</strong> Sau khi cập nhật, hãy chạy <code>dbt compile</code> để manifest.json được cập nhật</li>
+            </ul>
+          </div>
+
+          <form method="post">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width: 30%;">Model Name</th>
+                    <th style="width: 25%;">Dashboards hiện tại</th>
+                    <th style="width: 45%;">Assign Dashboards</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for model_name, current_dashboards in models_with_dashboards.items() | sort %}
+                    <tr>
+                      <td>
+                        <strong><code>{{ model_name }}</code></strong>
+                        <input type="hidden" name="model_names" value="{{ model_name }}">
+                      </td>
+                      <td>
+                        {% if current_dashboards %}
+                          {% for dash in current_dashboards %}
+                            <span class="badge bg-primary me-1">{{ dash }}</span>
+                          {% endfor %}
+                        {% else %}
+                          <span class="text-muted">Chưa assign</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <div class="d-flex flex-wrap gap-2">
+                          {% for dashboard in all_dashboards %}
+                            <div class="form-check">
+                              <input
+                                class="form-check-input"
+                                type="checkbox"
+                                name="dashboards_{{ model_name }}"
+                                value="{{ dashboard.code }}"
+                                id="dash_{{ model_name }}_{{ dashboard.code }}"
+                                {% if dashboard.code in current_dashboards %}checked{% endif %}
+                              >
+                              <label
+                                class="form-check-label"
+                                for="dash_{{ model_name }}_{{ dashboard.code }}"
+                              >
+                                {{ dashboard.name }}
+                                <small class="text-muted">({{ dashboard.code }})</small>
+                              </label>
+                            </div>
+                          {% endfor %}
+                        </div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            {% if not models_with_dashboards %}
+              <div class="alert alert-warning">
+                Không tìm thấy models nào trong schema.yml hoặc file không tồn tại.
+              </div>
+            {% endif %}
+
+            <div class="mt-3 d-flex justify-content-between">
+              <a
+                href="{{ url_for('dashboard_config_app.list_dashboards') }}"
+                class="btn btn-secondary"
+              >
+                Hủy
+              </a>
+              <button type="submit" class="btn btn-primary" {% if not models_with_dashboards %}disabled{% endif %}>
+                💾 Lưu tất cả thay đổi
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

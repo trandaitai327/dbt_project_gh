@@ -28,7 +28,7 @@ with mistakehistory as (
         m."MistakeName"                 as mistake_name,
          mh."WCCode"                 as wc_code,
          mh."InputUser"                 as input_user
-    from {{ source('raw','tblMistakeHistory') }} mh
+    from {{ source('cdc','tblMistakeHistory') }} mh
     left join {{ source('raw','tblMistake') }} m 
         on mh."MistakeCode" = m."MistakeCode"
     where extract(year from mh."MistakeDate") > 2023

@@ -1,658 +1,841 @@
 version: 2
-
 models:
-  - name: fact_productivity  
-    description: "Bảng fact lưu trữ năng suất lao động theo ngày, tháng, nhân viên, phòng ban, chuyền."
-    columns:
-      - name: date_key
-        description: "Ngày làm việc (key)."
-      - name: month_key
-        description: "Khóa tháng (dùng để partition theo tháng)."
-
-      - name: employee_key
-        description: "Khóa nhân viên."
-      - name: department_key
-        description: "Khóa phòng ban."
-      - name: productionline_key
-        description: "Khóa dây chuyền sản xuất."
-
-      # --- Thời gian làm việc ---
-      - name: gio_lam
-        description: "Giờ làm việc thực tế trong ngày."
-      - name: nghi_phep
-        description: "Số giờ nghỉ phép."
-      - name: nghi_benh
-        description: "Số giờ nghỉ bệnh."
-      - name: nghi_cd
-        description: "Số giờ nghỉ chế độ."
-      - name: nghi_kl
-        description: "Số giờ nghỉ không lương."
-      - name: off70
-        description: "Số giờ nghỉ off70."
-      - name: ot_nt
-        description: "Số giờ tăng ca ngày thường."
-      - name: ot_cn
-        description: "Số giờ tăng ca chủ nhật."
-
-      # --- Sản lượng và thời gian chuẩn ---
-      - name: total_giolam
-        description: "Tổng số giờ làm việc."
-      - name: total_noptime
-        description: "Tổng số giờ không có năng suất (noptime)."
-      - name: total_stdtime
-        description: "Tổng thời gian theo tiêu chuẩn (standard time)."
-      - name: total_qty
-        description: "Tổng sản lượng (quantity)."
-      - name: total_subjectivetime
-        description: "Tổng thời gian lỗi chủ quan."
-      - name: total_objectivetime
-        description: "Tổng thời gian lỗi khách quan."
-
-      # --- Target & Actual ---
-      - name: total_targettime
-        description: "Tổng thời gian target = total_giolam - total_noptime."
-      - name: total_actualtime
-        description: "Tổng thời gian actual = stdtime + objectivetime - subjectivetime."
-
-      # --- Hiệu suất ngày ---
-      - name: daily_efficiency
-        description: "Hiệu suất theo ngày = actual / target."
-      - name: nang_suat
-        description: "Năng suất được ghi nhận trong dữ liệu gốc."
-      - name: department_efficiency
-        description: "Phòng ban có được tính năng suất hay không (Yes/No)"
-
-      # --- Thâm niên ---
-      - name: seniority_months
-        description: "Số tháng thâm niên của nhân viên (tính từ start_date đến efficiency_date)."
-      - name: seniority_range
-        description: "Nhóm thâm niên: 0-3, 4-5, 5-6, 7-12, >1 năm."
-
-      # --- Tính theo tháng ---
-      - name: monthly_actualtime
-        description: "Tổng actual time theo tháng cho nhân viên"
-      - name: monthly_targettime
-        description: "Tổng target time theo tháng cho nhân viên"
-      - name: monthly_efficiency
-        description: "Hiệu suất theo tháng = monthly_actualtime / monthly_targettime."
-
-      # --- Đánh giá ---
-      - name: evaluation
-        description: "Đánh giá kết quả đạt/không đạt theo logic thâm niên và hiệu suất."
-
-
-
-  - name: dim_bag
-    description: "Bảng dim cho các bag, bao gồm các thuộc tính như số bag, số đơn hàng, số mã item, Mã DrawingNo, v.v."
-    columns:
-      - name: bag_number
-        description: "Mã số duy nhất của bag"
-        tests:
-          - unique
-      - name: order_number
-        description: "Mã đơn hàng liên kết với bag"
-      - name: item_no
-        description: "Số mã item của bag"
-      - name: drawing_no
-        description: "Mã DrawingNo liên kết với mã item"
-      - name: qty
-        description: "Số lượng pcs"
-      - name: lop
-        description: "Tuổi vàng"
-      - name: weight
-        description: "Trọng lượng của bag"
-      - name: customer_code
-        description: "Mã khách hàng liên kết với Bag"
-      - name: origin
-        description: "Nguồn gốc của Bag"
-      - name: sites
-        description: ""
-      - name: production_process
-        description: "Xưởng"
-      - name: start_date
-        description: "Ngày bắt đầu sản xuất"
-      - name: finish_date
-        description: "Ngày kết thúc sản xuất"
-      - name: line
-        description: "Dây chuyền sản xuất"
-      - name: loai_hang
-        description: "Loại hàng dựa trên Mã DrawingNo"
-
-  - name: dim_date
-    description: "Bảng dim ngày với các thuộc tính liên quan đến ngày."
-    columns:
-      - name: date_key
-        description: "Mã ngày duy nhất theo định dạng YYYYMMDD"
-      - name: full_date
-        description: "Ngày đầy đủ"
-      - name: year
-        description: "Năm của ngày"
-      - name: quarter
-        description: "Quý trong năm"
-      - name: month
-        description: "Tháng trong năm"
-      - name: day
-        description: "Ngày trong tháng"
-      - name: day_of_week
-        description: "Ngày trong tuần (0=Chủ nhật, 1=Thứ hai, v.v.)"
-      - name: day_of_year
-        description: "Ngày trong năm"
-      - name: day_name
-        description: "Tên ngày viết tắt (ví dụ: Mon, Tue)"
-      - name: week_of_year
-        description: "Tuần trong năm"
-      - name: week_of_month
-        description: "Tuần trong tháng"
-      - name: month_number
-        description: "Số tháng (1-12)"
-      - name: month_name_en
-        description: "Tên tháng bằng tiếng Anh"
-      - name: month_name_vi
-        description: "Tên tháng bằng tiếng Việt"
-      - name: is_weekend
-        description: "Cờ boolean xác định liệu ngày có phải là cuối tuần không (Thứ 7 hoặc Chủ nhật)"
-
-  - name: dim_employee_mistake
-    description: "Bảng dim nhân viên với thông tin về nhân viên và các lỗi của họ."
-    columns:
-      - name: employee_key
-        description: "Mã định danh duy nhất của nhân viên"
-      - name: employee_id
-        description: "Mã nhân viên"
-      - name: name
-        description: "Tên của nhân viên"
-      - name: gender
-        description: "Giới tính của nhân viên"
-      - name: department
-        description: "Tổ của nhân viên"
-      - name: production_line
-        description: "Dây chuyền sản xuất mà nhân viên làm việc"
-      - name: job_title
-        description: "Chức danh công việc của nhân viên"
-      - name: site
-        description: "Địa điểm làm việc của nhân viên"
-      - name: production_process
-        description: "Xưởng của nhân viên"
-      - name: production_process_real
-        description: "Quy trình sản xuất thực tế của nhân viên"
-      - name: start_date
-        description: "Ngày bắt đầu làm việc của nhân viên"
-      - name: ending_date
-        description: "Ngày kết thúc làm việc của nhân viên"
-      - name: status
-        description: "Trạng thái hiện tại của nhân viên"
-
-  - name: dim_mistake
-    description: "Bảng dim lỗi, chứa thông tin về mã lỗi và mô tả lỗi."
-    columns:
-      - name: mistake_code
-        description: "Mã lỗi"
-      - name: mistake_name
-        description: "Tên lỗi"
-      - name: wc_code
-        description: "Mã công đoạn (workcenter) nơi xảy ra lỗi"
-      - name: wc_name
-        description: "Tên công đoạn (workcenter)"
-      - name: easy
-        description: "Cờ lỗi dễ"
-      - name: hard
-        description: "Cờ lỗi khó"
-      - name: repair_times
-        description: "Số lần sửa chữa lỗi"
-
-  - name: dim_workcenter
-    description: "Bảng dim công đoạn (workcenter) với các chi tiết của các công đoạn (workcenter)."
-    columns:
-      - name: wc_code
-        description: "Mã công đoạn (workcenter)"
-      - name: wc_name
-        description: "Tên công đoạn (workcenter)"
-
-  - name: fact_baghistory
-    description: "Bảng sự kiện lịch sử bag, bao gồm trọng lượng, số lượng và số lượng bị loại bỏ."
-    columns:
-      - name: baghistory_key
-        description: "Mã định danh duy nhất của bản ghi lịch sử bag"
-      - name: bag_key
-        description: "Khóa ngoại liên kết với Bảng dim bag"
-      - name: wc_code
-        description: "Mã công đoạn (workcenter)"
-      - name: date_in_key
-        description: "Mã ngày khi bag vào công đoạn (workcenter)"
-      - name: date_out_key
-        description: "Mã ngày khi bag rời khỏi công đoạn (workcenter)"
-      - name: bag_number
-        description: "Mã số bag"
-      - name: qty
-        description: "Số lượng pcs của bag"
-      - name: weight_in
-        description: "Trọng lượng khi bag vào công đoạn (workcenter)"
-      - name: weight_out
-        description: "Trọng lượng khi bag ra khỏi công đoạn (workcenter)"
-      - name: stone_qty
-        description: "Số lượng đá trong bag"
-      - name: stone_weight
-        description: "Trọng lượng đá"
-      - name: reject_qty
-        description: "Số lượng bị loại bỏ"
-      - name: reject_weight
-        description: "Trọng lượng bị loại bỏ"
-      - name: dust_weight
-        description: "Trọng lượng bụi"
-      - name: repair_qty
-        description: "Số lượng sửa chữa của bag"
-
-  - name: fact_mistakehistory
-    description: "Bảng sự kiện lịch sử lỗi, liên kết các lỗi với công đoạn (workcenter) và nhân viên."
-    columns:
-      - name: mistakehistory_key
-        description: "Mã định danh duy nhất của bản ghi lịch sử lỗi"
-      - name: employee_key
-        description: "Khóa ngoại của nhân viên sửa lỗi khách quan"
-      - name: worker_id_subj_key
-        description: "Khóa ngoại của nhân viên làm lỗi chủ quan"
-      - name: wc_code
-        description: "Mã công đoạn (workcenter) nơi xảy ra lỗi"
-      - name: date_key
-        description: "Mã ngày xảy ra lỗi"
-      - name: bag_number
-        description: "Mã bag liên kết với lỗi"
-      - name: mistake_qty
-        description: "Số lượng pcs lỗi"
-      - name: mistake_code
-        description: "Mã lỗi"
-      - name: broken_stone_qty
-        description: "Số lượng đá vỡ"
-      - name: bag_qty
-        description: "Số lượng pcs của bag bị ảnh hưởng bởi lỗi"
-      - name: repair
-        description: "Loại lỗi này phải repair hay không"
-      - name: recast
-        description: "Loại lỗi này phải recast hay không"
-      - name: easy
-        description: "Cờ lỗi dễ"
-      - name: hard
-        description: "Cờ lỗi khó"
-      - name: subjective
-        description: "Công đoạn lỗi chủ quan "
-      - name: objective
-        description: "Công đoạn lỗi khách quan"
-      - name: department
-        description: "Tổ phát hiện lỗi"
-
-  - name: khsx_fact_cohort_packing
-    description: "Bảng fact phân tích cohort packing theo tháng SO và thời gian packing. Replicates Power BI DAX CohortPacking logic."
-    columns:
-      - name: customer_date_month
-        description: "Tháng SO theo định dạng MM/YYYY"
-        tests:
-          - not_null
-      - name: customer_date_month_sort
-        description: "Tháng SO theo định dạng YYYYMM để sắp xếp"
-        tests:
-          - not_null
-      - name: packing_vs_so_month_range
-        description: "Bucket thời gian packing so với SO (a.M, b. M+1, c. M+2, d. M+3, e. > M+3, f. Chưa Packing)"
-        tests:
-          - not_null
-          - accepted_values:
-              values: ['a.M', 'b. M+1', 'c. M+2', 'd. M+3', 'e. > M+3', 'f. Chưa Packing']
-      - name: packing_vs_so_month_range_label
-        description: "Nhãn mô tả bucket thời gian packing so với SO (tiếng Việt)"
-        tests:
-          - not_null
-      - name: qty_cancel_adj
-        description: "Tổng số lượng hủy đã điều chỉnh (từ bags)"
-      - name: so_qty
-        description: "Tổng số lượng SO đã điều chỉnh"
-      - name: so_qty_chua_plan
-        description: "Tổng số lượng SO chưa plan (so_progress = 'Chưa Plan')"
-      - name: packing_qty
-        description: "Tổng số lượng đã packing (actual_qty_adj từ bags có packing_date)"
-      - name: so_qty_chua_packing
-        description: "SO Qty chưa được packing = SO Qty - tổng Packing Qty theo tháng SO - SO Qty Chưa Plan - Qty cancel adj"
-
-  - name: khsx_fact_leadtime_bag
-    description: "Fact table leadtime ở cấp Bag"
+- name: fact_productivity
+  description: Bảng fact lưu trữ năng suất lao động theo ngày, tháng, nhân viên, phòng ban, chuyền.
+  columns:
+  - name: date_key
+    description: Ngày làm việc (key).
+  - name: month_key
+    description: Khóa tháng (dùng để partition theo tháng).
+  - name: employee_key
+    description: Khóa nhân viên.
+  - name: department_key
+    description: Khóa phòng ban.
+  - name: productionline_key
+    description: Khóa dây chuyền sản xuất.
+  - name: gio_lam
+    description: Giờ làm việc thực tế trong ngày.
+  - name: nghi_phep
+    description: Số giờ nghỉ phép.
+  - name: nghi_benh
+    description: Số giờ nghỉ bệnh.
+  - name: nghi_cd
+    description: Số giờ nghỉ chế độ.
+  - name: nghi_kl
+    description: Số giờ nghỉ không lương.
+  - name: off70
+    description: Số giờ nghỉ off70.
+  - name: ot_nt
+    description: Số giờ tăng ca ngày thường.
+  - name: ot_cn
+    description: Số giờ tăng ca chủ nhật.
+  - name: total_giolam
+    description: Tổng số giờ làm việc.
+  - name: total_noptime
+    description: Tổng số giờ không có năng suất (noptime).
+  - name: total_stdtime
+    description: Tổng thời gian theo tiêu chuẩn (standard time).
+  - name: total_qty
+    description: Tổng sản lượng (quantity).
+  - name: total_subjectivetime
+    description: Tổng thời gian lỗi chủ quan.
+  - name: total_objectivetime
+    description: Tổng thời gian lỗi khách quan.
+  - name: total_targettime
+    description: Tổng thời gian target = total_giolam - total_noptime.
+  - name: total_actualtime
+    description: Tổng thời gian actual = stdtime + objectivetime - subjectivetime.
+  - name: daily_efficiency
+    description: Hiệu suất theo ngày = actual / target.
+  - name: nang_suat
+    description: Năng suất được ghi nhận trong dữ liệu gốc.
+  - name: department_efficiency
+    description: Phòng ban có được tính năng suất hay không (Yes/No)
+  - name: seniority_months
+    description: Số tháng thâm niên của nhân viên (tính từ start_date đến efficiency_date).
+  - name: seniority_range
+    description: 'Nhóm thâm niên: 0-3, 4-5, 5-6, 7-12, >1 năm.'
+  - name: monthly_actualtime
+    description: Tổng actual time theo tháng cho nhân viên
+  - name: monthly_targettime
+    description: Tổng target time theo tháng cho nhân viên
+  - name: monthly_efficiency
+    description: Hiệu suất theo tháng = monthly_actualtime / monthly_targettime.
+  - name: evaluation
+    description: Đánh giá kết quả đạt/không đạt theo logic thâm niên và hiệu suất.
+- name: dim_bag
+  description: Bảng dim cho các bag, bao gồm các thuộc tính như số bag, số đơn hàng, số mã item, Mã DrawingNo, v.v.
+  columns:
+  - name: bag_number
+    description: Mã số duy nhất của bag
     tests:
-      - dbt_utils.expression_is_true:
-          expression: "total_leadtime_days IS NULL OR (plan_leadtime_days IS NULL AND wip_leadtime_days IS NULL) OR ABS(total_leadtime_days - (COALESCE(plan_leadtime_days, 0) + COALESCE(wip_leadtime_days, 0))) <= 1"
-          config:
-            severity: warn
-            error_if: ">0"
-            warn_if: ">100"
-    columns:
-      - name: bag_key
-        tests:
-          - unique
-      - name: bag_number
-      - name: order_id
-      - name: customer_code
-      - name: lop
-      - name: planned_date
-      - name: date_in_wip
-      - name: casting_date_actual
-      - name: packing_date
-      - name: invoice_date
-      - name: actual_qty_adj
-      - name: plan_leadtime_days
-      - name: tsx_leadtime_days
-      - name: xsx_leadtime_days
-      - name: wip_leadtime_days
-      - name: packing_leadtime_days
-      - name: total_leadtime_days
-      - name: total_leadtime_plan_invoice_days
-      - name: bag_weighted_plan_leadtime
-      - name: bag_weighted_tsx_leadtime
-      - name: bag_weighted_xsx_leadtime
-      - name: bag_weighted_wip_leadtime
-      - name: bag_weighted_packing_leadtime
-      - name: bag_weighted_total_leadtime
-      - name: bag_weighted_total_leadtime_plan_invoice
-
-  - name: khsx_fact_leadtime_order
-    description: "Fact table leadtime ở cấp Order"
-    columns:
-      - name: order_id
-        tests:
-          - unique
-      - name: customer_code
-      - name: min_planned_date
-      - name: min_date_in_wip
-      - name: max_date_in_wip
-      - name: min_casting_date
-      - name: max_casting_date
-      - name: min_packing_date
-      - name: max_packing_date
-      - name: min_invoice_date
-      - name: max_invoice_date
-      - name: planned_date_key
-        description: "Date key để join với dim_date (tháng nhận đơn)"
-      - name: packing_date_key
-        description: "Date key để join với dim_date (tháng hoàn thành)"
-      - name: po_actual_qty
-      - name: po_bag_count
-      - name: po_f2l_plan_leadtime
-        description: "F2L plan leadtime không weighted (để dùng trực tiếp khi có ngữ cảnh order_id)"
-      - name: po_f2l_tsx_leadtime
-        description: "F2L TSX leadtime không weighted (để dùng trực tiếp khi có ngữ cảnh order_id)"
-      - name: po_f2l_xsx_leadtime
-        description: "F2L XSX leadtime không weighted (để dùng trực tiếp khi có ngữ cảnh order_id)"
-      - name: po_f2l_wip_leadtime
-        description: "F2L WIP leadtime không weighted (để dùng trực tiếp khi có ngữ cảnh order_id)"
-      - name: po_f2l_packing_leadtime
-        description: "F2L packing leadtime không weighted (để dùng trực tiếp khi có ngữ cảnh order_id)"
-      - name: po_f2l_total_leadtime
-        description: "F2L total leadtime không weighted (để dùng trực tiếp khi có ngữ cảnh order_id)"
-      - name: po_f2l_total_leadtime_plan_invoice
-        description: "F2L total leadtime plan-invoice không weighted (để dùng trực tiếp khi có ngữ cảnh order_id)"
-      - name: po_f2l_weighted_plan_leadtime
-        description: "Weighted F2L plan leadtime (F2L × qty) để tính weighted average khi aggregate"
-      - name: po_f2l_weighted_tsx_leadtime
-        description: "Weighted F2L TSX leadtime (F2L × qty) để tính weighted average khi aggregate"
-      - name: po_f2l_weighted_xsx_leadtime
-        description: "Weighted F2L XSX leadtime (F2L × qty) để tính weighted average khi aggregate"
-      - name: po_f2l_weighted_wip_leadtime
-        description: "Weighted F2L WIP leadtime (F2L × qty) để tính weighted average khi aggregate"
-      - name: po_f2l_weighted_packing_leadtime
-        description: "Weighted F2L packing leadtime (F2L × qty) để tính weighted average khi aggregate"
-      - name: po_f2l_weighted_total_leadtime
-        description: "Weighted F2L total leadtime (F2L × qty) để tính weighted average khi aggregate"
-      - name: po_f2l_weighted_total_leadtime_plan_invoice
-        description: "Weighted F2L total leadtime plan-invoice (F2L × qty) để tính weighted average khi aggregate"
-      - name: po_weighted_avg_plan_leadtime
-      - name: po_weighted_avg_tsx_leadtime
-      - name: po_weighted_avg_xsx_leadtime
-      - name: po_weighted_avg_wip_leadtime
-      - name: po_weighted_avg_packing_leadtime
-      - name: po_weighted_avg_total_leadtime
-      - name: po_weighted_avg_total_leadtime_plan_invoice
-      - name: sum_weighted_plan_leadtime
-        description: "Tổng weighted plan leadtime (để tính weighted average khi aggregate)"
-      - name: sum_weighted_tsx_leadtime
-        description: "Tổng weighted TSX leadtime (để tính weighted average khi aggregate)"
-      - name: sum_weighted_xsx_leadtime
-        description: "Tổng weighted XSX leadtime (để tính weighted average khi aggregate)"
-      - name: sum_weighted_wip_leadtime
-        description: "Tổng weighted WIP leadtime (để tính weighted average khi aggregate)"
-      - name: sum_weighted_packing_leadtime
-        description: "Tổng weighted packing leadtime (để tính weighted average khi aggregate)"
-      - name: sum_weighted_total_leadtime
-        description: "Tổng weighted total leadtime (để tính weighted average khi aggregate)"
-      - name: sum_weighted_total_leadtime_plan_invoice
-        description: "Tổng weighted total leadtime plan-invoice (để tính weighted average khi aggregate)"
-      - name: qty_with_plan_leadtime
-        description: "Tổng qty có plan leadtime (denominator cho weighted average)"
-      - name: qty_with_tsx_leadtime
-        description: "Tổng qty có TSX leadtime (denominator cho weighted average)"
-      - name: qty_with_xsx_leadtime
-        description: "Tổng qty có XSX leadtime (denominator cho weighted average)"
-      - name: qty_with_wip_leadtime
-        description: "Tổng qty có WIP leadtime (denominator cho weighted average)"
-      - name: qty_with_packing_leadtime
-        description: "Tổng qty có packing leadtime (denominator cho weighted average)"
-      - name: qty_with_total_leadtime
-        description: "Tổng qty có total leadtime (denominator cho weighted average)"
-      - name: qty_with_total_leadtime_plan_invoice
-        description: "Tổng qty có total leadtime plan-invoice (denominator cho weighted average)"
-      - name: po_leadtime_p50
-      - name: po_leadtime_p75
-      - name: po_leadtime_p90
-      - name: po_leadtime_p95
-
-  - name: khsx_agg_leadtime_distribution
-    description: "Phân phối leadtime theo buckets"
-    columns:
-      - name: leadtime_bucket
-      - name: customer_code
-      - name: lop
-      - name: wc_name_group
-      - name: month_year
-      - name: bag_count
-      - name: po_count
-      - name: total_qty
-      - name: avg_leadtime_days
-      - name: median_leadtime_days
-      - name: p75_leadtime_days
-      - name: p90_leadtime_days
-
-  - name: khsx_fact_leadtime_executive_summary
-    description: "Executive Summary - Monthly aggregated leadtime metrics cho CEO dashboard. Cung cấp KPIs, status, trends, bottleneck analysis."
+    - unique
+  - name: order_number
+    description: Mã đơn hàng liên kết với bag
+  - name: item_no
+    description: Số mã item của bag
+  - name: drawing_no
+    description: Mã DrawingNo liên kết với mã item
+  - name: qty
+    description: Số lượng pcs
+  - name: lop
+    description: Tuổi vàng
+  - name: weight
+    description: Trọng lượng của bag
+  - name: customer_code
+    description: Mã khách hàng liên kết với Bag
+  - name: origin
+    description: Nguồn gốc của Bag
+  - name: sites
+    description: ''
+  - name: production_process
+    description: Xưởng
+  - name: start_date
+    description: Ngày bắt đầu sản xuất
+  - name: finish_date
+    description: Ngày kết thúc sản xuất
+  - name: line
+    description: Dây chuyền sản xuất
+  - name: loai_hang
+    description: Loại hàng dựa trên Mã DrawingNo
+- name: dim_date
+  description: Bảng dim ngày với các thuộc tính liên quan đến ngày.
+  columns:
+  - name: date_key
+    description: Mã ngày duy nhất theo định dạng YYYYMMDD
+  - name: full_date
+    description: Ngày đầy đủ
+  - name: year
+    description: Năm của ngày
+  - name: quarter
+    description: Quý trong năm
+  - name: month
+    description: Tháng trong năm
+  - name: day
+    description: Ngày trong tháng
+  - name: day_of_week
+    description: Ngày trong tuần (0=Chủ nhật, 1=Thứ hai, v.v.)
+  - name: day_of_year
+    description: Ngày trong năm
+  - name: day_name
+    description: 'Tên ngày viết tắt (ví dụ: Mon, Tue)'
+  - name: week_of_year
+    description: Tuần trong năm
+  - name: week_of_month
+    description: Tuần trong tháng
+  - name: month_number
+    description: Số tháng (1-12)
+  - name: month_name_en
+    description: Tên tháng bằng tiếng Anh
+  - name: month_name_vi
+    description: Tên tháng bằng tiếng Việt
+  - name: is_weekend
+    description: Cờ boolean xác định liệu ngày có phải là cuối tuần không (Thứ 7 hoặc Chủ nhật)
+- name: dim_employee_mistake
+  description: Bảng dim nhân viên với thông tin về nhân viên và các lỗi của họ.
+  columns:
+  - name: employee_key
+    description: Mã định danh duy nhất của nhân viên
+  - name: employee_id
+    description: Mã nhân viên
+  - name: name
+    description: Tên của nhân viên
+  - name: gender
+    description: Giới tính của nhân viên
+  - name: department
+    description: Tổ của nhân viên
+  - name: production_line
+    description: Dây chuyền sản xuất mà nhân viên làm việc
+  - name: job_title
+    description: Chức danh công việc của nhân viên
+  - name: site
+    description: Địa điểm làm việc của nhân viên
+  - name: production_process
+    description: Xưởng của nhân viên
+  - name: production_process_real
+    description: Quy trình sản xuất thực tế của nhân viên
+  - name: start_date
+    description: Ngày bắt đầu làm việc của nhân viên
+  - name: ending_date
+    description: Ngày kết thúc làm việc của nhân viên
+  - name: status
+    description: Trạng thái hiện tại của nhân viên
+- name: dim_mistake
+  description: Bảng dim lỗi, chứa thông tin về mã lỗi và mô tả lỗi.
+  columns:
+  - name: mistake_code
+    description: Mã lỗi
+  - name: mistake_name
+    description: Tên lỗi
+  - name: wc_code
+    description: Mã công đoạn (workcenter) nơi xảy ra lỗi
+  - name: wc_name
+    description: Tên công đoạn (workcenter)
+  - name: easy
+    description: Cờ lỗi dễ
+  - name: hard
+    description: Cờ lỗi khó
+  - name: repair_times
+    description: Số lần sửa chữa lỗi
+- name: dim_workcenter
+  description: Bảng dim công đoạn (workcenter) với các chi tiết của các công đoạn (workcenter).
+  columns:
+  - name: wc_code
+    description: Mã công đoạn (workcenter)
+  - name: wc_name
+    description: Tên công đoạn (workcenter)
+- name: fact_baghistory
+  description: Bảng sự kiện lịch sử bag, bao gồm trọng lượng, số lượng và số lượng bị loại bỏ.
+  columns:
+  - name: baghistory_key
+    description: Mã định danh duy nhất của bản ghi lịch sử bag
+  - name: bag_key
+    description: Khóa ngoại liên kết với Bảng dim bag
+  - name: wc_code
+    description: Mã công đoạn (workcenter)
+  - name: date_in_key
+    description: Mã ngày khi bag vào công đoạn (workcenter)
+  - name: date_out_key
+    description: Mã ngày khi bag rời khỏi công đoạn (workcenter)
+  - name: bag_number
+    description: Mã số bag
+  - name: qty
+    description: Số lượng pcs của bag
+  - name: weight_in
+    description: Trọng lượng khi bag vào công đoạn (workcenter)
+  - name: weight_out
+    description: Trọng lượng khi bag ra khỏi công đoạn (workcenter)
+  - name: stone_qty
+    description: Số lượng đá trong bag
+  - name: stone_weight
+    description: Trọng lượng đá
+  - name: reject_qty
+    description: Số lượng bị loại bỏ
+  - name: reject_weight
+    description: Trọng lượng bị loại bỏ
+  - name: dust_weight
+    description: Trọng lượng bụi
+  - name: repair_qty
+    description: Số lượng sửa chữa của bag
+- name: fact_mistakehistory
+  description: Bảng sự kiện lịch sử lỗi, liên kết các lỗi với công đoạn (workcenter) và nhân viên.
+  columns:
+  - name: mistakehistory_key
+    description: Mã định danh duy nhất của bản ghi lịch sử lỗi
+  - name: employee_key
+    description: Khóa ngoại của nhân viên sửa lỗi khách quan
+  - name: worker_id_subj_key
+    description: Khóa ngoại của nhân viên làm lỗi chủ quan
+  - name: wc_code
+    description: Mã công đoạn (workcenter) nơi xảy ra lỗi
+  - name: date_key
+    description: Mã ngày xảy ra lỗi
+  - name: bag_number
+    description: Mã bag liên kết với lỗi
+  - name: mistake_qty
+    description: Số lượng pcs lỗi
+  - name: mistake_code
+    description: Mã lỗi
+  - name: broken_stone_qty
+    description: Số lượng đá vỡ
+  - name: bag_qty
+    description: Số lượng pcs của bag bị ảnh hưởng bởi lỗi
+  - name: repair
+    description: Loại lỗi này phải repair hay không
+  - name: recast
+    description: Loại lỗi này phải recast hay không
+  - name: easy
+    description: Cờ lỗi dễ
+  - name: hard
+    description: Cờ lỗi khó
+  - name: subjective
+    description: 'Công đoạn lỗi chủ quan '
+  - name: objective
+    description: Công đoạn lỗi khách quan
+  - name: department
+    description: Tổ phát hiện lỗi
+- name: khsx_fact_cohort_packing
+  description: Bảng fact phân tích cohort packing theo tháng SO và thời gian packing. Replicates Power BI DAX CohortPacking
+    logic.
+  columns:
+  - name: customer_date_month
+    description: Tháng SO theo định dạng MM/YYYY
     tests:
-      - dbt_utils.expression_is_true:
-          expression: "month_year_key IS NOT NULL"
-          config:
-            severity: error
-    columns:
-      - name: month_year_key
-        description: "Primary key: YYYYMM (integer)"
-        tests:
-          - unique
-      - name: month_year
-        description: "Month-Year format: YYYY-MM"
-      - name: planned_date_key
-        description: "Date key để join với dim_date (tháng nhận đơn)"
-      - name: packing_date_key
-        description: "Date key để join với dim_date (tháng hoàn thành)"
-      - name: po_count
-        description: "Số lượng PO trong tháng"
-      - name: bag_count
-        description: "Số lượng bag trong tháng"
-      - name: total_qty
-        description: "Tổng sản lượng trong tháng"
-      - name: total_leadtime_current
-        description: "Weighted average total leadtime hiện tại (ngày)"
-      - name: total_leadtime_target
-        description: "Target leadtime (15 ngày)"
-      - name: total_leadtime_status
-        description: "Status: On Track / At Risk / Off Track"
-      - name: total_leadtime_mom
-        description: "Thay đổi so với tháng trước (Month-over-Month)"
-      - name: total_leadtime_yoy
-        description: "Thay đổi tuyệt đối so với cùng kỳ năm trước (ngày): current - last_year (dương = tăng, âm = giảm)"
-      - name: total_leadtime_yoy_pct
-        description: "Thay đổi tương đối so với cùng kỳ năm trước (%): ((current - last_year) / last_year) * 100"
-      - name: total_leadtime_trend
-        description: "Xu hướng: Improving / Stable / Declining"
-      - name: total_leadtime_last_month
-        description: "Leadtime tháng trước (để so sánh)"
-      - name: total_leadtime_last_year
-        description: "Leadtime cùng kỳ năm trước (để so sánh)"
-      - name: f2l_leadtime_current
-        description: "Weighted average F2L leadtime hiện tại"
-      - name: on_time_delivery_rate_current
-        description: "Tỷ lệ giao hàng đúng hạn hiện tại (%)"
-      - name: on_time_delivery_rate_target
-        description: "Target on-time delivery rate (85%)"
-      - name: on_time_delivery_rate_status
-        description: "Status: On Track / At Risk / Off Track"
-      - name: on_time_delivery_rate_mom
-        description: "Thay đổi so với tháng trước (%)"
-      - name: on_time_delivery_rate_yoy
-        description: "Thay đổi tuyệt đối so với cùng kỳ năm trước (%): current - last_year (dương = tăng, âm = giảm)"
-      - name: on_time_delivery_rate_yoy_pct
-        description: "Thay đổi tương đối so với cùng kỳ năm trước (%): ((current - last_year) / last_year) * 100"
-      - name: on_time_delivery_rate_trend
-        description: "Xu hướng: Improving / Stable / Declining"
-      - name: on_time_delivery_rate_last_month
-        description: "On-time rate tháng trước"
-      - name: on_time_delivery_rate_last_year
-        description: "On-time rate cùng kỳ năm trước"
-      - name: avg_plan_leadtime
-        description: "Weighted average plan leadtime (ngày)"
-      - name: avg_tsx_leadtime
-        description: "Weighted average TSX leadtime (ngày)"
-      - name: avg_xsx_leadtime
-        description: "Weighted average XSX leadtime (ngày)"
-      - name: avg_wip_leadtime
-        description: "Weighted average WIP leadtime (ngày)"
-      - name: avg_packing_leadtime
-        description: "Weighted average packing leadtime (ngày)"
-      - name: bottleneck_stage
-        description: "Giai đoạn bottleneck: Plan / TSX / XSX / Packing"
-      - name: bottleneck_leadtime
-        description: "Leadtime của bottleneck stage (ngày)"
-      - name: bottleneck_change_mom
-        description: "Thay đổi bottleneck leadtime so với tháng trước"
-      - name: bottleneck_leadtime_last_month
-        description: "Bottleneck leadtime tháng trước"
-      - name: alert_high_leadtime
-        description: "Alert: TRUE nếu leadtime > 20 ngày"
-      - name: alert_low_on_time_rate
-        description: "Alert: TRUE nếu on-time rate < 80%"
-      - name: alert_bottleneck_change
-        description: "Alert: TRUE nếu bottleneck thay đổi đột ngột (> 2 ngày)"
-
-  - name: khsx_fact_leadtime_workcenter
-    description: "Fact table phân tích leadtime ở cấp độ công đoạn chi tiết (workcenter/process step). Tính leadtime chính xác đến giờ (hours) và ngày (days) từ BagHistory. Bổ sung cho các model hiện tại chỉ tính ở level cao (Plan, TSX, XSX, WIP, Packing)."
+    - not_null
+  - name: customer_date_month_sort
+    description: Tháng SO theo định dạng YYYYMM để sắp xếp
     tests:
-      - dbt_utils.expression_is_true:
-          expression: "workcenter_leadtime_days IS NULL OR ABS(workcenter_leadtime_days - (workcenter_leadtime_hours / 24.0)) < 0.001"
-          config:
-            severity: warn
-            error_if: ">0"
-            warn_if: ">100"
-    columns:
-      - name: bag_key
-        description: "Surrogate key cho bag"
-      - name: bag_number
-        description: "Số bag"
-      - name: bag_line
-        description: "Dòng trong bag history"
-      - name: order_id
-        description: "Order ID"
-      - name: customer_code
-        description: "Mã khách hàng"
-      - name: lop
-        description: "Tuổi vàng"
-      - name: item_no
-        description: "Mã sản phẩm"
-      - name: wc_name_adj
-        description: "Tên công đoạn (đã điều chỉnh)"
-      - name: bom_wc_name
-        description: "Tên công đoạn trong BOM (các công đoạn chính)"
-      - name: step
-        description: "Bước trong quy trình: '1. Plan', '2. TSX', etc."
-      - name: wc_name_group
-        description: "Nhóm công đoạn"
-      - name: date_in
-        description: "Thời gian vào công đoạn (TIMESTAMP)"
-      - name: date_out
-        description: "Thời gian ra công đoạn (TIMESTAMP)"
-      - name: date_in_key
-        description: "Date key vào công đoạn (YYYYMMDD)"
-      - name: date_out_key
-        description: "Date key ra công đoạn (YYYYMMDD)"
-      - name: workcenter_leadtime_hours
-        description: "Leadtime của công đoạn (giờ, decimal, chính xác)"
-      - name: workcenter_leadtime_days
-        description: "Leadtime của công đoạn (ngày, decimal, = hours / 24)"
-      - name: workcenter_weighted_leadtime_hours
-        description: "Weighted leadtime (hours × qty) để tính weighted average"
-      - name: workcenter_weighted_leadtime_days
-        description: "Weighted leadtime (days × qty) để tính weighted average"
-      - name: actual_qty_adj
-        description: "Số lượng thực tế (đã điều chỉnh) - nguồn gốc từ dim_bag, dùng để tính weighted leadtime"
-      - name: worker_in
-        description: "Nhân viên vào"
-      - name: worker_out
-        description: "Nhân viên ra"
-      - name: for_worker
-        description: "Nhân viên phụ trách"
-      - name: planned_date
-        description: "Ngày kế hoạch"
-      - name: packing_date
-        description: "Ngày đóng gói"
-      - name: planned_month_key
-        description: "Month key theo planned_date (YYYYMM)"
-      - name: workcenter_month_key
-        description: "Month key theo date_out (YYYYMM) - tháng hoàn thành công đoạn"
-
-  - name: khsx_fact_leadtime_workcenter_agg
-    description: "Aggregated model cho workcenter leadtime analysis. Pre-aggregate để improve Power BI query performance. Granularity: workcenter_month_key + bom_wc_name (pure aggregation, không giữ order_id/customer_code)."
-    columns:
-      - name: workcenter_month_key
-        description: "Month key (YYYYMM)"
-      - name: bom_wc_name
-        description: "Tên công đoạn trong BOM"
-      - name: step
-        description: "Bước trong quy trình"
-      - name: wc_name_group
-        description: "Nhóm công đoạn"
-      - name: bag_count
-        description: "Số lượng bag"
-      - name: order_count
-        description: "Số lượng orders"
-      - name: customer_count
-        description: "Số lượng customers"
-      - name: total_qty
-        description: "Tổng số lượng"
-      - name: avg_leadtime_hours
-        description: "Weighted average leadtime (giờ)"
-      - name: avg_leadtime_days
-        description: "Weighted average leadtime (ngày)"
-      - name: min_leadtime_hours
-        description: "Leadtime tối thiểu (giờ)"
-      - name: max_leadtime_hours
-        description: "Leadtime tối đa (giờ)"
-      - name: min_leadtime_days
-        description: "Leadtime tối thiểu (ngày)"
-      - name: max_leadtime_days
-        description: "Leadtime tối đa (ngày)"
-      - name: p50_leadtime_hours
-        description: "Percentile 50 (median) leadtime (giờ)"
-      - name: p75_leadtime_hours
-        description: "Percentile 75 leadtime (giờ)"
-      - name: p95_leadtime_hours
-        description: "Percentile 95 leadtime (giờ)"
-      - name: p50_leadtime_days
-        description: "Percentile 50 (median) leadtime (ngày)"
-      - name: p75_leadtime_days
-        description: "Percentile 75 leadtime (ngày)"
-      - name: p95_leadtime_days
-        description: "Percentile 95 leadtime (ngày)"
-      - name: sum_weighted_leadtime_hours
-        description: "Tổng weighted leadtime (giờ) để tính weighted average khi aggregate thêm"
-      - name: sum_weighted_leadtime_days
-        description: "Tổng weighted leadtime (ngày) để tính weighted average khi aggregate thêm"
-  
+    - not_null
+  - name: packing_vs_so_month_range
+    description: Bucket thời gian packing so với SO (a. M, b. M+1, c. M+2, d. M+3, e. >= M+4, f. Chưa Packing)
+    tests:
+    - not_null
+    - accepted_values:
+        values:
+        - a. M
+        - b. M+1
+        - c. M+2
+        - d. M+3
+        - e. >= M+4
+        - f. Chưa Packing
+  - name: packing_vs_so_month_range_label
+    description: Nhãn mô tả bucket thời gian packing so với SO (tiếng Việt)
+    tests:
+    - not_null
+  - name: qty_cancel_adj
+    description: Tổng số lượng hủy đã điều chỉnh (từ bags)
+  - name: so_qty
+    description: Tổng số lượng SO đã điều chỉnh
+  - name: so_qty_chua_plan
+    description: Tổng số lượng SO chưa plan (so_progress = 'Chưa Plan')
+  - name: packing_qty
+    description: Tổng số lượng đã packing (actual_qty_adj từ bags có packing_date)
+  - name: so_qty_chua_packing
+    description: SO Qty chưa được packing = SO Qty - tổng Packing Qty theo tháng SO - SO Qty Chưa Plan - Qty cancel adj
+- name: khsx_fact_cohort_month_bridge
+  description: Bảng bridge cohort theo tháng Plan/SO/Packing để phân tích dòng chảy sản lượng packing hai chiều.
+  columns:
+  - name: customer_date_month
+    description: Tháng nhận đơn (SO) theo định dạng MM/YYYY
+  - name: customer_date_month_sort
+    description: Tháng nhận đơn (SO) theo định dạng YYYYMM để sắp xếp
+  - name: planned_date_month
+    description: Tháng Planned Date theo định dạng MM/YYYY
+  - name: planned_date_month_sort
+    description: Tháng Planned Date theo định dạng YYYYMM để sắp xếp
+  - name: packing_date_month
+    description: Tháng Packing theo định dạng MM/YYYY
+  - name: packing_date_month_sort
+    description: Tháng Packing theo định dạng YYYYMM để sắp xếp
+  - name: diff_month_plan_vs_packing_value
+    description: Chênh lệch tháng Plan - Packing ở dạng số nguyên
+  - name: diff_month_plan_vs_packing
+    description: Bucket chênh lệch tháng Plan - Packing (legend cho câu hỏi 1)
+  - name: diff_month_plan_vs_packing_label
+    description: Nhãn mô tả chi tiết cho bucket Plan - Packing
+  - name: diff_month_so_vs_packing_value
+    description: Chênh lệch tháng Packing - SO ở dạng số nguyên
+  - name: diff_month_so_vs_packing
+    description: Bucket chênh lệch tháng Packing - SO (legend cho câu hỏi 2)
+  - name: diff_month_so_vs_packing_label
+    description: Nhãn mô tả chi tiết cho bucket SO - Packing
+  - name: packing_qty
+    description: Tổng sản lượng đã packing (actual_qty_adj)
+- name: khsx_fact_leadtime_bag
+  description: Fact table leadtime ở cấp Bag
+  tests:
+  - dbt_utils.expression_is_true:
+      expression: total_leadtime_days IS NULL OR (plan_leadtime_days IS NULL AND wip_leadtime_days IS NULL) OR ABS(total_leadtime_days
+        - (COALESCE(plan_leadtime_days, 0) + COALESCE(wip_leadtime_days, 0))) <= 1
+      config:
+        severity: warn
+        error_if: '>0'
+        warn_if: '>100'
+  columns:
+  - name: bag_key
+    tests:
+    - unique
+  - name: bag_number
+  - name: order_id
+  - name: customer_code
+  - name: lop
+  - name: planned_date
+  - name: date_in_wip
+  - name: casting_date_actual
+  - name: packing_date
+  - name: invoice_date
+  - name: actual_qty_adj
+  - name: plan_leadtime_days
+  - name: tsx_leadtime_days
+  - name: xsx_leadtime_days
+  - name: wip_leadtime_days
+  - name: packing_leadtime_days
+  - name: total_leadtime_days
+  - name: total_leadtime_plan_invoice_days
+  - name: bag_weighted_plan_leadtime
+  - name: bag_weighted_tsx_leadtime
+  - name: bag_weighted_xsx_leadtime
+  - name: bag_weighted_wip_leadtime
+  - name: bag_weighted_packing_leadtime
+  - name: bag_weighted_total_leadtime
+  - name: bag_weighted_total_leadtime_plan_invoice
+  meta:
+    dashboard:
+    - dash_leadtime
+    - dash_ty_le_hoan_thanh
+- name: khsx_fact_leadtime_order
+  description: Fact table leadtime ở cấp Order
+  columns:
+  - name: order_id
+    tests:
+    - unique
+  - name: customer_code
+  - name: min_planned_date
+  - name: min_date_in_wip
+  - name: max_date_in_wip
+  - name: min_casting_date
+  - name: max_casting_date
+  - name: min_packing_date
+  - name: max_packing_date
+  - name: min_invoice_date
+  - name: max_invoice_date
+  - name: planned_date_key
+    description: Date key để join với dim_date (tháng nhận đơn)
+  - name: packing_date_key
+    description: Date key để join với dim_date (tháng hoàn thành)
+  - name: po_actual_qty
+  - name: po_bag_count
+  - name: po_f2l_plan_leadtime
+    description: F2L plan leadtime không weighted (để dùng trực tiếp khi có ngữ cảnh order_id)
+  - name: po_f2l_tsx_leadtime
+    description: F2L TSX leadtime không weighted (để dùng trực tiếp khi có ngữ cảnh order_id)
+  - name: po_f2l_xsx_leadtime
+    description: F2L XSX leadtime không weighted (để dùng trực tiếp khi có ngữ cảnh order_id)
+  - name: po_f2l_wip_leadtime
+    description: F2L WIP leadtime không weighted (để dùng trực tiếp khi có ngữ cảnh order_id)
+  - name: po_f2l_packing_leadtime
+    description: F2L packing leadtime không weighted (để dùng trực tiếp khi có ngữ cảnh order_id)
+  - name: po_f2l_total_leadtime
+    description: F2L total leadtime không weighted (để dùng trực tiếp khi có ngữ cảnh order_id)
+  - name: po_f2l_total_leadtime_plan_invoice
+    description: F2L total leadtime plan-invoice không weighted (để dùng trực tiếp khi có ngữ cảnh order_id)
+  - name: po_f2l_weighted_plan_leadtime
+    description: Weighted F2L plan leadtime (F2L × qty) để tính weighted average khi aggregate
+  - name: po_f2l_weighted_tsx_leadtime
+    description: Weighted F2L TSX leadtime (F2L × qty) để tính weighted average khi aggregate
+  - name: po_f2l_weighted_xsx_leadtime
+    description: Weighted F2L XSX leadtime (F2L × qty) để tính weighted average khi aggregate
+  - name: po_f2l_weighted_wip_leadtime
+    description: Weighted F2L WIP leadtime (F2L × qty) để tính weighted average khi aggregate
+  - name: po_f2l_weighted_packing_leadtime
+    description: Weighted F2L packing leadtime (F2L × qty) để tính weighted average khi aggregate
+  - name: po_f2l_weighted_total_leadtime
+    description: Weighted F2L total leadtime (F2L × qty) để tính weighted average khi aggregate
+  - name: po_f2l_weighted_total_leadtime_plan_invoice
+    description: Weighted F2L total leadtime plan-invoice (F2L × qty) để tính weighted average khi aggregate
+  - name: po_weighted_avg_plan_leadtime
+  - name: po_weighted_avg_tsx_leadtime
+  - name: po_weighted_avg_xsx_leadtime
+  - name: po_weighted_avg_wip_leadtime
+  - name: po_weighted_avg_packing_leadtime
+  - name: po_weighted_avg_total_leadtime
+  - name: po_weighted_avg_total_leadtime_plan_invoice
+  - name: sum_weighted_plan_leadtime
+    description: Tổng weighted plan leadtime (để tính weighted average khi aggregate)
+  - name: sum_weighted_tsx_leadtime
+    description: Tổng weighted TSX leadtime (để tính weighted average khi aggregate)
+  - name: sum_weighted_xsx_leadtime
+    description: Tổng weighted XSX leadtime (để tính weighted average khi aggregate)
+  - name: sum_weighted_wip_leadtime
+    description: Tổng weighted WIP leadtime (để tính weighted average khi aggregate)
+  - name: sum_weighted_packing_leadtime
+    description: Tổng weighted packing leadtime (để tính weighted average khi aggregate)
+  - name: sum_weighted_total_leadtime
+    description: Tổng weighted total leadtime (để tính weighted average khi aggregate)
+  - name: sum_weighted_total_leadtime_plan_invoice
+    description: Tổng weighted total leadtime plan-invoice (để tính weighted average khi aggregate)
+  - name: qty_with_plan_leadtime
+    description: Tổng qty có plan leadtime (denominator cho weighted average)
+  - name: qty_with_tsx_leadtime
+    description: Tổng qty có TSX leadtime (denominator cho weighted average)
+  - name: qty_with_xsx_leadtime
+    description: Tổng qty có XSX leadtime (denominator cho weighted average)
+  - name: qty_with_wip_leadtime
+    description: Tổng qty có WIP leadtime (denominator cho weighted average)
+  - name: qty_with_packing_leadtime
+    description: Tổng qty có packing leadtime (denominator cho weighted average)
+  - name: qty_with_total_leadtime
+    description: Tổng qty có total leadtime (denominator cho weighted average)
+  - name: qty_with_total_leadtime_plan_invoice
+    description: Tổng qty có total leadtime plan-invoice (denominator cho weighted average)
+  - name: po_leadtime_p50
+  - name: po_leadtime_p75
+  - name: po_leadtime_p90
+  - name: po_leadtime_p95
+  meta:
+    dashboard:
+    - dash_leadtime
+    - dash_ty_le_hoan_thanh
+- name: khsx_agg_leadtime_distribution
+  description: Phân phối leadtime theo buckets
+  columns:
+  - name: leadtime_bucket
+  - name: customer_code
+  - name: lop
+  - name: wc_name_group
+  - name: month_year
+  - name: bag_count
+  - name: po_count
+  - name: total_qty
+  - name: avg_leadtime_days
+  - name: median_leadtime_days
+  - name: p75_leadtime_days
+  - name: p90_leadtime_days
+- name: khsx_fact_leadtime_executive_summary
+  description: Executive Summary - Monthly aggregated leadtime metrics cho CEO dashboard. Cung cấp KPIs, status, trends, bottleneck
+    analysis.
+  tests:
+  - dbt_utils.expression_is_true:
+      expression: month_year_key IS NOT NULL
+      config:
+        severity: error
+  columns:
+  - name: month_year_key
+    description: 'Primary key: YYYYMM (integer)'
+    tests:
+    - unique
+  - name: month_year
+    description: 'Month-Year format: YYYY-MM'
+  - name: planned_date_key
+    description: Date key để join với dim_date (tháng nhận đơn)
+  - name: packing_date_key
+    description: Date key để join với dim_date (tháng hoàn thành)
+  - name: po_count
+    description: Số lượng PO trong tháng
+  - name: bag_count
+    description: Số lượng bag trong tháng
+  - name: total_qty
+    description: Tổng sản lượng trong tháng
+  - name: total_leadtime_current
+    description: Weighted average total leadtime hiện tại (ngày)
+  - name: total_leadtime_target
+    description: Target leadtime (15 ngày)
+  - name: total_leadtime_status
+    description: 'Status: On Track / At Risk / Off Track'
+  - name: total_leadtime_mom
+    description: Thay đổi so với tháng trước (Month-over-Month)
+  - name: total_leadtime_yoy
+    description: 'Thay đổi tuyệt đối so với cùng kỳ năm trước (ngày): current - last_year (dương = tăng, âm = giảm)'
+  - name: total_leadtime_yoy_pct
+    description: 'Thay đổi tương đối so với cùng kỳ năm trước (%): ((current - last_year) / last_year) * 100'
+  - name: total_leadtime_trend
+    description: 'Xu hướng: Improving / Stable / Declining'
+  - name: total_leadtime_last_month
+    description: Leadtime tháng trước (để so sánh)
+  - name: total_leadtime_last_year
+    description: Leadtime cùng kỳ năm trước (để so sánh)
+  - name: f2l_leadtime_current
+    description: Weighted average F2L leadtime hiện tại
+  - name: on_time_delivery_rate_current
+    description: Tỷ lệ giao hàng đúng hạn hiện tại (%)
+  - name: on_time_delivery_rate_target
+    description: Target on-time delivery rate (85%)
+  - name: on_time_delivery_rate_status
+    description: 'Status: On Track / At Risk / Off Track'
+  - name: on_time_delivery_rate_mom
+    description: Thay đổi so với tháng trước (%)
+  - name: on_time_delivery_rate_yoy
+    description: 'Thay đổi tuyệt đối so với cùng kỳ năm trước (%): current - last_year (dương = tăng, âm = giảm)'
+  - name: on_time_delivery_rate_yoy_pct
+    description: 'Thay đổi tương đối so với cùng kỳ năm trước (%): ((current - last_year) / last_year) * 100'
+  - name: on_time_delivery_rate_trend
+    description: 'Xu hướng: Improving / Stable / Declining'
+  - name: on_time_delivery_rate_last_month
+    description: On-time rate tháng trước
+  - name: on_time_delivery_rate_last_year
+    description: On-time rate cùng kỳ năm trước
+  - name: avg_plan_leadtime
+    description: Weighted average plan leadtime (ngày)
+  - name: avg_tsx_leadtime
+    description: Weighted average TSX leadtime (ngày)
+  - name: avg_xsx_leadtime
+    description: Weighted average XSX leadtime (ngày)
+  - name: avg_wip_leadtime
+    description: Weighted average WIP leadtime (ngày)
+  - name: avg_packing_leadtime
+    description: Weighted average packing leadtime (ngày)
+  - name: bottleneck_stage
+    description: 'Giai đoạn bottleneck: Plan / TSX / XSX / Packing'
+  - name: bottleneck_leadtime
+    description: Leadtime của bottleneck stage (ngày)
+  - name: bottleneck_change_mom
+    description: Thay đổi bottleneck leadtime so với tháng trước
+  - name: bottleneck_leadtime_last_month
+    description: Bottleneck leadtime tháng trước
+  - name: alert_high_leadtime
+    description: 'Alert: TRUE nếu leadtime > 20 ngày'
+  - name: alert_low_on_time_rate
+    description: 'Alert: TRUE nếu on-time rate < 80%'
+  - name: alert_bottleneck_change
+    description: 'Alert: TRUE nếu bottleneck thay đổi đột ngột (> 2 ngày)'
+  meta:
+    dashboard:
+    - dash_leadtime
+    - dash_ty_le_hoan_thanh
+- name: khsx_fact_leadtime_workcenter
+  description: Fact table phân tích leadtime ở cấp độ công đoạn chi tiết (workcenter/process step). Tính leadtime chính xác
+    đến giờ (hours) và ngày (days) từ BagHistory. Bổ sung cho các model hiện tại chỉ tính ở level cao (Plan, TSX, XSX, WIP,
+    Packing).
+  tests:
+  - dbt_utils.expression_is_true:
+      expression: workcenter_leadtime_days IS NULL OR ABS(workcenter_leadtime_days - (workcenter_leadtime_hours / 24.0)) <
+        0.001
+      config:
+        severity: warn
+        error_if: '>0'
+        warn_if: '>100'
+  columns:
+  - name: bag_key
+    description: Surrogate key cho bag
+  - name: bag_number
+    description: Số bag
+  - name: bag_line
+    description: Dòng trong bag history
+  - name: order_id
+    description: Order ID
+  - name: customer_code
+    description: Mã khách hàng
+  - name: lop
+    description: Tuổi vàng
+  - name: item_no
+    description: Mã sản phẩm
+  - name: wc_name_adj
+    description: Tên công đoạn (đã điều chỉnh)
+  - name: bom_wc_name
+    description: Tên công đoạn trong BOM (các công đoạn chính)
+  - name: step
+    description: 'Bước trong quy trình: ''1. Plan'', ''2. TSX'', etc.'
+  - name: wc_name_group
+    description: Nhóm công đoạn
+  - name: date_in
+    description: Thời gian vào công đoạn (TIMESTAMP)
+  - name: date_out
+    description: Thời gian ra công đoạn (TIMESTAMP)
+  - name: date_in_key
+    description: Date key vào công đoạn (YYYYMMDD)
+  - name: date_out_key
+    description: Date key ra công đoạn (YYYYMMDD)
+  - name: workcenter_leadtime_hours
+    description: Leadtime của công đoạn (giờ, decimal, chính xác)
+  - name: workcenter_leadtime_days
+    description: Leadtime của công đoạn (ngày, decimal, = hours / 24)
+  - name: workcenter_weighted_leadtime_hours
+    description: Weighted leadtime (hours × qty) để tính weighted average
+  - name: workcenter_weighted_leadtime_days
+    description: Weighted leadtime (days × qty) để tính weighted average
+  - name: actual_qty_adj
+    description: Số lượng thực tế (đã điều chỉnh) - nguồn gốc từ dim_bag, dùng để tính weighted leadtime
+  - name: worker_in
+    description: Nhân viên vào
+  - name: worker_out
+    description: Nhân viên ra
+  - name: for_worker
+    description: Nhân viên phụ trách
+  - name: planned_date
+    description: Ngày kế hoạch
+  - name: packing_date
+    description: Ngày đóng gói
+  - name: planned_month_key
+    description: Month key theo planned_date (YYYYMM)
+  - name: workcenter_month_key
+    description: Month key theo date_out (YYYYMM) - tháng hoàn thành công đoạn
+- name: khsx_fact_leadtime_workcenter_agg
+  description: 'Aggregated model cho workcenter leadtime analysis. Pre-aggregate để improve Power BI query performance. Granularity:
+    workcenter_month_key + bom_wc_name (pure aggregation, không giữ order_id/customer_code).'
+  columns:
+  - name: workcenter_month_key
+    description: Month key (YYYYMM)
+  - name: bom_wc_name
+    description: Tên công đoạn trong BOM
+  - name: step
+    description: Bước trong quy trình
+  - name: wc_name_group
+    description: Nhóm công đoạn
+  - name: bag_count
+    description: Số lượng bag
+  - name: order_count
+    description: Số lượng orders
+  - name: customer_count
+    description: Số lượng customers
+  - name: total_qty
+    description: Tổng số lượng
+  - name: avg_leadtime_hours
+    description: Weighted average leadtime (giờ)
+  - name: avg_leadtime_days
+    description: Weighted average leadtime (ngày)
+  - name: min_leadtime_hours
+    description: Leadtime tối thiểu (giờ)
+  - name: max_leadtime_hours
+    description: Leadtime tối đa (giờ)
+  - name: min_leadtime_days
+    description: Leadtime tối thiểu (ngày)
+  - name: max_leadtime_days
+    description: Leadtime tối đa (ngày)
+  - name: p50_leadtime_hours
+    description: Percentile 50 (median) leadtime (giờ)
+  - name: p75_leadtime_hours
+    description: Percentile 75 leadtime (giờ)
+  - name: p95_leadtime_hours
+    description: Percentile 95 leadtime (giờ)
+  - name: p50_leadtime_days
+    description: Percentile 50 (median) leadtime (ngày)
+  - name: p75_leadtime_days
+    description: Percentile 75 leadtime (ngày)
+  - name: p95_leadtime_days
+    description: Percentile 95 leadtime (ngày)
+  - name: sum_weighted_leadtime_hours
+    description: Tổng weighted leadtime (giờ) để tính weighted average khi aggregate thêm
+  - name: sum_weighted_leadtime_days
+    description: Tổng weighted leadtime (ngày) để tính weighted average khi aggregate thêm
+- name: khsx_detail_po
+  description: Comprehensive PO detail table for Power BI. Combines all PO information from khsx_dim_order, khsx_fact_leadtime_order,
+    khsx_fct_bag_summary, and khsx_dim_customer. Used as detail table in Power BI Shared Dataset to avoid re-importing and
+    setting up relationships in each dashboard.
+  columns:
+  - name: order_id
+    description: Purchase Order ID (Primary Key)
+    tests:
+    - unique
+  - name: order_key
+    description: Surrogate key for order
+  - name: customer_code
+    description: Customer code
+  - name: customer_name
+    description: Customer name
+  - name: po_actual_qty
+    description: Total actual quantity in PO
+  - name: po_bag_count
+    description: Number of bags in PO
+  - name: po_weighted_avg_total_leadtime
+    description: Weighted average total leadtime (plan to packing)
+  - name: po_f2l_total_leadtime
+    description: First to Last total leadtime (from first bag to last bag)
+  - name: min_planned_date_key
+    description: Date key for minimum planned date (for Power BI relationship with dim_date)
+  - name: min_finish_date_key
+    description: Date key for minimum finish date (for Power BI relationship with dim_date)
+- name: khsx_detail_bag
+  description: Comprehensive Bag detail table for Power BI. Combines all Bag information from khsx_dim_bag, khsx_fact_leadtime_bag,
+    khsx_dim_tblitem, and khsx_dim_customer. Used as detail table in Power BI Shared Dataset.
+  columns:
+  - name: bag_number
+    description: Bag number (Primary Key)
+    tests:
+    - unique
+  - name: bag_key
+    description: Surrogate key for bag
+  - name: order_id
+    description: Order ID that this bag belongs to
+  - name: item_no
+    description: Item number
+  - name: customer_code
+    description: Customer code
+  - name: total_leadtime_days
+    description: Total leadtime from plan to packing (days)
+  - name: planned_date_key
+    description: Date key for planned date (for Power BI relationship with dim_date)
+  - name: packing_date_key
+    description: Date key for packing date (for Power BI relationship with dim_date)
+- name: khsx_detail_baghistory
+  description: Comprehensive BagHistory detail table for Power BI. Combines all BagHistory information from khsx_fact_bag_process
+    with bag and workcenter info. Used as detail table in Power BI Shared Dataset.
+  columns:
+  - name: bag_history_key
+    description: 'Bag history record key (Primary Key: bag_number + bag_line)'
+    tests:
+    - unique
+  - name: bag_number
+    description: Bag number
+  - name: bag_line
+    description: Line number in bag history
+  - name: order_id
+    description: Order ID that this bag belongs to
+  - name: wc_name_adj
+    description: Workcenter name (adjusted)
+  - name: date_in_key
+    description: Date key for date_in (for Power BI relationship with dim_date)
+  - name: is_current_wc
+    description: TRUE if this is the current workcenter (date_out IS NULL)
+  - name: wc_sequence
+    description: Sequence number of workcenter visit for this bag (1, 2, 3, ...)
+- name: khsx_dim_mpdope
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+- name: khsx_dim_order
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+    - dash_ty_le_dap_ung
+    - dash_ty_le_hoan_thanh
+- name: khsx_dim_bag
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+    - dash_ty_le_dap_ung
+    - dash_ty_le_hoan_thanh
+- name: khsx_dim_sales_order
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+    - dash_ty_le_hoan_thanh
+- name: khsx_fact_mpdope_itemno
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+- name: khsx_fact_productivity_department
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+    - dash_ty_le_hoan_thanh
+- name: khsx_fct_bag_summary
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+- name: khsx_wc_group_gio_lam_hieu_dung
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+    - dash_ty_le_hoan_thanh
+- name: khsx_fact_bag_process
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+    - dash_ty_le_hoan_thanh
+- name: khsx_dim_bag_std_time_quy_doi
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+- name: khsx_dim_customer
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+- name: khsx_dim_date
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+- name: khsx_dim_departments
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+    - dash_ty_le_hoan_thanh
+- name: khsx_dim_employee
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+    - dash_ty_le_hoan_thanh
+- name: khsx_dim_tblitem
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+- name: khsx_dim_workcenter
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+- name: khsx_dim_tblcatalog
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+    - dash_ty_le_hoan_thanh
+- name: khsx_wc_name_group_sort
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+- name: khsx_wc_quan_ly_tien_do
+  meta:
+    dashboard:
+    - dash_tien_do_san_xuat
+- name: fact_invoice
+  meta:
+    dashboard:
+    - 

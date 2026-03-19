@@ -8,4 +8,4 @@ SELECT
     "ShipTo"         AS ship_to,
     "InvoiceTo"      AS invoice_to,
     "FinishDate"     AS finish_date
-FROM {{ source('raw', 'OrderHeader') }}
+FROM {{ source('cdc', 'OrderHeader') }}

@@ -17,7 +17,7 @@ SELECT
     "FinishDate"         AS finish_date,
     "DeliveryDate"       AS delivery_date
     
-FROM {{ source('raw', 'OrderDetail') }})
+FROM {{ source('cdc', 'OrderDetail') }})
 , temp as (select 
     base.*,
     CASE

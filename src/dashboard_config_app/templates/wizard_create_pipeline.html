@@ -1,0 +1,501 @@
+{% extends "base.html" %}
+
+{% block title %}Wizard: Tạo Pipeline DAG{% endblock %}
+
+{% block content %}
+  <div class="row mb-3">
+    <div class="col-12">
+      <a href="{{ url_for('dashboard_config_app.list_dashboards') }}" class="btn btn-link ps-0">
+        ← Quay lại danh sách dashboards
+      </a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-11 col-xl-10 mx-auto">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">Wizard: Tạo Pipeline DAG</h4>
+        </div>
+        <div class="card-body">
+
+          {# ===== STEP 1: Chọn chế độ và dashboard(s) ===== #}
+          {% if step == 1 %}
+            <div class="form-section">
+              <h5>Bước 1: Chọn chế độ và Dashboard</h5>
+
+              <ul class="nav nav-tabs mb-3" id="modeTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link {% if mode == 'single' %}active{% endif %}" id="single-tab"
+                    data-bs-toggle="tab" data-bs-target="#single-pane" type="button">
+                    Single Pipeline
+                  </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link {% if mode == 'consolidated' %}active{% endif %}" id="consolidated-tab"
+                    data-bs-toggle="tab" data-bs-target="#consolidated-pane" type="button">
+                    Consolidated Pipeline
+                  </button>
+                </li>
+              </ul>
+
+              <div class="tab-content">
+                {# --- Single mode --- #}
+                <div class="tab-pane fade {% if mode == 'single' %}show active{% endif %}" id="single-pane">
+                  <p class="text-muted">Tạo pipeline cho 1 dashboard duy nhất.</p>
+                  <form method="post">
+                    <input type="hidden" name="step" value="1">
+                    <input type="hidden" name="mode" value="single">
+                    <div class="mb-3">
+                      <label class="form-label">Chọn Dashboard:</label>
+                      <select name="dashboard_id" class="form-select" required>
+                        <option value="">-- Chọn dashboard --</option>
+                        {% for d in dashboards %}
+                          <option value="{{ d.id }}">{{ d.name }} ({{ d.code }})</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                      <button type="submit" class="btn btn-primary">Tiếp theo →</button>
+                    </div>
+                  </form>
+                </div>
+
+                {# --- Consolidated mode --- #}
+                <div class="tab-pane fade {% if mode == 'consolidated' %}show active{% endif %}" id="consolidated-pane">
+                  <div class="alert alert-info mb-3">
+                    <strong>Consolidated Pipeline</strong> gom nhiều dashboard vào chung 1 DAG:
+                    <ul class="mb-0 mt-1">
+                      <li>Airbyte connections chỉ sync 1 lần (dedup) → giảm tải MSSQL &amp; Postgres</li>
+                      <li>dbt run 1 lần cho union models → tránh deadlock</li>
+                      <li>Power BI refresh chọn lọc: mỗi dashboard có refresh interval riêng</li>
+                      <li>Batch size = 5, max_active_runs = 1, pool = "dbt_pool"</li>
+                    </ul>
+                  </div>
+
+                  <form method="post">
+                    <input type="hidden" name="step" value="1">
+                    <input type="hidden" name="mode" value="consolidated">
+                    <div class="mb-3">
+                      <label class="form-label"><strong>Chọn 2+ dashboard để gộp:</strong></label>
+                      <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                        {% for d in dashboards %}
+                          <div class="form-check">
+                            <input class="form-check-input dash-checkbox" type="checkbox"
+                              name="dashboard_ids" value="{{ d.id }}" id="dash_{{ d.id }}"
+                              {% if d.id in selected_dashboard_ids %}checked{% endif %}>
+                            <label class="form-check-label" for="dash_{{ d.id }}">
+                              <strong>{{ d.name }}</strong>
+                              <small class="text-muted">({{ d.code }})</small>
+                              {% if d.powerbi_workspace_id and d.powerbi_dataset_id %}
+                                <span class="badge bg-success ms-1">Power BI</span>
+                              {% endif %}
+                              <br>
+                              <small class="text-muted">
+                                {{ d.airbyte_connections|length }} Airbyte connections,
+                                {{ d.dbt_models|length }} dbt models
+                              </small>
+                            </label>
+                          </div>
+                        {% endfor %}
+                      </div>
+                      <small class="form-text text-muted">
+                        Đã chọn: <span id="selectedCount">0</span> dashboard(s)
+                      </small>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                      <button type="submit" class="btn btn-primary" id="btnConsolidatedNext">
+                        Tiếp theo →
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+
+          {# ===== STEP 2 (single): Prerequisites ===== #}
+          {% if step == 2 and mode == 'single' and dashboard %}
+            <div class="form-section">
+              <h5>Bước 2: Prerequisites</h5>
+              <div class="card bg-light mb-3">
+                <div class="card-body">
+                  <strong>{{ dashboard.name }}</strong> ({{ dashboard.code }})
+                  <br><small class="text-muted">DAG ID: <code>{{ dashboard.dag_id }}</code></small>
+                </div>
+              </div>
+              <form method="post">
+                <input type="hidden" name="step" value="2">
+                <input type="hidden" name="mode" value="single">
+                <input type="hidden" name="dashboard_id" value="{{ dashboard.id }}">
+                {% include "_prerequisites_fields.html" ignore missing %}
+                {{ _render_prerequisites() }}
+                <div class="d-flex justify-content-between">
+                  <a href="{{ url_for('dashboard_config_app.wizard_create_pipeline', step=1, mode='single') }}"
+                    class="btn btn-secondary">← Quay lại</a>
+                  <button type="submit" class="btn btn-primary">Tiếp theo →</button>
+                </div>
+              </form>
+            </div>
+          {% endif %}
+
+          {# ===== STEP 2 (consolidated): Cấu hình pipeline ===== #}
+          {% if step == 2 and mode == 'consolidated' %}
+            <div class="form-section">
+              <h5>Bước 2: Cấu hình Consolidated Pipeline</h5>
+
+              {% if preview %}
+                <div class="alert alert-success mb-3">
+                  <strong>Preview:</strong>
+                  Union {{ preview.airbyte_count }} Airbyte connections,
+                  {{ preview.dbt_count }} dbt models
+                  từ {{ preview.dashboards|length }} dashboards.
+                </div>
+              {% endif %}
+
+              <form method="post">
+                <input type="hidden" name="step" value="2">
+                <input type="hidden" name="mode" value="consolidated">
+                <input type="hidden" name="dashboard_ids"
+                  value="{{ selected_dashboard_ids | join(',') }}">
+
+                <div class="row mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Pipeline Code <span class="text-danger">*</span></label>
+                    <input type="text" name="pipeline_code" class="form-control"
+                      placeholder="vd: khsx_consolidated" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Pipeline Name <span class="text-danger">*</span></label>
+                    <input type="text" name="pipeline_name" class="form-control"
+                      placeholder="vd: KHSX Consolidated Pipeline" required>
+                  </div>
+                </div>
+
+                <div class="row mb-3">
+                  <div class="col-md-4">
+                    <label class="form-label">DAG ID <span class="text-danger">*</span></label>
+                    <input type="text" name="dag_id" class="form-control"
+                      placeholder="vd: flow_khsx_consolidated" required>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Schedule Interval <span class="text-danger">*</span></label>
+                    <input type="text" name="schedule_interval" class="form-control"
+                      placeholder="vd: */15 * * * *" required>
+                    <small class="form-text text-muted">
+                      Nên dùng GCD của các refresh intervals (vd: 15 phút)
+                    </small>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Batch Size</label>
+                    <input type="number" name="batch_size" class="form-control" value="5" min="1" max="10">
+                    <small class="form-text text-muted">
+                      Số Airbyte sync chạy song song mỗi batch
+                    </small>
+                  </div>
+                </div>
+
+                <h6 class="mt-4 mb-3">Power BI Refresh Interval cho mỗi Dashboard:</h6>
+                <div class="table-responsive">
+                  <table class="table table-sm table-bordered">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Dashboard</th>
+                        <th>Power BI Dataset</th>
+                        <th style="width: 180px;">Refresh Interval (phút)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% if preview %}
+                        {% for d in preview.dashboards %}
+                          <tr>
+                            <td>
+                              <strong>{{ d.name }}</strong>
+                              <br><small class="text-muted">{{ d.code }}</small>
+                            </td>
+                            <td>
+                              {% if d.powerbi_dataset_id %}
+                                <span class="badge bg-success">{{ d.powerbi_dataset_id[:8] }}...</span>
+                              {% else %}
+                                <span class="badge bg-secondary">Không có</span>
+                              {% endif %}
+                            </td>
+                            <td>
+                              <input type="number" name="refresh_interval_{{ d.id }}"
+                                class="form-control form-control-sm" value="60" min="0"
+                                {% if not d.powerbi_dataset_id %}disabled{% endif %}>
+                              {% if not d.powerbi_dataset_id %}
+                                <small class="text-muted">N/A</small>
+                              {% endif %}
+                            </td>
+                          </tr>
+                        {% endfor %}
+                      {% endif %}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="alert alert-info mt-3">
+                  <strong>Giải thích:</strong>
+                  Nếu pipeline chạy mỗi 15 phút nhưng dashboard X có refresh interval = 60 phút,
+                  thì Power BI dataset X chỉ được refresh 1 lần/giờ (3 lần bị skip, 1 lần chạy).
+                </div>
+
+                {% if preview %}
+                  <div class="row mt-3">
+                    <div class="col-md-6">
+                      <div class="card">
+                        <div class="card-header"><strong>Union Airbyte Connections ({{ preview.airbyte_count }})</strong></div>
+                        <div class="card-body" style="max-height: 200px; overflow-y: auto; font-size: 0.85rem;">
+                          {% for key in preview.airbyte_keys %}
+                            <code>{{ key }}</code><br>
+                          {% endfor %}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="card">
+                        <div class="card-header"><strong>Union dbt Models ({{ preview.dbt_count }})</strong></div>
+                        <div class="card-body" style="max-height: 200px; overflow-y: auto; font-size: 0.85rem;">
+                          {% for model in preview.dbt_models %}
+                            <code>{{ model }}</code><br>
+                          {% endfor %}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-between mt-4">
+                  <a href="{{ url_for('dashboard_config_app.wizard_create_pipeline', step=1, mode='consolidated') }}"
+                    class="btn btn-secondary">← Quay lại</a>
+                  <button type="submit" class="btn btn-primary">Tạo Pipeline Config →</button>
+                </div>
+              </form>
+            </div>
+          {% endif %}
+
+          {# ===== STEP 3 (single): Generate DAG ===== #}
+          {% if step == 3 and mode == 'single' and dashboard %}
+            <div class="form-section">
+              <h5>Bước 3: Generate DAG File</h5>
+              <div class="card bg-light mb-3">
+                <div class="card-body">
+                  <table class="table table-sm mb-0">
+                    <tr><th>File:</th><td><code>src/dags/flow_{{ dashboard.code }}.py</code></td></tr>
+                    <tr><th>DAG ID:</th><td><code>{{ dashboard.dag_id }}</code></td></tr>
+                    <tr><th>Schedule:</th><td><code>{{ dashboard.schedule_interval }}</code></td></tr>
+                  </table>
+                </div>
+              </div>
+              <form method="post">
+                <input type="hidden" name="step" value="3">
+                <input type="hidden" name="mode" value="single">
+                <input type="hidden" name="dashboard_id" value="{{ dashboard.id }}">
+                <div class="d-flex justify-content-between">
+                  <a href="{{ url_for('dashboard_config_app.wizard_create_pipeline', dashboard_id=dashboard.id, mode='single', step=2) }}"
+                    class="btn btn-secondary">← Quay lại</a>
+                  <button type="submit" class="btn btn-success btn-lg">Generate DAG File</button>
+                </div>
+              </form>
+            </div>
+          {% endif %}
+
+          {# ===== STEP 3 (consolidated): Prerequisites ===== #}
+          {% if step == 3 and mode == 'consolidated' and pipeline %}
+            <div class="form-section">
+              <h5>Bước 3: Prerequisites</h5>
+              <div class="card bg-light mb-3">
+                <div class="card-body">
+                  <strong>{{ pipeline.name }}</strong> ({{ pipeline.code }})
+                  <br><small class="text-muted">DAG ID: <code>{{ pipeline.dag_id }}</code>
+                    | Schedule: <code>{{ pipeline.schedule_interval }}</code>
+                    | Batch: {{ pipeline.batch_size }}
+                    | Members: {{ pipeline.members|length }} dashboards
+                  </small>
+                </div>
+              </div>
+              <form method="post">
+                <input type="hidden" name="step" value="3">
+                <input type="hidden" name="mode" value="consolidated">
+                <input type="hidden" name="pipeline_id" value="{{ pipeline.id }}">
+
+                <div class="mb-3">
+                  <div class="card mb-2">
+                    <div class="card-body">
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="generate_airbyte_common"
+                          value="yes" id="gen_ac"
+                          {% if not airbyte_common_exists %}checked{% else %}disabled{% endif %}>
+                        <label class="form-check-label" for="gen_ac">
+                          <strong>Generate airbyte_common.py</strong>
+                          {% if airbyte_common_exists %}
+                            <span class="badge bg-success ms-2">OK</span>
+                          {% else %}
+                            <span class="badge bg-warning ms-2">Chưa có</span>
+                          {% endif %}
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="generate_sources_airbyte"
+                          value="yes" id="gen_sa"
+                          {% if not sources_airbyte_exists %}checked{% else %}disabled{% endif %}>
+                        <label class="form-check-label" for="gen_sa">
+                          <strong>Generate sources_airbyte.yml</strong>
+                          {% if sources_airbyte_exists %}
+                            <span class="badge bg-success ms-2">OK</span>
+                          {% else %}
+                            <span class="badge bg-warning ms-2">Chưa có</span>
+                          {% endif %}
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                  <a href="{{ url_for('dashboard_config_app.wizard_create_pipeline', step=1, mode='consolidated') }}"
+                    class="btn btn-secondary">← Quay lại</a>
+                  <button type="submit" class="btn btn-primary">Tiếp theo →</button>
+                </div>
+              </form>
+            </div>
+          {% endif %}
+
+          {# ===== STEP 4 (single): Hoàn thành ===== #}
+          {% if step == 4 and mode == 'single' and dashboard %}
+            <div class="form-section text-center">
+              <div class="display-1 text-success mb-3">&#10003;</div>
+              <h3>Hoàn thành!</h3>
+              <p class="text-muted">Pipeline DAG đã được tạo thành công.</p>
+              <div class="card bg-light mb-4">
+                <div class="card-body">
+                  <code>src/dags/flow_{{ dashboard.code }}.py</code>
+                </div>
+              </div>
+              <div class="d-flex justify-content-center gap-2">
+                <a href="{{ url_for('dashboard_config_app.edit_dashboard', dashboard_id=dashboard.id) }}"
+                  class="btn btn-primary">Xem Dashboard Config</a>
+                <a href="{{ url_for('dashboard_config_app.wizard_create_pipeline', step=1) }}"
+                  class="btn btn-outline-primary">Tạo Pipeline mới</a>
+              </div>
+            </div>
+          {% endif %}
+
+          {# ===== STEP 4 (consolidated): Generate DAG ===== #}
+          {% if step == 4 and mode == 'consolidated' and pipeline %}
+            <div class="form-section">
+              <h5>Bước 4: Generate Consolidated DAG</h5>
+              <div class="card bg-light mb-3">
+                <div class="card-body">
+                  <table class="table table-sm mb-0">
+                    <tr><th>File:</th><td><code>src/dags/flow_{{ pipeline.code }}.py</code></td></tr>
+                    <tr><th>DAG ID:</th><td><code>{{ pipeline.dag_id }}</code></td></tr>
+                    <tr><th>Schedule:</th><td><code>{{ pipeline.schedule_interval }}</code></td></tr>
+                    <tr><th>Batch Size:</th><td>{{ pipeline.batch_size }}</td></tr>
+                    <tr><th>max_active_runs:</th><td>1</td></tr>
+                    <tr><th>dbt pool:</th><td><code>dbt_pool</code></td></tr>
+                    <tr>
+                      <th>Members:</th>
+                      <td>
+                        {% for m in pipeline.members %}
+                          <span class="badge bg-primary me-1">
+                            {{ m.dashboard.name }}
+                            ({{ m.refresh_interval_minutes }}p)
+                          </span>
+                        {% endfor %}
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+              </div>
+              <div class="alert alert-warning">
+                <strong>Lưu ý quan trọng:</strong>
+                <ul class="mb-0">
+                  <li>Hãy tạo Airflow Pool <code>dbt_pool</code> với <strong>slots = 1</strong> trong Airflow UI
+                    (Admin → Pools) trước khi unpause DAG.</li>
+                  <li>Nếu các pipeline đơn lẻ cũ còn active, hãy pause/disable chúng để tránh chạy song song.</li>
+                </ul>
+              </div>
+              <form method="post">
+                <input type="hidden" name="step" value="4">
+                <input type="hidden" name="mode" value="consolidated">
+                <input type="hidden" name="pipeline_id" value="{{ pipeline.id }}">
+                <div class="d-flex justify-content-between">
+                  <a href="{{ url_for('dashboard_config_app.wizard_create_pipeline', mode='consolidated', pipeline_id=pipeline.id, step=3) }}"
+                    class="btn btn-secondary">← Quay lại</a>
+                  <button type="submit" class="btn btn-success btn-lg">Generate Consolidated DAG</button>
+                </div>
+              </form>
+            </div>
+          {% endif %}
+
+          {# ===== STEP 5 (consolidated): Hoàn thành ===== #}
+          {% if step == 5 and mode == 'consolidated' and pipeline %}
+            <div class="form-section text-center">
+              <div class="display-1 text-success mb-3">&#10003;</div>
+              <h3>Hoàn thành!</h3>
+              <p class="text-muted">Consolidated Pipeline DAG đã được tạo thành công.</p>
+
+              <div class="card bg-light mb-3">
+                <div class="card-body">
+                  <h6>File đã tạo:</h6>
+                  <code>src/dags/flow_{{ pipeline.code }}.py</code>
+                </div>
+              </div>
+
+              <div class="card mb-4">
+                <div class="card-header">Pipeline Flow</div>
+                <div class="card-body text-start" style="font-size: 0.9rem;">
+                  <pre class="mb-0">Start
+  → Airbyte sync ({{ pipeline.batch_size }} song song / batch, dedup connections)
+  → dbt_run (pool="dbt_pool")
+  {% for m in pipeline.members %}{% if m.dashboard.powerbi_dataset_id %}→ check_refresh_{{ m.dashboard.code }} → refresh_powerbi_{{ m.dashboard.code }} (mỗi {{ m.refresh_interval_minutes }}p)
+  {% endif %}{% endfor %}→ End</pre>
+                </div>
+              </div>
+
+              <div class="alert alert-success text-start">
+                <strong>Bước tiếp theo:</strong>
+                <ol class="mb-0">
+                  <li>Tạo Airflow Pool <code>dbt_pool</code> (slots=1) trong Admin → Pools</li>
+                  <li>Pause/disable các DAG đơn lẻ cũ (nếu có)</li>
+                  <li>Unpause DAG mới <code>{{ pipeline.dag_id }}</code></li>
+                  <li>Kiểm tra log chạy trong Airflow UI</li>
+                </ol>
+              </div>
+
+              <div class="d-flex justify-content-center gap-2">
+                <a href="{{ url_for('dashboard_config_app.list_dashboards') }}"
+                  class="btn btn-primary">Về danh sách</a>
+                <a href="{{ url_for('dashboard_config_app.wizard_create_pipeline', step=1) }}"
+                  class="btn btn-outline-primary">Tạo Pipeline mới</a>
+              </div>
+            </div>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var checkboxes = document.querySelectorAll('.dash-checkbox');
+      var counter = document.getElementById('selectedCount');
+      if (checkboxes.length && counter) {
+        function updateCount() {
+          var checked = document.querySelectorAll('.dash-checkbox:checked').length;
+          counter.textContent = checked;
+        }
+        checkboxes.forEach(function (cb) { cb.addEventListener('change', updateCount); });
+        updateCount();
+      }
+    });
+  </script>
+{% endblock %}

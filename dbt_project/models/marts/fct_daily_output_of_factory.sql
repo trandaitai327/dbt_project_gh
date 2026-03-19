@@ -1,7 +1,7 @@
 {{ config(materialized='table')}}
 
 select
-    to_date(date_out, 'DD/MM/YYYY') as date_out,
+    date_out,
     sites,
     production_process,
     wc_name,

@@ -17,8 +17,9 @@ with base as (
       "PlanningDate" as planning_date, 
       "InputDate" as input_date ,
       "CancelDate"  as cancel_date,
-      "YearGold"  as year_gold
-  from {{ source('raw' ,  'tblFollowCustomerOrder') }}
+      "YearGold"  as year_gold,
+      "Weight1Pcs" as weight_1pcs
+  from {{ source('cdc' ,  'tblFollowCustomerOrder') }}
 )
 ,
 
@@ -27,9 +28,14 @@ normalize_customercode AS
   SELECT *,
     case
       when customer_code = 'KYEN1' then customer_code
-        when right(customer_code,1) = '1' 
-            then left(customer_code, length(customer_code)-1 )
-      else customer_code end  as customer_code_clean
+      when right(customer_code,1) = '1' then left(customer_code, length(customer_code)-1 )
+      else customer_code 
+    end as customer_code_clean,
+
+    case 
+      when planned_flag = 'false' then 'Chưa Plan'
+      else 'Đã Plan' 
+    end as so_progress
   FROM base
 ) , 
 
@@ -93,11 +99,8 @@ add_loai_hang as (
 add_tiendo as (
   select
     a.*,
-    case 
-      when od.customer_order_id is null then 'Chưa Plan'
-      else 'Đã Plan' 
-    end as so_progress,
-    coalesce(od.qty_orderdetail,0) as qty_orderdetail
+    od.qty_orderdetail
+    -- coalesce(od.qty_orderdetail,0) as qty_orderdetail
   from add_loai_hang a
   left join orderdetail_summary od
   on a.customer_order_id = od.customer_order_id

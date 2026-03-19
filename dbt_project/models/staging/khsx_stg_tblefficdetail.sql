@@ -1,7 +1,7 @@
 with source as (
     select 
     *
-    from {{source("raw", "tblEfficDetail")}}
+    from {{source("cdc", "tblEfficDetail")}}
 ),
 
 

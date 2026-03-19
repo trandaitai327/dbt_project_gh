@@ -4,117 +4,161 @@
 
 -- ============================================================
 -- MODEL: khsx_fact_cohort_packing
--- PURPOSE: Cohort analysis of packing quantity by SO month and packing timing
+-- PURPOSE: Cohort analysis by SO month with planned-base logic
 -- ============================================================
 
 WITH
--- Step 1: Base CTE from sales order with month formatting
-base_sales_order AS (
+-- Step 1: SO line base
+so_line_base AS (
     SELECT
         sales_order_line_key,
-        customer_order_id,
-        customer_order_line,
         customer_date,
         qty_adj,
         so_progress,
-        -- CustomerDateMonth: MM/YYYY format
         TO_CHAR(customer_date, 'MM/YYYY') AS customer_date_month,
-        -- CustomerDateMonthSort: YYYYMM format for sorting
         TO_CHAR(customer_date, 'YYYYMM') AS customer_date_month_sort
     FROM {{ ref('khsx_dim_sales_order') }}
 ),
 
--- Step 2: Join to bags and derive diff_month & buckets
--- Handle both SO lines with bags and SO lines without bags
-so_with_bags AS (
-    SELECT
-        so.sales_order_line_key,
-        so.customer_order_id,
-        so.customer_order_line,
-        so.customer_date,
-        so.customer_date_month,
-        so.customer_date_month_sort,
-        so.qty_adj AS so_qty_adj,
-        so.so_progress,
-        bag.packing_date,
-        bag.qty_cancelled_adj,
-        bag.actual_qty_adj,
-        -- Calculate diff_month_packing_so: (year(packing_date) - year(customer_date)) * 12 + (month(packing_date) - month(customer_date))
-        CASE
-            WHEN bag.packing_date IS NULL THEN NULL
-            ELSE (DATE_PART('year', bag.packing_date) - DATE_PART('year', so.customer_date)) * 12 
-                 + (DATE_PART('month', bag.packing_date) - DATE_PART('month', so.customer_date))
-        END AS diff_month_packing_so
-    FROM base_sales_order so
-    LEFT JOIN {{ ref('khsx_dim_bag') }} bag
-        ON so.customer_order_id = bag.customer_order_id
-        AND so.customer_order_line = bag.customer_order_line
-),
-
--- Step 3: Add bucket fields
--- Note: LEFT JOIN ensures SO lines without bags appear with NULL bag fields, which will be assigned to "f. Chưa Packing" bucket
-so_with_buckets AS (
-    SELECT
-        *,
-        -- Packing vs SO month range
-        CASE
-            WHEN packing_date IS NULL THEN 'f. Chưa Packing'
-            WHEN diff_month_packing_so >= 4 THEN 'e. > M+3'
-            WHEN diff_month_packing_so >= 3 THEN 'd. M+3'
-            WHEN diff_month_packing_so >= 2 THEN 'c. M+2'
-            WHEN diff_month_packing_so >= 1 THEN 'b. M+1'
-            ELSE 'a.M'
-        END AS packing_vs_so_month_range,
-        -- Packing vs SO month range label
-        CASE
-            WHEN packing_date IS NULL THEN 'f. Chưa Packing'
-            WHEN diff_month_packing_so >= 4 THEN 'e. Sau SO hơn 3 tháng'
-            WHEN diff_month_packing_so >= 3 THEN 'd. Sau SO 3 tháng'
-            WHEN diff_month_packing_so >= 2 THEN 'c. Sau SO 2 tháng'
-            WHEN diff_month_packing_so >= 1 THEN 'b. Sau SO 1 tháng'
-            ELSE 'a. Cùng tháng với SO'
-        END AS packing_vs_so_month_range_label
-    FROM so_with_bags
-),
-
--- Step 4: Aggregate to cohort grain
-cohort_aggregated AS (
+-- Step 2: Monthly SO totals
+so_month_base AS (
     SELECT
         customer_date_month,
         customer_date_month_sort,
-        packing_vs_so_month_range,
-        packing_vs_so_month_range_label,
-        -- Qty cancel adj: SUM of qty_cancelled_adj from bags
-        COALESCE(SUM(qty_cancelled_adj), 0) AS qty_cancel_adj,
-        -- SO Qty: SUM of qty_adj from sales order lines in this cohort
-        -- Note: If an SO line has bags in multiple buckets, its qty will be counted in each bucket
-        SUM(so_qty_adj) AS so_qty,
-        -- SO Qty Chưa Plan: SUM of qty_adj where so_progress = 'Chưa Plan'
-        SUM(CASE WHEN so_progress = 'Chưa Plan' THEN so_qty_adj ELSE 0 END) AS so_qty_chua_plan,
-        -- Packing Qty: SUM of actual_qty_adj where packing_date is not null
-        COALESCE(SUM(CASE WHEN packing_date IS NOT NULL THEN actual_qty_adj ELSE 0 END), 0) AS packing_qty
-    FROM so_with_buckets
+        SUM(qty_adj) AS so_qty,
+        SUM(CASE WHEN so_progress = 'Chưa Plan' THEN qty_adj ELSE 0 END) AS so_qty_chua_plan
+    FROM so_line_base
     GROUP BY
         customer_date_month,
+        customer_date_month_sort
+),
+
+-- Step 3: Packing quantity by SO month and bucket (only planned SO lines)
+packed_by_bucket AS (
+    SELECT
+        so.customer_date_month,
+        so.customer_date_month_sort,
+        bag.packing_vs_so_month_range,
+        SUM(COALESCE(bag.actual_qty_adj, 0)) AS packing_qty
+    FROM {{ ref('khsx_dim_bag') }} bag
+    INNER JOIN so_line_base so
+        ON bag.sales_order_line_key = so.sales_order_line_key
+    WHERE
+        so.so_progress <> 'Chưa Plan'
+        AND bag.packing_date IS NOT NULL
+        AND bag.packing_vs_so_month_range IN ('a. M', 'b. M+1', 'c. M+2', 'd. M+3', 'e. >= M+4')
+    GROUP BY
+        so.customer_date_month,
+        so.customer_date_month_sort,
+        bag.packing_vs_so_month_range
+),
+
+-- Step 4: Cancel quantity by SO month (only planned SO lines)
+cancel_by_month AS (
+    SELECT
+        so.customer_date_month,
+        so.customer_date_month_sort,
+        SUM(COALESCE(bag.qty_cancelled_adj, 0)) AS qty_cancel_adj
+    FROM {{ ref('khsx_dim_bag') }} bag
+    INNER JOIN so_line_base so
+        ON bag.sales_order_line_key = so.sales_order_line_key
+    WHERE so.so_progress <> 'Chưa Plan'
+    GROUP BY
+        so.customer_date_month,
+        so.customer_date_month_sort
+),
+
+packed_by_month AS (
+    SELECT
+        customer_date_month,
         customer_date_month_sort,
-        packing_vs_so_month_range,
-        packing_vs_so_month_range_label
+        SUM(packing_qty) AS packed_qty_total
+    FROM packed_by_bucket
+    GROUP BY
+        customer_date_month,
+        customer_date_month_sort
+),
+
+-- Step 5: Monthly planned base and residual "Chưa Packing"
+month_metrics AS (
+    SELECT
+        b.customer_date_month,
+        b.customer_date_month_sort,
+        b.so_qty,
+        b.so_qty_chua_plan,
+        (b.so_qty - b.so_qty_chua_plan) AS so_qty_planned_base,
+        COALESCE(c.qty_cancel_adj, 0) AS qty_cancel_adj,
+        COALESCE(p.packed_qty_total, 0) AS packed_qty_total,
+        GREATEST(
+            (b.so_qty - b.so_qty_chua_plan)
+            - COALESCE(p.packed_qty_total, 0)
+            - COALESCE(c.qty_cancel_adj, 0),
+            0
+        ) AS so_qty_chua_packing
+    FROM so_month_base b
+    LEFT JOIN cancel_by_month c
+        ON b.customer_date_month = c.customer_date_month
+        AND b.customer_date_month_sort = c.customer_date_month_sort
+    LEFT JOIN packed_by_month p
+        ON b.customer_date_month = p.customer_date_month
+        AND b.customer_date_month_sort = p.customer_date_month_sort
+),
+
+bucket_dim AS (
+    SELECT 'a. M' AS packing_vs_so_month_range, 'a. Cùng tháng với SO' AS packing_vs_so_month_range_label
+    UNION ALL
+    SELECT 'b. M+1', 'b. Sau SO 1 tháng'
+    UNION ALL
+    SELECT 'c. M+2', 'c. Sau SO 2 tháng'
+    UNION ALL
+    SELECT 'd. M+3', 'd. Sau SO 3 tháng'
+    UNION ALL
+    SELECT 'e. >= M+4', 'e. Sau SO hơn 3 tháng'
+    UNION ALL
+    SELECT 'f. Chưa Packing', 'f. Chưa Packing'
+),
+
+month_bucket_grid AS (
+    SELECT
+        m.customer_date_month,
+        m.customer_date_month_sort,
+        d.packing_vs_so_month_range,
+        d.packing_vs_so_month_range_label
+    FROM month_metrics m
+    CROSS JOIN bucket_dim d
 )
 
 SELECT
-    customer_date_month,
-    customer_date_month_sort,
-    packing_vs_so_month_range,
-    packing_vs_so_month_range_label,
-    qty_cancel_adj,
-    so_qty,
-    so_qty_chua_plan,
-    packing_qty,
-    -- SO Qty Chưa Packing:
-    -- SO Qty - total Packing Qty in SO month - SO Qty Chưa Plan - Qty cancel adj (bucket-level)
-    so_qty
-        - SUM(packing_qty) OVER (PARTITION BY customer_date_month)
-        - so_qty_chua_plan
-        - qty_cancel_adj AS so_qty_chua_packing
-FROM cohort_aggregated
-ORDER BY customer_date_month_sort, packing_vs_so_month_range
+    g.customer_date_month,
+    g.customer_date_month_sort,
+    g.packing_vs_so_month_range,
+    g.packing_vs_so_month_range_label,
+    CASE
+        WHEN g.packing_vs_so_month_range = 'f. Chưa Packing' THEN m.qty_cancel_adj
+        ELSE 0
+    END AS qty_cancel_adj,
+    CASE
+        WHEN g.packing_vs_so_month_range = 'f. Chưa Packing' THEN m.so_qty
+        ELSE 0
+    END AS so_qty,
+    CASE
+        WHEN g.packing_vs_so_month_range = 'f. Chưa Packing' THEN m.so_qty_chua_plan
+        ELSE 0
+    END AS so_qty_chua_plan,
+    CASE
+        WHEN g.packing_vs_so_month_range = 'f. Chưa Packing' THEN m.so_qty_chua_packing
+        ELSE COALESCE(p.packing_qty, 0)
+    END AS packing_qty,
+    CASE
+        WHEN g.packing_vs_so_month_range = 'f. Chưa Packing' THEN m.so_qty_chua_packing
+        ELSE 0
+    END AS so_qty_chua_packing
+FROM month_bucket_grid g
+LEFT JOIN month_metrics m
+    ON g.customer_date_month = m.customer_date_month
+    AND g.customer_date_month_sort = m.customer_date_month_sort
+LEFT JOIN packed_by_bucket p
+    ON g.customer_date_month = p.customer_date_month
+    AND g.customer_date_month_sort = p.customer_date_month_sort
+    AND g.packing_vs_so_month_range = p.packing_vs_so_month_range
+ORDER BY g.customer_date_month_sort, g.packing_vs_so_month_range

@@ -42,12 +42,21 @@ calculated as (
         case when date_trunc('month', date_value) = date_trunc('month', (current_date - interval '1 month')) then 1 else 0 end as is_previous_month,
         case when extract(year from date_value) = extract(year from (current_date - interval '1 year')) then 1 else 0 end as is_previous_year,
         concat(
-        to_char(date_trunc('week', date_value), 'DD/MM'),
-        ' - ',
-        to_char(date_trunc('week', date_value) + interval '6 day', 'DD/MM')
-    ) as week_range
+            to_char(date_trunc('week', date_value), 'DD/MM'),
+            ' - ',
+            to_char(date_trunc('week', date_value) + interval '6 day', 'DD/MM')
+        ) as week_range
     from base
+),
+post_calculated as (
+    select
+        *,
+        CASE
+            WHEN date_key - TO_CHAR(NOW(), 'YYYYMMDD')::int <= 0 THEN 'True' 
+            ELSE 'False'
+        END AS is_until_today
+    from calculated
 )
 
 select *
-from calculated
+from post_calculated

@@ -1,0 +1,285 @@
+---
+alwaysApply: false
+description: Agent Skill hỗ trợ Data Analyst tạo tài liệu phân tích yêu cầu chỉ số (metric requirement analysis document). Kích hoạt khi người dùng yêu cầu phân tích chỉ số, tạo tài liệu phân tích yêu cầu, hoặc xây dựng biểu đồ mẫu cho báo cáo/dashboard.
+---
+
+# Agent Skill: Tạo Tài Liệu Phân Tích Yêu Cầu Chỉ Số
+
+## Mục đích
+
+Hỗ trợ Data Analyst (DA) đi qua **6 bước phân tích chuẩn** để xây dựng một chỉ số từ yêu cầu nghiệp vụ đến data model. Output cuối cùng là một file tài liệu phân tích đầy đủ, dùng để:
+- Xác nhận với người dùng (BOD, PM, stakeholder) trước khi triển khai
+- Làm căn cứ thiết kế dbt model và Power BI
+
+---
+
+## Khi nào áp dụng rule này
+
+Áp dụng khi user yêu cầu:
+- "Phân tích yêu cầu chỉ số..."
+- "Tạo tài liệu phân tích cho chỉ số..."
+- "Generate metric analysis doc..."
+- "Tôi cần xây dựng chỉ số..."
+- "Tạo biểu đồ mẫu cho chỉ số..."
+- Hoặc bất kỳ yêu cầu nào liên quan đến phân tích, thiết kế một chỉ số mới cho dashboard/báo cáo
+
+---
+
+## Tài nguyên tham chiếu
+
+- **Chart Chooser**: https://www.juiceanalytics.com/chartchooser — Phân loại biểu đồ theo 4 nhóm: Composition, Distribution, Relationship, Comparison
+- **Data Visualization Principles**: [Data Visualization Principle.pdf](mdc:docs/books/Data Visualization Principle.pdf) — Nguyên tắc thiết kế visual, declutter, chọn chart type, màu sắc, hierarchy
+- **Cấu trúc dbt models hiện tại**: Xem trong thư mục `dbt/models/` (staging → mart)
+
+---
+
+## Quy trình thực hiện — 6 Bước Bắt Buộc
+
+### 📥 Đầu vào (Input)
+
+Trước khi bắt đầu, hãy thu thập:
+1. **Tên chỉ số** (ví dụ: "Sản lượng ĐH theo KH của KD")
+2. **Báo cáo/Dashboard** chỉ số này thuộc về (ví dụ: "Kế hoạch đáp ứng Kinh doanh")
+3. **Đối tượng xem** (ví dụ: BOD, Trưởng phòng KD, Vận hành...)
+4. **Mục đích ra quyết định** — người xem cần quyết định gì dựa trên chỉ số này?
+
+> Nếu thiếu bất kỳ thông tin nào ở trên, **hỏi user trước** khi tiến hành phân tích.
+
+---
+
+### Bước 1 — Dịch Câu Hỏi Chỉ Số Trả Lời
+
+**Mục tiêu**: Chuyển đổi tên chỉ số thành một câu hỏi nghiệp vụ rõ ràng, đủ ngữ cảnh để xác định dữ liệu cần thiết và biểu đồ phù hợp.
+
+**Cách làm**:
+- Đặt câu hỏi theo dạng: *"Trong [bối cảnh thời gian/không gian], [đối tượng nào] có [hành động/kết quả gì], với điều kiện [ràng buộc nghiệp vụ]?"*
+- Câu hỏi phải đủ cụ thể để biết: đơn vị đo lường, chiều phân tích (dimension), khoảng thời gian
+
+**Output Bước 1**:
+```
+Tên chỉ số : <tên gốc>
+Câu hỏi   : <câu hỏi nghiệp vụ đầy đủ>
+Đơn vị    : <%, số lượng, giá trị tiền, ngày...>
+Chiều xem : <theo ngày/tuần/tháng, theo bộ phận, theo KH...>
+```
+
+---
+
+### Bước 2 — Chọn Biểu Đồ & Tạo Sample Data
+
+**Mục tiêu**: Xác định biểu đồ phù hợp nhất để trả lời câu hỏi ở Bước 1, sau đó tạo bảng dữ liệu mẫu để trực quan hóa trong Power BI.
+
+#### 2.1 — Xác định loại biểu đồ
+
+Dựa vào câu hỏi và mục đích trực quan, phân loại theo bảng sau (tham chiếu Chart Chooser):
+
+| Mục đích trực quan | Loại biểu đồ phù hợp |
+|---|---|
+| **Composition** — Cấu thành, tỷ trọng từng phần trong tổng thể | Stacked Bar, Pie (< 5 phần), Waterfall |
+| **Distribution** — Phân phối, tần suất xuất hiện | Histogram, Box Plot, Scatter |
+| **Relationship** — Tương quan giữa 2+ biến | Scatter Plot, Bubble Chart, Heat Map |
+| **Comparison** — So sánh giá trị giữa các nhóm/thời kỳ | Bar Chart, Line Chart, Bullet Chart |
+
+**Nguyên tắc bắt buộc** (từ [Data Visualization Principle.pdf](mdc:docs/books/Data Visualization Principle.pdf)):
+- ❌ Tránh biểu đồ 3D
+- ❌ Tránh Pie Chart khi so sánh (> 5 phần hoặc cần độ chính xác cao)
+- ✅ Trục Y luôn bắt đầu từ 0
+- ✅ Dùng màu có chủ đích — highlight điểm quan trọng, không dùng quá 3–4 màu
+- ✅ Declutter: bỏ gridline, border thừa
+- ✅ Title mang thông điệp rõ ràng (ví dụ: "Tỷ lệ đáp ứng tháng 2 giảm 8% so với tháng 1")
+
+**Output 2.1**:
+```
+Loại biểu đồ đề xuất : <tên biểu đồ>
+Lý do chọn           : <giải thích ngắn gọn dựa trên mục đích + nguyên tắc viz>
+Trục X               : <tên dimension / trường dữ liệu>
+Trục Y               : <tên metric / đơn vị>
+Màu / phân loại      : <nếu có phân nhóm màu>
+```
+
+#### 2.2 — Tạo Sample Data
+
+Tạo một bảng dữ liệu mẫu (5–15 dòng) đủ để import vào Power BI và render ra biểu đồ đề xuất ở trên.
+
+**Yêu cầu bảng sample data**:
+- Có đủ cột tương ứng với Trục X, Trục Y, và các dimension phân nhóm (nếu có)
+- Dữ liệu phải **sát với thực tế nghiệp vụ** (không dùng số ngẫu nhiên vô nghĩa)
+- Format: Markdown table hoặc CSV inline — user có thể copy-paste trực tiếp vào Power BI
+- Kèm theo **hướng dẫn ngắn** cách tạo visual trong Power BI (field nào kéo vào Axis, Values, Legend)
+
+**Output 2.2**:
+```markdown
+| <cột 1> | <cột 2> | <cột 3> |
+|---------|---------|---------|
+| ...     | ...     | ...     |
+```
+
+> **Power BI Setup**: Axis = `<cột>`, Values = `<cột>`, Legend = `<cột nếu có>`
+
+---
+
+### Bước 3 — Xác Định Công Thức Tính
+
+**Mục tiêu**: Định nghĩa chính xác công thức để tính ra chỉ số, ở nhiều cấp độ tổng hợp.
+
+**Output Bước 3**:
+
+#### 3.1 — Công thức tính cơ sở (độ mịn chi tiết nhất)
+```
+Chỉ số = <numerator> / <denominator>
+       = <giải thích từng thành phần bằng ngôn ngữ nghiệp vụ>
+```
+
+#### 3.2 — Công thức tổng hợp theo các chiều
+Liệt kê cách tổng hợp theo từng dimension người dùng cần:
+```
+- Theo ngày      : SUM(<field>) GROUP BY date
+- Theo tháng     : SUM(<field>) GROUP BY month
+- Theo bộ phận   : SUM(<field>) GROUP BY department
+- Tổng thể (KPI) : SUM(<field>) / SUM(<total>)
+```
+
+#### 3.3 — Điều kiện lọc / business rule
+```
+- Chỉ tính đơn hàng có trạng thái: [...]
+- Loại trừ: [...]
+- Ngày tính: ngày giao KH / ngày hoàn thành / ngày nhập kho...
+```
+
+---
+
+### Bước 4 — Xác Định Nguồn Dữ Liệu
+
+**Mục tiêu**: Xác định các bảng và cột cần thiết từ nguồn dữ liệu hiện có.
+
+**Cách làm**:
+- Đối chiếu các thành phần trong công thức (Bước 3) với các bảng nguồn trong hệ thống (MSSQL, file, API...)
+- Tham chiếu các connection key trong config hiện tại, ví dụ [dash_ty_le_dap_ung_config.py](mdc:src/config/dash_ty_le_dap_ung_config.py)
+
+**Output Bước 4**:
+
+#### 4.1 — Bảng nguồn cần thiết
+| Tên bảng nguồn | Cột cần dùng | Mô tả / vai trò trong chỉ số |
+|---|---|---|
+| `<tên_bảng>` | `<col1>, <col2>` | <giải thích> |
+
+#### 4.2 — Đánh giá khả thi dữ liệu
+```
+✅ Đủ dữ liệu  : <giải thích>
+⚠️ Thiếu một phần : <mô tả phần thiếu + phương án bù đắp>
+❌ Không đủ    : <mô tả vấn đề + đề xuất phương án thay thế>
+```
+
+> **Lưu ý**: Nếu không đủ ngữ cảnh nghiệp vụ để trả lời câu hỏi khả thi dữ liệu, hãy **hỏi thêm user** với prompt cụ thể như:
+> - "Trường `ngay_giao_kh` có tồn tại trong bảng order không? Hay chỉ có trong bảng follow_customer_order?"
+> - "Đơn hàng KD và đơn hàng sản xuất có cùng ID không hay cần join qua bảng trung gian?"
+
+---
+
+### Bước 5 — Xác Định Data Model / Logic Transform
+
+**Mục tiêu**: Phác thảo cách tích hợp nguồn dữ liệu vào data model hiện tại theo kiến trúc staging → mart.
+
+**Output Bước 5**:
+
+#### 5.1 — Staging layer
+```sql
+-- Tên model đề xuất: stg_<tên_nguồn>
+-- Mục đích: clean, rename, cast type từ nguồn
+-- Các transform chính:
+--   - Rename: source_col → standard_col
+--   - Cast: varchar → date, int → float
+--   - Filter: loại bỏ record null/invalid
+--   - Deduplicate nếu cần
+```
+
+#### 5.2 — Mart layer
+```sql
+-- Tên model đề xuất: khsx_fct_<tên_chỉ_số> hoặc khsx_stg_<tên>
+-- Mục đích: join các staging table, tính metric, chuẩn bị cho Power BI
+-- Các transform chính:
+--   - JOIN: stg_A JOIN stg_B ON ...
+--   - Tính toán: <công thức từ Bước 3>
+--   - Grain (độ mịn): 1 dòng = 1 <đơn vị>
+```
+
+#### 5.3 — Tác động đến model hiện tại
+```
+- Model cần tạo mới   : [danh sách]
+- Model cần sửa đổi  : [danh sách + mô tả thay đổi]
+- Model không ảnh hưởng: [nếu có]
+```
+
+---
+
+### Bước 6 — Đánh Giá Chỉ Số
+
+**Mục tiêu**: Đưa ra nhận xét khách quan về chỉ số vừa thiết kế — ưu/nhược điểm, rủi ro khi ra quyết định dựa vào chỉ số này.
+
+**Output Bước 6**:
+
+#### 6.1 — Ưu điểm
+- <điểm mạnh 1>
+- <điểm mạnh 2>
+
+#### 6.2 — Nhược điểm / Hạn chế
+- <hạn chế 1 — ví dụ: chỉ số bị ảnh hưởng bởi outlier>
+- <hạn chế 2 — ví dụ: không phản ánh chất lượng, chỉ phản ánh số lượng>
+
+#### 6.3 — Rủi ro khi ra quyết định
+- <rủi ro 1 — ví dụ: tỷ lệ cao không đồng nghĩa với hiệu suất tốt nếu KH tự gia hạn>
+- <rủi ro 2>
+
+#### 6.4 — Đề xuất chỉ số bổ sung (nếu có)
+- <chỉ số companion giúp nhìn toàn diện hơn>
+
+---
+
+## Output File Cuối Cùng
+
+Sau khi hoàn thành 6 bước, **tạo một file tài liệu** lưu vào:
+
+```
+docs/metric-analysis/<YYYYMMDD>_<ten-chi-so-viet-tat>.md
+```
+
+**Cấu trúc file**:
+```markdown
+# Phân Tích Yêu Cầu Chỉ Số: <Tên chỉ số>
+
+**Báo cáo**: <tên báo cáo>
+**Đối tượng xem**: <BOD / PM / ...>
+**Ngày phân tích**: <YYYY-MM-DD>
+**Người phân tích**: <DA name nếu có>
+**Trạng thái**: Draft / Review / Approved
+
+---
+
+## 1. Câu hỏi chỉ số trả lời
+...
+
+## 2. Biểu đồ đề xuất & Sample Data
+...
+
+## 3. Công thức tính
+...
+
+## 4. Nguồn dữ liệu
+...
+
+## 5. Data Model / Logic Transform
+...
+
+## 6. Đánh giá chỉ số
+...
+```
+
+---
+
+## Nguyên tắc làm việc của Agent
+
+1. **Hỏi trước khi đoán**: Nếu thiếu ngữ cảnh nghiệp vụ (đặc biệt ở Bước 4), luôn hỏi user thay vì giả định
+2. **Bám sát thực tế**: Sample data phải dùng tên cột và giá trị sát với nghiệp vụ thực tế của dự án (logistics, sản xuất, KD)
+3. **Tham chiếu tài nguyên**: Luôn giải thích lý do chọn chart dựa trên Chart Chooser và Data Viz Principles
+4. **Từng bước, từng bước**: Có thể thực hiện từng bước một theo yêu cầu của user, không cần làm cả 6 bước trong một lần nếu user muốn review từng phần
+5. **Không tạo file dbt thực tế** ở bước này — chỉ phác thảo SQL logic; việc viết dbt model thật là bước triển khai tiếp theo

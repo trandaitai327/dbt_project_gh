@@ -14,7 +14,7 @@ SELECT
             then "LastModifyDate" 
         else to_char("DateReceive"::date, 'YYYYMMDD')
     end as last_modify_date
-FROM {{ source('raw', 'OrderHeader') }})
+FROM {{ source('cdc', 'OrderHeader') }})
 select {{ dbt_utils.generate_surrogate_key(['order_id']) }} AS order_key, *
 from base
 

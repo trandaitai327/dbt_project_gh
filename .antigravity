@@ -1,0 +1,8 @@
+{
+  "agent": {
+    "enabled": true,
+    "supercomplete": {
+      "enabled": true
+    }
+  }
+}

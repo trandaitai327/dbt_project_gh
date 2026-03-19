@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Tìm kiếm Airbyte stream{% endblock %}
+
+{% block content %}
+  <div class="row mb-3">
+    <div class="col-12">
+      <h2>Tìm kiếm stream_name (Airbyte ingestion tables)</h2>
+      <p class="text-muted">
+        Nhập tên bảng (stream_name) để tìm ra connection_id / connection_name tương ứng
+        từ bảng <code>dbo.airbyte_ingestion_tables</code>.
+      </p>
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Bộ lọc</h5>
+        </div>
+        <div class="card-body">
+          <form method="get" action="{{ url_for('dashboard_config_app.view_airbyte_streams') }}">
+            <div class="row g-3 align-items-end">
+              <div class="col-md-6">
+                <label class="form-label">Stream name (tên bảng ingest)</label>
+                <input
+                  type="text"
+                  name="stream_name"
+                  class="form-control"
+                  placeholder="vd: BagHeader, khsx_stg_orderdetail..."
+                  value="{{ stream_name }}"
+                >
+                <div class="form-text">
+                  Hệ thống sẽ tìm theo <code>ILIKE '%từ_khoá%'</code>.
+                </div>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label">Limit</label>
+                <input
+                  type="number"
+                  name="limit"
+                  class="form-control"
+                  value="{{ limit }}"
+                  min="10"
+                  max="1000"
+                >
+              </div>
+              <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                  🔍 Tìm stream
+                </button>
+                <a
+                  href="{{ url_for('dashboard_config_app.view_airbyte_streams') }}"
+                  class="btn btn-secondary"
+                >
+                  🔄 Reset
+                </a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Kết quả ({{ results|length }})</h5>
+          {% if stream_name %}
+            <small class="text-muted">
+              Stream name chứa: <code>{{ stream_name }}</code>
+            </small>
+          {% endif %}
+        </div>
+        <div class="card-body p-0">
+          {% if results %}
+            <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light sticky-top">
+                  <tr>
+                    <th style="width: 260px;">Stream name</th>
+                    <th style="width: 320px;">Connection name</th>
+                    <th style="width: 380px;">Connection ID</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in results %}
+                    <tr>
+                      <td>
+                        <code>{{ row.stream_name }}</code>
+                      </td>
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          <span>{{ row.connection_name }}</span>
+                          {% if row.connection_name %}
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-secondary"
+                              onclick="copyToClipboard('{{ row.connection_name|e }}')"
+                              title="Copy connection name"
+                            >
+                              Copy
+                            </button>
+                          {% endif %}
+                        </div>
+                      </td>
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          <code>{{ row.connection_id }}</code>
+                          {% if row.connection_id %}
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-secondary"
+                              onclick="copyToClipboard('{{ row.connection_id|e }}')"
+                              title="Copy connection ID"
+                            >
+                              Copy
+                            </button>
+                          {% endif %}
+                        </div>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="text-center py-4 text-muted">
+              {% if stream_name %}
+                Không tìm thấy stream nào khớp với <code>{{ stream_name }}</code>.
+              {% else %}
+                Chưa nhập tên stream. Hãy nhập từ khoá và bấm <strong>Tìm stream</strong>.
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

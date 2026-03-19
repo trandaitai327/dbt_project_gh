@@ -20,7 +20,7 @@ with source as (
         "PlatColor",
         "StoneColor",
         "DrawingNO"
-    from {{ source('raw', 'tblPriceFP') }}
+    from {{ source('cdc', 'tblPriceFP') }}
 
 ),
 

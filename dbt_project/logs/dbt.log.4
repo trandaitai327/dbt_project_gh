@@ -1,1 +1,2330 @@
-[0m03:38:31.182807 [debug] [MainThread]: Error sending anonymous usage statistics. Disabling tracking for this execution. If you wish to permanently disable tracking, see: https://docs.getdbt.com/reference/global-configs#send-anonymous-usage-stats.
+[0m05:07:05.301362 [debug] [Thread-5  ]: Timing info for model.dbt_project.khsx_dim_bag (compile): 05:07:05.291358 => 05:07:05.301125
+[0m05:07:05.315301 [debug] [Thread-5  ]: Began executing node model.dbt_project.khsx_dim_bag
+[0m05:07:05.321609 [debug] [Thread-5  ]: Writing runtime sql for node "model.dbt_project.khsx_dim_bag"
+[0m05:07:05.322482 [debug] [Thread-5  ]: Using postgres connection "model.dbt_project.khsx_dim_bag"
+[0m05:07:05.322973 [debug] [Thread-5  ]: On model.dbt_project.khsx_dim_bag: BEGIN
+[0m05:07:05.323381 [debug] [Thread-5  ]: Opening a new connection, currently in state closed
+[0m05:07:05.329784 [debug] [Thread-5  ]: SQL status: BEGIN in 0.0 seconds
+[0m05:07:05.330278 [debug] [Thread-5  ]: Using postgres connection "model.dbt_project.khsx_dim_bag"
+[0m05:07:05.331326 [debug] [Thread-5  ]: On model.dbt_project.khsx_dim_bag: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "prod", "node_id": "model.dbt_project.khsx_dim_bag"} */
+
+  
+    
+
+  create  table "postgres"."core"."khsx_dim_bag__dbt_tmp"
+  
+  
+    as
+  
+  (
+    
+
+-- ============================================================
+-- MODEL: fact_sales_order
+-- PURPOSE: Build fact table from staging and dimension models
+-- ============================================================
+
+WITH
+-- Chuẩn hóa dữ liệu (cleaning, casting, rename)
+src_order_detail AS (
+    SELECT
+        *,
+        (qty_adj - qty_cancelled_adj) as actual_qty_adj,
+        (qty - qty_cancelled) as actual_qty,
+        -- wc_name_adj
+        CASE
+            WHEN wc_name LIKE '%Waiting Serve Metal%' THEN 'Waiting Serve Metal'
+            WHEN wc_name LIKE '%Waiting Casting tree%' THEN 'Waiting Casting tree'
+            ELSE wc_name
+        END AS wc_name_adj,
+        -- is_bag_noi_bo
+        CASE 
+            WHEN UPPER(TRIM(bag_number)) LIKE '%B%' THEN 'Y'
+            ELSE 'N'
+        END AS is_bag_noi_bo,
+        (DATE_PART('year', planned_date) - DATE_PART('year', invoice_date)) * 12 + (DATE_PART('month', planned_date) - DATE_PART('month', invoice_date)) AS plan_to_invoice_month_diff,
+        (invoice_date - planned_date) AS plan_to_invoice_day_diff
+
+
+    FROM "postgres"."core"."khsx_stg_orderdetail"
+    WHERE bag_number is not null
+),
+
+joined_wc_tien_do AS (
+    SELECT
+        l.*,
+        r.step,
+        r.wc_name_group,
+        -- trang_thai
+        CASE 
+            WHEN l.qty_cancelled > 0 THEN '6. Cancel'
+            WHEN l.invoice_date is not null THEN '5. Đã suất Invoice'
+            WHEN r.step is null THEN '0. NAN'
+            ELSE r.step
+        END AS bag_status,
+        r.bom_wc_name  -- dùng để join với các bảng khác
+    FROM src_order_detail l
+    LEFT JOIN "postgres"."core"."khsx_wc_quan_ly_tien_do" r 
+    ON UPPER(l.wc_name_adj) = UPPER(r.wc_name_adj)
+),
+
+update_wc_name_group AS (
+    SELECT    
+        *,
+        CASE 
+            WHEN bag_status = '5. Đã suất Invoice' THEN 'INVOICE'
+            ELSE wc_name_group
+        END AS  wc_name_group_adj
+    FROM joined_wc_tien_do
+),
+-- Join với dimension/fact để lookup key
+joined_customer AS (
+    SELECT
+        l.*,
+        r.sales_order_line_key,
+        r.customer_date::date as customer_date
+    FROM update_wc_name_group l
+    LEFT JOIN "postgres"."core"."khsx_dim_sales_order" r
+        ON l.customer_order_id = r.customer_order_id
+        AND l.customer_order_line = r.customer_order_line
+),
+
+joined_order AS (
+    SELECT
+        l.*,
+        r.order_key
+    FROM joined_customer l
+    LEFT JOIN "postgres"."core"."khsx_stg_orderheader" r
+        ON l.order_id = r.order_id
+),
+
+joined_item AS (
+    SELECT
+        l.*,
+        r.item_key
+    FROM joined_order l
+    LEFT JOIN "postgres"."core"."khsx_dim_tblitem" r
+        ON l.item_no = r.item_no
+),
+
+baghistory_agg as (
+    select
+        bag_number,
+        MIN(date_in) AS min_date_in,
+        MAX(date_in) AS max_date_in,
+        MAX(date_out) AS max_date_out,
+        -- Lấy date_out lớn nhất của từng công đoạn
+        -- max(case when wc_name_adj = 'Order MF' then date_out end)        as dt_order_mf,
+        -- max(case when wc_name_adj = 'Serve Metal' then date_out end)     as dt_serve_metal,
+        -- max(case when wc_name_adj = 'Serve Findings' then date_out end)  as dt_serve_findings,
+        max(
+            case
+                when wc_name_adj = 'Order MF' then 1
+                else 0
+            end
+        ) as is_order_mf,
+
+        max(case when wc_name_adj = 'Serve Findings' then date_out end)        as max_dt_finding_out,
+        min(case when wc_name_adj = 'Serve Findings' then date_in end)        as max_dt_finding_in,
+
+        max(case when wc_name_adj = 'Cut carot' then date_out end)        as max_dt_cut_carot_out,
+        min(case when wc_name_adj = 'Serve Metal' then date_in end)        as min_dt_serve_metal_in,
+
+        min(case when wc_name_adj ilike '%waiting casting%' then date_in end)        as min_dt_waiting_casting,
+        max(case when wc_name_adj = 'Polishing' then date_out end)        as max_dt_polishing,
+        
+        -- Lấy số lần vào wc issue
+        coalesce(max(case when wc_name_adj = 'Information' then cnt_bag_wc end), 0)   as count_information,
+        coalesce(max(case when wc_name_adj = 'Adjust mould' then cnt_bag_wc end), 0)   as count_adjust_mould,
+        coalesce(max(case when wc_name_adj = 'Recasting' then cnt_bag_wc end), 0)   as count_recasting
+
+
+    FROM "postgres"."core"."khsx_stg_baghistory"  
+    group by bag_number
+),
+
+ joined_min_max_date_in AS (
+    SELECT 
+        l.*,
+        r.min_date_in,
+        r.max_date_in,
+        r.max_date_out,
+        r.max_dt_finding_in::date as finding_in_actual,
+        r.max_dt_finding_out::date as finding_out_actual,
+        coalesce(r.max_dt_cut_carot_out::date, r.min_dt_serve_metal_in::date) as casting_date_actual,
+        case
+            when 
+                r.max_dt_cut_carot_out is null 
+                and  r.min_dt_serve_metal_in is null 
+                and r.max_dt_finding_in is not null
+            then 1
+            else 0
+        end as not_casting,
+
+        r.count_information,
+        r.count_adjust_mould,
+        r.count_recasting,
+        r.is_order_mf,
+
+        -- tsx out
+        case
+            when 
+                r.min_dt_waiting_casting is not null
+            then l.actual_qty_adj
+            else 0
+
+        end as qty_adj_tsx_out,
+        -- sx out
+        case
+            when 
+                r.max_dt_polishing is not null
+            then l.actual_qty_adj
+            else 0
+        end as qty_adj_xsx_out,
+        CAST(TO_CHAR(r.min_dt_waiting_casting, 'YYYYMMDD') AS INT) AS waiting_casting_date_key,
+        CAST(TO_CHAR(r.max_dt_polishing, 'YYYYMMDD') AS INT) AS polishing_date_key
+    FROM joined_item l
+    LEFT JOIN baghistory_agg r ON l.bag_number = r.bag_number
+),
+
+add_is_current_wc_name_out AS (
+    SELECT 
+        *,
+        (max_date_out > max_date_in)::int as is_wc_out,
+        -- sync HTJ
+        CASE 
+            WHEN finding_in_actual IS NULL THEN 'Chưa Sync' --4
+            -- WHEN finding_in_actual IS NULL AND current_date > sync_date_target THEN 'Chưa Sync - Trễ' --1
+            -- WHEN finding_in_actual IS NULL AND current_date <= sync_date_target THEN 'Chưa Sync - Chưa tới hạn' --5
+            WHEN finding_in_actual <= sync_date_target  AND coalesce(finding_out_actual, current_date) > sync_date_target THEN 'Finding - Trễ' --1
+            WHEN finding_in_actual <= sync_date_target  AND coalesce(finding_out_actual, current_date) <= sync_date_target THEN 'Finding - Đúng hạn' --3
+            WHEN finding_in_actual > sync_date_target THEN 'SX - Trễ' --2
+            ELSE 'NAN'
+        END AS sync_status,
+        -- Đúc
+        CASE
+            WHEN casting_date_actual IS NULL AND current_date > casting_date_target + 2 THEN 'Chưa Đúc - Trễ nghiêm trọng' --1
+            WHEN casting_date_actual IS NULL AND current_date > casting_date_target THEN 'Chưa Đúc - Trễ' --1
+            WHEN casting_date_actual IS NULL AND current_date <= casting_date_target THEN 'Chưa Đúc - Chưa tới hạn' --4
+            WHEN casting_date_actual <= casting_date_target + 1 THEN 'Đúc - Đúng hạn'  --3
+            WHEN casting_date_actual > casting_date_target + 2 THEN 'Đúc - Trễ nghiêm trọng'  --2
+            WHEN casting_date_actual > casting_date_target THEN 'Đúc - Trễ'  --2
+            ELSE 'NAN'  -- casting_date_target is null
+        END AS casting_status
+    FROM joined_min_max_date_in 
+),
+
+joined_finish_gap_date AS ( 
+    SELECT
+        l.*,
+        r.finish_gap_date
+    FROM add_is_current_wc_name_out l
+    LEFT JOIN "postgres"."core"."khsx_stg_wc_name_group_sort" r 
+    ON l.wc_name_group_adj = r.wc_name_group_adj
+
+)
+,
+
+add_trang_thai_tien_do as (
+    select 
+        *,
+        case
+            when wc_name_group_adj = '2. PREPARATION' then
+                case 
+                    when casting_date_target > current_date + 4 then '1.Sớm'
+                    when casting_date_target <= current_date + 2 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+
+            when wc_name_group_adj = '3. WAX' then
+                case 
+                    when casting_date_target > current_date + 3 then '1.Sớm'
+                    when casting_date_target <= current_date + 1 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+
+            when wc_name_group_adj = '3.1 WAX SET' then
+                case 
+                    when casting_date_target > current_date + 3 then '1.Sớm'
+                    when casting_date_target <= current_date + 1 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+
+            when wc_name_group_adj = '6. CASTING' then
+                case 
+                    when casting_date_target > current_date + 2 then '1.Sớm'
+                    when casting_date_target < current_date then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+
+
+            when wc_name_group_adj in ('5. ORDER MF', '7. SYNC 2') then
+                case 
+                    when sync_date_target > current_date + 2 then '1.Sớm'
+                    when sync_date_target < current_date then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+
+            when wc_name_group_adj in ('7. SYNC 1', '6.1 SPRUE') then
+                case 
+                    when finish_date > current_date + 7 then '1.Sớm'
+                    when finish_date <= current_date + 5 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+
+            when wc_name_group_adj in ('8. FILLING', '9. CST') then
+                case 
+                    when finish_date > current_date + 6 then '1.Sớm'
+                    when finish_date <= current_date + 4 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+
+            when wc_name_group_adj in ('10. DIA CUT', '11. SETTING') then
+                case 
+                    when finish_date > current_date + 5 then '1.Sớm'
+                    when finish_date <= current_date + 3 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+
+            when wc_name_group_adj = '12. ASSEMBLING' then
+                case 
+                    when finish_date > current_date + 4 then '1.Sớm'
+                    when finish_date <= current_date + 2 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+
+            when wc_name_group_adj in ('13. POLISHING') then
+                case 
+                    when finish_date > current_date + 3 then '1.Sớm'
+                    when finish_date <= current_date + 1 then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+            when wc_name_group_adj in ('14. FINISHING') then
+                case 
+                    when finish_date > current_date + 2 then '1.Sớm'
+                    when finish_date <= current_date then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+            when wc_name_group_adj in ('16. PACKING') then
+                case 
+                    when finish_date > current_date then '1.Sớm'
+                    when finish_date < current_date then '3.Trễ hạn'
+                    else '2.Đúng hạn'
+                end
+            when wc_name_group_adj in ('1. PLAN', '15. ISSUES') then 'Plan/Issue'
+
+            else 
+                'NAN'
+
+        end as trang_thai_tien_do_wc
+    from joined_finish_gap_date
+),
+
+add_department AS (
+    SELECT
+        l.*,
+        coalesce(r.department_name, l.line_name) as department_name
+    FROM add_trang_thai_tien_do l 
+    LEFT JOIN "postgres"."core"."khsx_stg_bag_department" r
+    ON l.bag_number = r.bag_number 
+),
+
+add_department_wax AS (
+    SELECT
+        l.*,
+        coalesce(r.department_name, l.line_wax) as department_name_wax
+    FROM add_department l 
+    LEFT JOIN "postgres"."core"."khsx_stg_bag_department_wax" r
+    ON l.bag_number = r.bag_number 
+),
+
+-- Tính toán trực tiếp từ fact_productivity để tránh circular dependency với khsx_fact_productivity_department
+dept_productivity_calc AS (
+    SELECT
+        department_name,
+        efficiency_date,
+        sum(total_targettime) as total_gio_lam_cua_to
+    FROM "postgres"."core"."fact_productivity"
+    WHERE efficiency = 'TÍNH NĂNG SUẤT'
+        AND is_leader = 0
+        AND efficiency_date = (current_date - interval '7 days')::date
+    GROUP BY department_name, efficiency_date
+),
+
+dept_productivity AS (
+    SELECT
+        l.*,
+        r.total_gio_lam_cua_to
+    FROM add_department_wax l
+    LEFT JOIN dept_productivity_calc r
+        ON l.department_name = r.department_name
+),
+
+add_total_std_time AS (
+    SELECT 
+        l.*,
+        r.is_serve_casting
+    FROM dept_productivity l 
+    LEFT JOIN "postgres"."core"."khsx_fact_mpdope_itemno" r
+    ON l.item_no = r.item_no
+),
+
+-- Join với model khsx_dim_bag_std_time_quy_doi để lấy std_time đã quy đổi
+-- Model này đã tính toán tất cả wc và quy đổi, giúp khsx_dim_bag không tăng số dòng
+add_std_time_with_multiplier AS (
+    SELECT 
+        l.*,
+        -- bag_std_time: tổng tất cả wc đã quy đổi (từ model khsx_dim_bag_std_time_quy_doi)
+        COALESCE(s.bag_std_time_total, 0) * l.actual_qty AS bag_std_time,
+        -- Chỉ lấy remain/pass cho wc hiện tại (bom_wc_name)
+        CASE
+            WHEN l.is_wc_out = 1 THEN 
+                (COALESCE(s.remain_std_time_quy_doi, 0) - COALESCE(s.std_time_quy_doi, 0)) * l.actual_qty
+            ELSE 
+                COALESCE(s.remain_std_time_quy_doi, 0) * l.actual_qty
+        END AS bag_remain_std_time,
+        CASE
+            WHEN l.is_wc_out = 1 THEN 
+                COALESCE(s.pass_std_time_quy_doi, 0) * l.actual_qty
+            ELSE 
+                (COALESCE(s.pass_std_time_quy_doi, 0) - COALESCE(s.std_time_quy_doi, 0)) * l.actual_qty
+        END AS bag_pass_std_time,
+        CASE
+            WHEN l.is_wc_out = 1 THEN 0  -- đã out công đoạn hiện tại thì wc_std_time = 0
+            ELSE 
+                COALESCE(s.std_time_quy_doi, 0) * l.actual_qty
+        END AS wc_std_time
+    FROM add_total_std_time l
+    LEFT JOIN "postgres"."core"."khsx_dim_bag_std_time_quy_doi" s
+    ON l.bag_number = s.bag_number
+    AND l.item_no = s.item_no
+    AND l.bom_wc_name = s.wc_name  -- Chỉ lấy wc hiện tại, giữ số dòng không đổi
+),
+
+add_production_line_hieu_dung AS (
+    SELECT
+        l.*,
+        coalesce(r.total_gio_lam_hieu_dung_cua_line, 0) as total_gio_lam_hieu_dung_cua_line
+    FROM add_std_time_with_multiplier l
+    LEFT JOIN "postgres"."core"."khsx_wc_group_gio_lam_hieu_dung" r
+    ON l.wc_name_group_adj = r.wc_group
+    AND l.department_name = r.department_name
+)
+,
+add_missing_times AS (
+    SELECT 
+        l. *,
+        coalesce(r.count_findings_missing, 0) as count_findings_missing,
+        coalesce(r.count_findings_return, 0) as count_findings_return,
+        coalesce(r.count_stones_missing, 0) as count_stones_missing
+    FROM add_production_line_hieu_dung l 
+    LEFT JOIN "postgres"."core"."khsx_stg_tblBagMissingComp" r
+    ON l.bag_number = r.bag_number
+
+),
+
+add_missing_qty AS (
+    SELECT 
+        *,
+        case when count_findings_missing > 0 then actual_qty_adj * count_findings_missing else 0 end as qty_findings_missing,
+        case when count_findings_return > 0 then actual_qty_adj * count_findings_return else 0 end as qty_findings_return,
+
+        case when count_stones_missing > 0 then actual_qty_adj * count_stones_missing else 0 end as qty_stones_missing,
+                
+        case when count_information > 0 then actual_qty_adj * count_information else 0 end as qty_information,
+        case when count_adjust_mould > 0 then actual_qty_adj * count_adjust_mould else 0 end as qty_adjust_mould,
+        case when count_recasting > 0 then actual_qty_adj * count_recasting else 0 end as qty_recasting
+    FROM add_missing_times
+),
+
+-- Chuẩn bị field final (format date key, tạo surrogate key)
+final_prepared AS (
+    SELECT
+        --ROW_NUMBER() OVER (ORDER BY bag_number) as bag_key,
+        md5(cast(coalesce(cast(bag_number as TEXT), '_dbt_utils_surrogate_key_null_') as TEXT)) AS bag_key,
+        CAST(TO_CHAR(packing_date, 'YYYYMMDD') AS INT) AS packing_date_key,
+        CAST(TO_CHAR(invoice_date, 'YYYYMMDD') AS INT) AS invoice_date_key,
+        CAST(TO_CHAR(planned_date, 'YYYYMMDD') AS INT) AS planned_date_key,
+        CAST(TO_CHAR(finish_date, 'YYYYMMDD') AS INT) AS finish_date_key,
+        CAST(TO_CHAR(sync_date_target, 'YYYYMMDD') AS INT) AS sync_date_target_key,
+        CAST(TO_CHAR(casting_date_target, 'YYYYMMDD') AS INT) AS casting_date_target_key,
+
+        CAST(TO_CHAR(finding_in_actual, 'YYYYMMDD') AS INT) AS finding_in_date_key,
+        CAST(TO_CHAR(finding_out_actual, 'YYYYMMDD') AS INT) AS finding_out_date_key,
+        CAST(TO_CHAR(casting_date_actual, 'YYYYMMDD') AS INT) AS casting_date_key,
+        -- Chênh lệch tháng giữa planned_date và packing_date (Plan - Packing)
+        CASE
+            WHEN packing_date IS NULL OR planned_date IS NULL THEN NULL
+            ELSE
+                (DATE_PART('year', planned_date) - DATE_PART('year', packing_date)) * 12
+                + (DATE_PART('month', planned_date) - DATE_PART('month', packing_date))
+        END AS diff_month_planning_packing,
+        -- Chênh lệch tháng giữa planned_date và invoice_date (Plan - Invoice)
+        -- Tái sử dụng chênh lệch tháng Plan - Invoice đã tính từ src_order_detail
+        plan_to_invoice_month_diff AS diff_month_planning_invoice,
+        -- Chênh lệch tháng giữa customer_date và packing_date (SO - Packing)
+        CASE
+            WHEN packing_date IS NULL OR customer_date IS NULL THEN NULL
+            ELSE
+                (DATE_PART('year', packing_date) - DATE_PART('year', customer_date)) * 12
+                + (DATE_PART('month', packing_date) - DATE_PART('month', customer_date))
+        END AS diff_month_so_packing,
+        -- Chênh lệch tháng giữa customer_date và invoice_date (SO - Invoice)
+        CASE
+            WHEN invoice_date IS NULL OR customer_date IS NULL THEN NULL
+            ELSE
+                (DATE_PART('year', invoice_date) - DATE_PART('year', customer_date)) * 12
+                + (DATE_PART('month', invoice_date) - DATE_PART('month', customer_date))
+        END AS diff_month_so_invoice,
+        --
+        CASE 
+            WHEN packing_date IS NULL AND current_date > finish_date + interval '2 days' THEN 'Chưa Packing - Trễ nghiêm trọng' --1
+            WHEN packing_date IS NULL AND current_date > finish_date THEN 'Chưa Packing - Trễ' --1
+            WHEN packing_date IS NULL AND current_date <= finish_date THEN 'Chưa Packing - Chưa tới hạn' --4
+            WHEN packing_date <= finish_date THEN 'Packing - Đúng hạn' --3
+            WHEN packing_date > finish_date + interval '2 days' THEN 'Packing - Trễ nghiêm trọng' --2
+            WHEN packing_date > finish_date THEN 'Packing - Trễ' --2
+            ELSE 'NAN'  -- finish_date is null
+        END AS packing_status,
+        -- tạo thêm cột packing_status_2 giành cho anh Đồng: 
+        CASE 
+            WHEN packing_date IS NULL AND current_date > finish_date THEN 'Packing - Trễ'
+            WHEN packing_date IS NULL AND current_date <= finish_date THEN 'Chưa Packing'
+            WHEN packing_date <= finish_date THEN 'Packing - Đúng hạn'
+            WHEN packing_date > finish_date THEN 'Packing - Trễ'
+            ELSE 'NAN'  -- finish_date is null
+        END AS packing_status_2,
+
+
+        *
+    FROM add_missing_qty
+),
+date_in_wip AS (
+    SELECT 
+        bh.bag_number,
+        MIN(
+            CASE
+                WHEN bh.wc_name_adj IN ('Waiting Order MF', 'Wax', 'Order MF', 'Wax injection', 'Wax setting')  -- đổi fp sang bh
+                THEN bh.date_in 
+            END
+        ) AS waiting_order_mf_date,
+        MIN(
+            CASE 
+                WHEN bh.wc_name_adj LIKE 'Planning%' 
+                THEN bh.date_out
+            END
+        ) AS after_planout_date
+
+
+    FROM "postgres"."core"."khsx_stg_baghistory" bh
+    GROUP BY 
+        bh.bag_number
+),
+
+final_prepared_with_plan_buckets AS (
+    SELECT
+        fp.*,
+        CASE
+            WHEN diff_month_so_packing IS NULL THEN NULL
+            WHEN diff_month_so_packing = 0 THEN 'a. M'
+            WHEN diff_month_so_packing = 1 THEN 'b. M+1'
+            WHEN diff_month_so_packing = 2 THEN 'c. M+2'
+            WHEN diff_month_so_packing = 3 THEN 'd. M+3'
+            ELSE 'e. >= M+4'
+        END AS packing_vs_so_month_range,
+
+        CASE
+            WHEN diff_month_so_invoice IS NULL THEN NULL
+            WHEN diff_month_so_invoice = 0 THEN 'a. M'
+            WHEN diff_month_so_invoice = 1 THEN 'b. M+1'
+            WHEN diff_month_so_invoice = 2 THEN 'c. M+2'
+            WHEN diff_month_so_invoice = 3 THEN 'd. M+3'
+            ELSE 'e. >= M+4'
+        END AS invoice_vs_so_month_range,
+        -- Bucket so sánh tháng Packing so với Plan (Packing vs plan month range)
+        CASE
+            WHEN diff_month_planning_packing IS NULL THEN NULL
+            WHEN diff_month_planning_packing <= -4 THEN 'e. Trước M-3'
+            WHEN diff_month_planning_packing <= -3 THEN 'd. M-3'
+            WHEN diff_month_planning_packing <= -2 THEN 'c. M-2'
+            WHEN diff_month_planning_packing <= -1 THEN 'b. M-1'
+            ELSE 'a. M'
+        END AS packing_vs_plan_month_range,
+        -- Nhãn mô tả bucket so sánh tháng Packing vs Plan (Packing vs plan month range label)
+        CASE
+            WHEN diff_month_planning_packing IS NULL THEN NULL
+            WHEN diff_month_planning_packing <= -4 THEN 'Trước Packing hơn 3 tháng'
+            WHEN diff_month_planning_packing = -3 THEN 'Trước Packing 3 tháng'
+            WHEN diff_month_planning_packing = -2 THEN 'Trước Packing 2 tháng'
+            WHEN diff_month_planning_packing = -1 THEN 'Trước Packing 1 tháng'
+            ELSE 'Cùng tháng với Packing'
+        END AS packing_vs_plan_month_range_label,
+        -- Bucket so sánh tháng Invoice so với Plan (Invoice vs plan month range)
+        CASE
+            WHEN diff_month_planning_invoice IS NULL THEN NULL
+            WHEN diff_month_planning_invoice <= -4 THEN 'e. Trước M-3'
+            WHEN diff_month_planning_invoice <= -3 THEN 'd. M-3'
+            WHEN diff_month_planning_invoice <= -2 THEN 'c. M-2'
+            WHEN diff_month_planning_invoice <= -1 THEN 'b. M-1'
+            ELSE 'a. M'
+        END AS invoice_vs_plan_month_range,
+        -- Nhãn mô tả bucket so sánh tháng Invoice vs Plan (Invoice vs plan month range label)
+        CASE
+            WHEN diff_month_planning_invoice IS NULL THEN NULL
+            WHEN diff_month_planning_invoice <= -4 THEN 'Trước Invoice hơn 3 tháng'
+            WHEN diff_month_planning_invoice = -3 THEN 'Trước Invoice 3 tháng'
+            WHEN diff_month_planning_invoice = -2 THEN 'Trước Invoice 2 tháng'
+            WHEN diff_month_planning_invoice = -1 THEN 'Trước Invoice 1 tháng'
+            ELSE 'Cùng tháng với Invoice'
+        END AS invoice_vs_plan_month_range_label
+    FROM final_prepared fp
+),
+
+final_bag_with_prodtime AS (
+    SELECT
+        fp.*,
+        -- Ngày bắt đầu vào WIP (ưu tiên waiting_order_mf_date, fallback after_planout_date)
+        COALESCE(dw.waiting_order_mf_date, dw.after_planout_date) AS date_in_wip,
+
+        -- Production duration (in days - integer)
+        CASE 
+            WHEN COALESCE(dw.waiting_order_mf_date, dw.after_planout_date) IS NULL THEN NULL
+            ELSE EXTRACT(DAY FROM (CURRENT_DATE - COALESCE(dw.waiting_order_mf_date, dw.after_planout_date)))
+        END AS production_duration_days,
+
+        --dw.waiting_order_mf_date,
+        --dw.after_planout_date,
+        CASE
+            WHEN fp.plan_to_invoice_month_diff IS NULL THEN ''
+            WHEN fp.plan_to_invoice_month_diff <= -4 THEN 'e. > M-3'
+            WHEN fp.plan_to_invoice_month_diff <= -3 THEN 'd. M-3'
+            WHEN fp.plan_to_invoice_month_diff <= -2 THEN 'c. M-2'
+            WHEN fp.plan_to_invoice_month_diff <= -1 THEN 'b. M-1'
+            ELSE 'a.M'  -- 18/11/2025 - CHỊ NHUNG CHECK: có case InvoiceDate/PlanedDate blank thì trả về fp.plan_to_invoice_month_diff blank 
+            -- nên rơi vào case ELSE 'a.M'
+            -- ĐỀ xuất: WHEN fp.plan_to_invoice_month_diff is null THEN ''
+        END AS invoice_timing_category
+
+
+    FROM final_prepared_with_plan_buckets fp
+    LEFT JOIN date_in_wip dw 
+        ON fp.bag_number = dw.bag_number
+)
+
+
+
+SELECT * FROM final_bag_with_prodtime
+-- joined_finish_gap_date
+  );
+  
+[0m05:07:59.898117 [debug] [Thread-5  ]: SQL status: SELECT 465870 in 55.0 seconds
+[0m05:07:59.902906 [debug] [Thread-5  ]: Using postgres connection "model.dbt_project.khsx_dim_bag"
+[0m05:07:59.903441 [debug] [Thread-5  ]: On model.dbt_project.khsx_dim_bag: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "prod", "node_id": "model.dbt_project.khsx_dim_bag"} */
+alter table "postgres"."core"."khsx_dim_bag" rename to "khsx_dim_bag__dbt_backup"
+[0m05:07:59.904423 [debug] [Thread-5  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:07:59.907573 [debug] [Thread-5  ]: Using postgres connection "model.dbt_project.khsx_dim_bag"
+[0m05:07:59.908025 [debug] [Thread-5  ]: On model.dbt_project.khsx_dim_bag: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "prod", "node_id": "model.dbt_project.khsx_dim_bag"} */
+alter table "postgres"."core"."khsx_dim_bag__dbt_tmp" rename to "khsx_dim_bag"
+[0m05:07:59.908790 [debug] [Thread-5  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:07:59.910906 [debug] [Thread-5  ]: On model.dbt_project.khsx_dim_bag: COMMIT
+[0m05:07:59.911336 [debug] [Thread-5  ]: Using postgres connection "model.dbt_project.khsx_dim_bag"
+[0m05:07:59.911708 [debug] [Thread-5  ]: On model.dbt_project.khsx_dim_bag: COMMIT
+[0m05:07:59.915458 [debug] [Thread-5  ]: SQL status: COMMIT in 0.0 seconds
+[0m05:07:59.917906 [debug] [Thread-5  ]: Using postgres connection "model.dbt_project.khsx_dim_bag"
+[0m05:07:59.918335 [debug] [Thread-5  ]: On model.dbt_project.khsx_dim_bag: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "prod", "node_id": "model.dbt_project.khsx_dim_bag"} */
+drop table if exists "postgres"."core"."khsx_dim_bag__dbt_backup" cascade
+[0m05:07:59.947606 [debug] [Thread-5  ]: SQL status: DROP TABLE in 0.0 seconds
+[0m05:07:59.949293 [debug] [Thread-5  ]: Timing info for model.dbt_project.khsx_dim_bag (execute): 05:07:05.315775 => 05:07:59.949131
+[0m05:07:59.949744 [debug] [Thread-5  ]: On model.dbt_project.khsx_dim_bag: Close
+[0m05:07:59.950717 [info ] [Thread-5  ]: 46 of 48 OK created sql table model core.khsx_dim_bag .......................... [[32mSELECT 465870[0m in 54.66s]
+[0m05:07:59.951391 [debug] [Thread-5  ]: Finished running node model.dbt_project.khsx_dim_bag
+[0m05:07:59.952407 [debug] [Thread-2  ]: Began running node model.dbt_project.khsx_fct_bag_summary
+[0m05:07:59.953410 [info ] [Thread-2  ]: 47 of 48 START sql incremental model core.khsx_fct_bag_summary ................. [RUN]
+[0m05:07:59.954147 [debug] [Thread-2  ]: Re-using an available connection from the pool (formerly model.dbt_project.khsx_dim_tblitem, now model.dbt_project.khsx_fct_bag_summary)
+[0m05:07:59.954590 [debug] [Thread-2  ]: Began compiling node model.dbt_project.khsx_fct_bag_summary
+[0m05:07:59.960925 [debug] [Thread-2  ]: Writing injected SQL for node "model.dbt_project.khsx_fct_bag_summary"
+[0m05:07:59.961683 [debug] [Thread-2  ]: Timing info for model.dbt_project.khsx_fct_bag_summary (compile): 05:07:59.954921 => 05:07:59.961481
+[0m05:07:59.962223 [debug] [Thread-2  ]: Began executing node model.dbt_project.khsx_fct_bag_summary
+[0m05:07:59.968691 [debug] [Thread-2  ]: Using postgres connection "model.dbt_project.khsx_fct_bag_summary"
+[0m05:07:59.969420 [debug] [Thread-2  ]: On model.dbt_project.khsx_fct_bag_summary: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "prod", "node_id": "model.dbt_project.khsx_fct_bag_summary"} */
+
+    
+  
+    
+
+  create temporary table "khsx_fct_bag_summary__dbt_tmp050759965153"
+  
+  
+    as
+  
+  (
+    
+
+WITH 
+-- CTE 1: Tính toán cơ bản (chỉ quét bảng 1 lần)
+bag_metrics AS (
+    SELECT
+        order_id,
+        -- Metrics cơ bản
+        MAX(production_duration_days) AS max_production_duration_days,
+        MIN(finish_date::date) AS min_finish_date,
+        MIN(planned_date::date) AS min_planned_date,
+        MIN(date_in_wip::date) AS min_date_in_wip,
+        MAX(plan_to_invoice_day_diff) AS max_plan_to_invoice_day_diff,
+
+
+        
+        -- Tổng quantity (tính 1 lần duy nhất)
+        SUM(qty_adj) AS po_qty_adj,  -- tổng qty
+        SUM(qty_cancelled_adj) as po_qty_cancel_adj,  -- tổng cancel
+        SUM(actual_qty_adj) AS po_actual_qty, -- tổng qty sau cancel
+
+        SUM(CASE WHEN is_in_bagheader = 'WIP' THEN actual_qty_adj ELSE 0 END) AS po_actual_wip_qty_adj, -- tổng qty đang trong sản xuất
+        -- tổng qty đóng gói
+        SUM(CASE WHEN packing_date is not null THEN actual_qty_adj ELSE 0 END) as po_actual_qty_packing_adj,
+        -- tổng qty invoice
+        SUM(CASE WHEN invoice_date is not null THEN actual_qty_adj ELSE 0 END) as po_actual_qty_invoice_adj,
+        
+        -- WIP status
+        SUM(CASE WHEN is_in_bagheader = 'WIP' THEN 1 ELSE 0 END) AS wip_count,
+        
+        -- Sync quantities (tính 1 lần, dùng nhiều lần)
+        SUM(CASE WHEN sync_status = 'Finding - Đúng hạn' THEN actual_qty_adj ELSE 0 END) AS finding_dung_han_qty,
+        SUM(CASE WHEN sync_status = 'Finding - Trễ' THEN actual_qty_adj ELSE 0 END) AS finding_tre_qty,
+        SUM(CASE WHEN sync_status = 'SX - Trễ' THEN actual_qty_adj ELSE 0 END) AS sx_tre_qty,
+        SUM(CASE WHEN sync_status = 'Chưa Sync' THEN actual_qty_adj ELSE 0 END) AS chua_sync_qty,
+        SUM(CASE WHEN sync_status = 'Chưa Sync - Trễ' THEN actual_qty_adj ELSE 0 END) AS chua_sync_tre_qty,
+        SUM(CASE WHEN sync_status = 'Chưa Sync - Chưa tới hạn' THEN actual_qty_adj ELSE 0 END) AS chua_sync_chua_toi_han_qty,
+        -- Casting qty
+        SUM(CASE WHEN casting_status = 'Đúc - Đúng hạn' THEN actual_qty_adj ELSE 0 END) AS casting_dung_han_qty,
+        -- Trễ và Trễ nghiêm trong gôm vào qty trễ
+        SUM(CASE WHEN casting_status = 'Đúc - Trễ' OR casting_status = 'Đúc - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS casting_tre_qty,
+        SUM(CASE WHEN casting_status = 'Chưa Đúc - Trễ' OR casting_status = 'Chưa Đúc - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS chua_casting_tre_qty,
+        SUM(CASE WHEN casting_status = 'Chưa Đúc - Chưa tới hạn' THEN actual_qty_adj ELSE 0 END) AS chua_casting_chua_toi_han_qty,
+        -- Sum sản lượng đúc trễ nghiêm trọng phục vụ cho po_casting_status
+        SUM(CASE WHEN casting_status = 'Đúc - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS casting_tre_qty_urgency,
+        SUM(CASE WHEN casting_status = 'Chưa Đúc - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS chua_casting_tre_qty_urgency,
+        -- Packing quantities (tính 1 lần, dùng nhiều lần)
+        -- Sản lượng trễ sẽ bao gôm trạng thái Trễ và Trễ Nghiêm trọng 
+        SUM(CASE WHEN packing_status = 'Packing - Đúng hạn' THEN actual_qty_adj ELSE 0 END) AS packing_early_qty,
+        SUM(CASE WHEN packing_status = 'Packing - Trễ' OR packing_status = 'Packing - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS packing_late_qty,
+        SUM(CASE WHEN packing_status = 'Chưa Packing - Chưa tới hạn' THEN actual_qty_adj ELSE 0 END) AS not_packing_qty,
+        SUM(CASE WHEN packing_status = 'Chưa Packing - Trễ' OR packing_status = 'Chưa Packing - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS not_packing_late_qty,
+        -- Sum sản lượng trễ nghiêm trọng phục vụ cho po_packing_status
+        SUM(CASE WHEN packing_status = 'Chưa Packing - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS not_packing_late_qty_urgency,
+        SUM(CASE WHEN packing_status = 'Packing - Trễ nghiêm trọng' THEN actual_qty_adj ELSE 0 END) AS packing_late_qty_urgency
+       
+
+        
+    FROM "postgres"."core"."khsx_dim_bag"
+    WHERE is_bag_noi_bo = 'N'
+    GROUP BY order_id
+),
+
+-- CTE 2: Tính toán tỷ lệ % và status (chỉ dùng kết quả từ CTE 1)
+final_metrics AS (
+    SELECT
+        *, 
+        -- Thời gian nhận đơn
+        (current_date - min_planned_date::date) as thoi_gian_nhan_don,
+        -- Thời gian trong sản xuất
+        (current_date - min_date_in_wip::date) as thoi_gian_trong_sx,
+        
+        CASE WHEN wip_count > 0 THEN 'WIP' ELSE 'Done' END AS is_order_in_bagheader,
+
+        -- Casting percentage
+        CASE 
+            WHEN po_actual_qty > 0 THEN casting_dung_han_qty::DECIMAL / po_actual_qty 
+            ELSE 0 
+        END AS pct_casting_dung_han,
+        
+        CASE 
+            WHEN po_actual_qty > 0 THEN casting_tre_qty::DECIMAL / po_actual_qty 
+            ELSE 0 
+        END AS pct_casting_tre,
+        
+        CASE 
+            WHEN po_actual_qty > 0 THEN chua_casting_tre_qty::DECIMAL / po_actual_qty 
+            ELSE 0 
+        END AS pct_chua_casting_tre,
+        
+        CASE 
+            WHEN po_actual_qty > 0 THEN chua_casting_chua_toi_han_qty::DECIMAL / po_actual_qty 
+            ELSE 0 
+        END AS pct_chua_casting_chua_toi_han,
+
+
+        -- Casting status
+        CASE
+            WHEN chua_casting_tre_qty_urgency > 0 THEN 'Chưa Đúc - Trễ nghiêm trọng'
+            WHEN chua_casting_tre_qty > 0 THEN 'Chưa Đúc - Trễ'
+            WHEN casting_tre_qty_urgency > 0 THEN 'Đúc - Trễ nghiêm trọng'
+            WHEN casting_tre_qty > 0 THEN 'Đúc - Trễ'
+            WHEN casting_dung_han_qty > 0 THEN 'Đúc - Đúng hạn'
+            WHEN chua_casting_chua_toi_han_qty > 0 THEN 'Chưa Đúc - Chưa tới hạn'
+            ELSE 'NAN'
+        END AS po_casting_status,
+        
+        -- Sync percentages (chia 1 lần duy nhất)
+        CASE 
+            WHEN po_actual_qty > 0 THEN chua_sync_qty::DECIMAL / po_actual_qty 
+            ELSE 0 
+        END AS pct_chua_sync_qty,
+
+        CASE 
+            WHEN po_actual_qty > 0 THEN chua_sync_tre_qty::DECIMAL / po_actual_qty 
+            ELSE 0 
+        END AS pct_chua_sync_tre_qty,
+        
+        CASE 
+            WHEN po_actual_qty > 0 THEN chua_sync_chua_toi_han_qty::DECIMAL / po_actual_qty 
+            ELSE 0 
+        END AS pct_chua_sync_chua_toi_han_qty,
+        
+        CASE 
+            WHEN po_actual_qty > 0 THEN finding_tre_qty::DECIMAL / po_actual_qty 
+            ELSE 0 
+        END AS pct_finding_tre_qty,
+        
+        CASE 
+            WHEN po_actual_qty > 0 THEN finding_dung_han_qty::DECIMAL / po_actual_qty 
+            ELSE 0 
+        END AS pct_finding_dung_han_qty,
+
+        CASE 
+            WHEN po_actual_qty > 0 THEN sx_tre_qty::DECIMAL / po_actual_qty 
+            ELSE 0 
+        END AS pct_sx_tre_qty,
+        
+        -- Sync status (logic đơn giản hơn)
+        CASE
+            -- WHEN chua_sync_tre_qty > 0 THEN 'Chưa Sync - Trễ'
+            WHEN finding_tre_qty > 0 THEN 'Finding - Trễ'
+            WHEN sx_tre_qty > 0 THEN 'SX - Trễ'
+            WHEN finding_dung_han_qty > 0 THEN 'Finding - Đúng hạn'
+            WHEN chua_sync_qty > 0 THEN 'Chưa Sync'
+            -- WHEN chua_sync_chua_toi_han_qty > 0 THEN 'Chưa Sync - Chưa tới hạn'
+            ELSE 'NAN'
+        END AS po_sync_status,
+        
+        -- Packing percentages
+        CASE 
+            WHEN po_actual_qty > 0 THEN packing_early_qty::DECIMAL / po_actual_qty 
+            ELSE 0 
+        END AS pct_packing_early_qty,
+        
+        CASE 
+            WHEN po_actual_qty > 0 THEN packing_late_qty::DECIMAL / po_actual_qty 
+            ELSE 0 
+        END AS pct_packing_late_qty,
+        
+        CASE 
+            WHEN po_actual_qty > 0 THEN not_packing_qty::DECIMAL / po_actual_qty 
+            ELSE 0 
+        END AS pct_not_packing_qty,
+        
+        CASE 
+            WHEN po_actual_qty > 0 THEN not_packing_late_qty::DECIMAL / po_actual_qty 
+            ELSE 0 
+        END AS pct_not_packing_late_qty,
+
+        -- Packing status
+        CASE
+        
+            WHEN not_packing_late_qty_urgency > 0 THEN 'Chưa Packing - Trễ nghiêm trọng'
+            WHEN not_packing_late_qty > 0 THEN 'Chưa Packing - Trễ'
+            WHEN packing_late_qty_urgency > 0 THEN 'Packing - Trễ nghiêm trọng'
+            WHEN packing_late_qty > 0 THEN 'Packing - Trễ'
+            WHEN packing_early_qty > 0 THEN 'Packing - Đúng hạn'
+            WHEN not_packing_qty > 0 THEN 'Chưa Packing - Chưa tới hạn'
+            ELSE 'NAN'
+        END AS po_packing_status,
+        -- Packing status 2
+        CASE
+            WHEN packing_late_qty > 0 OR not_packing_late_qty > 0 THEN 'Packing - Trễ'
+            WHEN packing_early_qty > 0 THEN 'Packing - Đúng hạn'
+            ELSE 'NAN'
+        END AS po_packing_status_2,
+
+        -- % packing/ total
+        CASE 
+            WHEN po_actual_qty > 0 THEN COALESCE(po_actual_qty_packing_adj / po_actual_qty, 0) 
+            ELSE 0 
+        END AS pct_packed,
+        -- % invoice/ total
+        CASE 
+            WHEN po_actual_qty > 0 THEN COALESCE(po_actual_qty_invoice_adj / po_actual_qty, 0)
+            ELSE 0 
+        END AS pct_invoice,
+        -- % cancel/tota;
+        CASE 
+            WHEN po_qty_adj > 0 THEN COALESCE(po_qty_cancel_adj / po_qty_adj, 0)
+            ELSE 0
+        END AS pct_cancel -- có những đơn tất cả bag đều bị cancel
+
+        
+    FROM bag_metrics
+)
+
+SELECT * FROM final_metrics
+  );
+  
+  
+[0m05:07:59.970181 [debug] [Thread-2  ]: Opening a new connection, currently in state closed
+[0m05:08:00.616120 [debug] [Thread-2  ]: SQL status: SELECT 15223 in 1.0 seconds
+[0m05:08:00.619541 [debug] [Thread-2  ]: Using postgres connection "model.dbt_project.khsx_fct_bag_summary"
+[0m05:08:00.620054 [debug] [Thread-2  ]: On model.dbt_project.khsx_fct_bag_summary: BEGIN
+[0m05:08:00.620823 [debug] [Thread-2  ]: SQL status: BEGIN in 0.0 seconds
+[0m05:08:00.621231 [debug] [Thread-2  ]: Using postgres connection "model.dbt_project.khsx_fct_bag_summary"
+[0m05:08:00.621612 [debug] [Thread-2  ]: On model.dbt_project.khsx_fct_bag_summary: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "prod", "node_id": "model.dbt_project.khsx_fct_bag_summary"} */
+
+      select
+          column_name,
+          data_type,
+          character_maximum_length,
+          numeric_precision,
+          numeric_scale
+
+      from INFORMATION_SCHEMA.columns
+      where table_name = 'khsx_fct_bag_summary__dbt_tmp050759965153'
+        
+      order by ordinal_position
+
+  
+[0m05:08:00.883003 [debug] [Thread-2  ]: SQL status: SELECT 55 in 0.0 seconds
+[0m05:08:00.888132 [debug] [Thread-2  ]: Using postgres connection "model.dbt_project.khsx_fct_bag_summary"
+[0m05:08:00.888641 [debug] [Thread-2  ]: On model.dbt_project.khsx_fct_bag_summary: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "prod", "node_id": "model.dbt_project.khsx_fct_bag_summary"} */
+
+      select
+          column_name,
+          data_type,
+          character_maximum_length,
+          numeric_precision,
+          numeric_scale
+
+      from "postgres".INFORMATION_SCHEMA.columns
+      where table_name = 'khsx_fct_bag_summary'
+        
+        and table_schema = 'core'
+        
+      order by ordinal_position
+
+  
+[0m05:08:00.992967 [debug] [Thread-2  ]: SQL status: SELECT 55 in 0.0 seconds
+[0m05:08:01.002907 [debug] [Thread-2  ]: Using postgres connection "model.dbt_project.khsx_fct_bag_summary"
+[0m05:08:01.003396 [debug] [Thread-2  ]: On model.dbt_project.khsx_fct_bag_summary: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "prod", "node_id": "model.dbt_project.khsx_fct_bag_summary"} */
+
+      select
+          column_name,
+          data_type,
+          character_maximum_length,
+          numeric_precision,
+          numeric_scale
+
+      from INFORMATION_SCHEMA.columns
+      where table_name = 'khsx_fct_bag_summary__dbt_tmp050759965153'
+        
+      order by ordinal_position
+
+  
+[0m05:08:01.006477 [debug] [Thread-2  ]: SQL status: SELECT 55 in 0.0 seconds
+[0m05:08:01.010216 [debug] [Thread-2  ]: Using postgres connection "model.dbt_project.khsx_fct_bag_summary"
+[0m05:08:01.010663 [debug] [Thread-2  ]: On model.dbt_project.khsx_fct_bag_summary: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "prod", "node_id": "model.dbt_project.khsx_fct_bag_summary"} */
+
+      select
+          column_name,
+          data_type,
+          character_maximum_length,
+          numeric_precision,
+          numeric_scale
+
+      from "postgres".INFORMATION_SCHEMA.columns
+      where table_name = 'khsx_fct_bag_summary'
+        
+        and table_schema = 'core'
+        
+      order by ordinal_position
+
+  
+[0m05:08:01.013868 [debug] [Thread-2  ]: SQL status: SELECT 55 in 0.0 seconds
+[0m05:08:01.033125 [debug] [Thread-2  ]: 
+    In "postgres"."core"."khsx_fct_bag_summary":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m05:08:01.035265 [debug] [Thread-2  ]: Writing runtime sql for node "model.dbt_project.khsx_fct_bag_summary"
+[0m05:08:01.035917 [debug] [Thread-2  ]: Using postgres connection "model.dbt_project.khsx_fct_bag_summary"
+[0m05:08:01.036408 [debug] [Thread-2  ]: On model.dbt_project.khsx_fct_bag_summary: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "prod", "node_id": "model.dbt_project.khsx_fct_bag_summary"} */
+
+      
+        
+            delete from "postgres"."core"."khsx_fct_bag_summary"
+            where (
+                order_id) in (
+                select (order_id)
+                from "khsx_fct_bag_summary__dbt_tmp050759965153"
+            );
+
+        
+    
+
+    insert into "postgres"."core"."khsx_fct_bag_summary" ("order_id", "max_production_duration_days", "min_finish_date", "min_planned_date", "min_date_in_wip", "max_plan_to_invoice_day_diff", "po_qty_adj", "po_qty_cancel_adj", "po_actual_qty", "po_actual_wip_qty_adj", "po_actual_qty_packing_adj", "po_actual_qty_invoice_adj", "wip_count", "finding_dung_han_qty", "finding_tre_qty", "sx_tre_qty", "chua_sync_qty", "chua_sync_tre_qty", "chua_sync_chua_toi_han_qty", "casting_dung_han_qty", "casting_tre_qty", "chua_casting_tre_qty", "chua_casting_chua_toi_han_qty", "casting_tre_qty_urgency", "chua_casting_tre_qty_urgency", "packing_early_qty", "packing_late_qty", "not_packing_qty", "not_packing_late_qty", "not_packing_late_qty_urgency", "packing_late_qty_urgency", "thoi_gian_nhan_don", "thoi_gian_trong_sx", "is_order_in_bagheader", "pct_casting_dung_han", "pct_casting_tre", "pct_chua_casting_tre", "pct_chua_casting_chua_toi_han", "po_casting_status", "pct_chua_sync_qty", "pct_chua_sync_tre_qty", "pct_chua_sync_chua_toi_han_qty", "pct_finding_tre_qty", "pct_finding_dung_han_qty", "pct_sx_tre_qty", "po_sync_status", "pct_packing_early_qty", "pct_packing_late_qty", "pct_not_packing_qty", "pct_not_packing_late_qty", "po_packing_status", "po_packing_status_2", "pct_packed", "pct_invoice", "pct_cancel")
+    (
+        select "order_id", "max_production_duration_days", "min_finish_date", "min_planned_date", "min_date_in_wip", "max_plan_to_invoice_day_diff", "po_qty_adj", "po_qty_cancel_adj", "po_actual_qty", "po_actual_wip_qty_adj", "po_actual_qty_packing_adj", "po_actual_qty_invoice_adj", "wip_count", "finding_dung_han_qty", "finding_tre_qty", "sx_tre_qty", "chua_sync_qty", "chua_sync_tre_qty", "chua_sync_chua_toi_han_qty", "casting_dung_han_qty", "casting_tre_qty", "chua_casting_tre_qty", "chua_casting_chua_toi_han_qty", "casting_tre_qty_urgency", "chua_casting_tre_qty_urgency", "packing_early_qty", "packing_late_qty", "not_packing_qty", "not_packing_late_qty", "not_packing_late_qty_urgency", "packing_late_qty_urgency", "thoi_gian_nhan_don", "thoi_gian_trong_sx", "is_order_in_bagheader", "pct_casting_dung_han", "pct_casting_tre", "pct_chua_casting_tre", "pct_chua_casting_chua_toi_han", "po_casting_status", "pct_chua_sync_qty", "pct_chua_sync_tre_qty", "pct_chua_sync_chua_toi_han_qty", "pct_finding_tre_qty", "pct_finding_dung_han_qty", "pct_sx_tre_qty", "po_sync_status", "pct_packing_early_qty", "pct_packing_late_qty", "pct_not_packing_qty", "pct_not_packing_late_qty", "po_packing_status", "po_packing_status_2", "pct_packed", "pct_invoice", "pct_cancel"
+        from "khsx_fct_bag_summary__dbt_tmp050759965153"
+    )
+  
+[0m05:08:01.153853 [debug] [Thread-2  ]: SQL status: INSERT 0 15223 in 0.0 seconds
+[0m05:08:01.156183 [debug] [Thread-2  ]: On model.dbt_project.khsx_fct_bag_summary: COMMIT
+[0m05:08:01.156617 [debug] [Thread-2  ]: Using postgres connection "model.dbt_project.khsx_fct_bag_summary"
+[0m05:08:01.157020 [debug] [Thread-2  ]: On model.dbt_project.khsx_fct_bag_summary: COMMIT
+[0m05:08:01.169486 [debug] [Thread-2  ]: SQL status: COMMIT in 0.0 seconds
+[0m05:08:01.171036 [debug] [Thread-2  ]: Timing info for model.dbt_project.khsx_fct_bag_summary (execute): 05:07:59.962535 => 05:08:01.170878
+[0m05:08:01.171470 [debug] [Thread-2  ]: On model.dbt_project.khsx_fct_bag_summary: Close
+[0m05:08:01.172463 [info ] [Thread-2  ]: 47 of 48 OK created sql incremental model core.khsx_fct_bag_summary ............ [[32mINSERT 0 15223[0m in 1.22s]
+[0m05:08:01.173061 [debug] [Thread-2  ]: Finished running node model.dbt_project.khsx_fct_bag_summary
+[0m05:08:01.174197 [debug] [Thread-8  ]: Began running node model.dbt_project.khsx_dim_order
+[0m05:08:01.174733 [info ] [Thread-8  ]: 48 of 48 START sql table model core.khsx_dim_order ............................. [RUN]
+[0m05:08:01.175357 [debug] [Thread-8  ]: Re-using an available connection from the pool (formerly model.dbt_project.khsx_dim_mpdope, now model.dbt_project.khsx_dim_order)
+[0m05:08:01.175799 [debug] [Thread-8  ]: Began compiling node model.dbt_project.khsx_dim_order
+[0m05:08:01.180793 [debug] [Thread-8  ]: Writing injected SQL for node "model.dbt_project.khsx_dim_order"
+[0m05:08:01.181667 [debug] [Thread-8  ]: Timing info for model.dbt_project.khsx_dim_order (compile): 05:08:01.176207 => 05:08:01.181491
+[0m05:08:01.182106 [debug] [Thread-8  ]: Began executing node model.dbt_project.khsx_dim_order
+[0m05:08:01.187560 [debug] [Thread-8  ]: Writing runtime sql for node "model.dbt_project.khsx_dim_order"
+[0m05:08:01.188205 [debug] [Thread-8  ]: Using postgres connection "model.dbt_project.khsx_dim_order"
+[0m05:08:01.188616 [debug] [Thread-8  ]: On model.dbt_project.khsx_dim_order: BEGIN
+[0m05:08:01.189008 [debug] [Thread-8  ]: Opening a new connection, currently in state closed
+[0m05:08:01.194917 [debug] [Thread-8  ]: SQL status: BEGIN in 0.0 seconds
+[0m05:08:01.195377 [debug] [Thread-8  ]: Using postgres connection "model.dbt_project.khsx_dim_order"
+[0m05:08:01.195882 [debug] [Thread-8  ]: On model.dbt_project.khsx_dim_order: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "prod", "node_id": "model.dbt_project.khsx_dim_order"} */
+
+  
+    
+
+  create  table "postgres"."core"."khsx_dim_order__dbt_tmp"
+  
+  
+    as
+  
+  (
+    
+
+WITH
+--  Lấy dữ liệu gốc từ staging
+src_order_header AS (
+    SELECT
+        *
+    FROM "postgres"."core"."khsx_stg_orderheader"
+    WHERE order_type = 'P'  --chỉ lấy những đơn mass production
+),
+
+--  Join vào fact để lấy thông tin sản xuất
+joined AS (
+    SELECT
+        l.*,
+        r.is_order_in_bagheader,
+        r.max_production_duration_days,
+        r.po_qty_adj,
+        r.min_finish_date, 
+        r.min_planned_date,
+        r.max_plan_to_invoice_day_diff AS diff_day_po,
+        -- sync status
+        r.po_sync_status,
+
+        r.pct_chua_sync_qty,
+        r.pct_chua_sync_tre_qty,
+        r.pct_chua_sync_chua_toi_han_qty,
+        r.pct_finding_tre_qty,
+        r.pct_finding_dung_han_qty,
+        r.pct_sx_tre_qty,
+
+        r.chua_sync_qty,
+        r.chua_sync_tre_qty,
+        r.chua_sync_chua_toi_han_qty,
+        r.finding_tre_qty,
+        r.finding_dung_han_qty,
+        r.sx_tre_qty,
+
+        -- casting status
+        r.po_casting_status,
+
+        r.pct_casting_dung_han,
+        r.pct_casting_tre,
+        r.pct_chua_casting_tre,
+        r.pct_chua_casting_chua_toi_han,
+
+        r.casting_dung_han_qty,
+        r.casting_tre_qty,
+        r.chua_casting_tre_qty,
+        r.chua_casting_chua_toi_han_qty,
+
+        -- packing
+        r.po_packing_status,
+        r.po_packing_status_2,
+
+        r.pct_packing_early_qty,
+        r.pct_packing_late_qty,
+        r.pct_not_packing_qty,
+        r.pct_not_packing_late_qty,
+
+        r.packing_early_qty,
+        r.packing_late_qty,
+        r.not_packing_qty,
+        r.not_packing_late_qty,
+        
+        --
+        r.pct_packed,
+        r.pct_invoice,
+        r.pct_cancel,
+        r.po_qty_cancel_adj,
+        r.po_actual_qty,
+        r.po_actual_wip_qty_adj,
+        r.po_actual_qty_packing_adj,
+        r.po_actual_qty_invoice_adj,
+        r.thoi_gian_nhan_don,
+        r.thoi_gian_trong_sx,
+        r.min_date_in_wip
+
+
+    FROM src_order_header l
+    LEFT JOIN "postgres"."core"."khsx_fct_bag_summary" r
+        ON l.order_id = r.order_id
+),
+
+--  Tính toán thêm cột ngày còn lại và phân loại range
+final AS (
+    SELECT
+        *,
+        -- Số ngày còn lại (dương nếu chưa đến hạn, âm nếu trễ)
+        (min_finish_date::date - CURRENT_DATE) AS remaining_days,
+
+        -- Phân loại theo range
+        CASE
+            WHEN (min_finish_date::date - CURRENT_DATE) <= 0 THEN 'e. Trễ'
+            WHEN (min_finish_date::date - CURRENT_DATE) <= 5 THEN 'd. 0 - 5'
+            WHEN (min_finish_date::date - CURRENT_DATE) <= 10 THEN 'c. 6 - 10'
+            WHEN (min_finish_date::date - CURRENT_DATE) < 20 THEN 'b. 11 - 20'
+            ELSE 'a. >20 ngày'
+        END AS remaining_days_range,
+        -- Phân loại range số lượng trong PO
+        CASE
+            WHEN po_qty_adj <= 100 THEN '0-100'
+            WHEN po_qty_adj <= 200 THEN '100-200'
+            WHEN po_qty_adj <= 300 THEN '200-300'
+            WHEN po_qty_adj <= 400 THEN '300-400'
+            WHEN po_qty_adj <= 500 THEN '400-500'
+            WHEN po_qty_adj <= 600 THEN '500-600'
+            WHEN po_qty_adj <= 900 THEN '700-900'
+            WHEN po_qty_adj <= 1200 THEN '900-1200'
+            ELSE 'Lớn hơn 1200'
+        END AS qty_po_range,
+    CASE
+        WHEN diff_day_po < 7  THEN '1. Dưới 7 ngày'
+        WHEN diff_day_po < 11 THEN '2. 7–10 ngày'
+        WHEN diff_day_po < 16 THEN '3. 11–15 ngày'
+        WHEN diff_day_po < 21 THEN '4. 16–20 ngày'
+        ELSE '5. Trên 20 ngày'
+    END AS diff_day_po_range
+    FROM joined
+   
+)
+
+
+SELECT * FROM final
+  );
+  
+[0m05:08:01.968379 [debug] [Thread-8  ]: SQL status: SELECT 55026 in 1.0 seconds
+[0m05:08:01.972610 [debug] [Thread-8  ]: Using postgres connection "model.dbt_project.khsx_dim_order"
+[0m05:08:01.973106 [debug] [Thread-8  ]: On model.dbt_project.khsx_dim_order: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "prod", "node_id": "model.dbt_project.khsx_dim_order"} */
+alter table "postgres"."core"."khsx_dim_order" rename to "khsx_dim_order__dbt_backup"
+[0m05:08:01.974244 [debug] [Thread-8  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:08:01.976850 [debug] [Thread-8  ]: Using postgres connection "model.dbt_project.khsx_dim_order"
+[0m05:08:01.977280 [debug] [Thread-8  ]: On model.dbt_project.khsx_dim_order: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "prod", "node_id": "model.dbt_project.khsx_dim_order"} */
+alter table "postgres"."core"."khsx_dim_order__dbt_tmp" rename to "khsx_dim_order"
+[0m05:08:01.978189 [debug] [Thread-8  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:08:01.980386 [debug] [Thread-8  ]: On model.dbt_project.khsx_dim_order: COMMIT
+[0m05:08:01.980842 [debug] [Thread-8  ]: Using postgres connection "model.dbt_project.khsx_dim_order"
+[0m05:08:01.981222 [debug] [Thread-8  ]: On model.dbt_project.khsx_dim_order: COMMIT
+[0m05:08:01.985116 [debug] [Thread-8  ]: SQL status: COMMIT in 0.0 seconds
+[0m05:08:01.987871 [debug] [Thread-8  ]: Using postgres connection "model.dbt_project.khsx_dim_order"
+[0m05:08:01.988308 [debug] [Thread-8  ]: On model.dbt_project.khsx_dim_order: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "prod", "node_id": "model.dbt_project.khsx_dim_order"} */
+drop table if exists "postgres"."core"."khsx_dim_order__dbt_backup" cascade
+[0m05:08:02.009944 [debug] [Thread-8  ]: SQL status: DROP TABLE in 0.0 seconds
+[0m05:08:02.011575 [debug] [Thread-8  ]: Timing info for model.dbt_project.khsx_dim_order (execute): 05:08:01.182406 => 05:08:02.011416
+[0m05:08:02.012024 [debug] [Thread-8  ]: On model.dbt_project.khsx_dim_order: Close
+[0m05:08:02.012951 [info ] [Thread-8  ]: 48 of 48 OK created sql table model core.khsx_dim_order ........................ [[32mSELECT 55026[0m in 0.84s]
+[0m05:08:02.013507 [debug] [Thread-8  ]: Finished running node model.dbt_project.khsx_dim_order
+[0m05:08:02.016524 [debug] [MainThread]: Using postgres connection "master"
+[0m05:08:02.016986 [debug] [MainThread]: On master: BEGIN
+[0m05:08:02.017329 [debug] [MainThread]: Opening a new connection, currently in state closed
+[0m05:08:02.022825 [debug] [MainThread]: SQL status: BEGIN in 0.0 seconds
+[0m05:08:02.023253 [debug] [MainThread]: On master: COMMIT
+[0m05:08:02.023595 [debug] [MainThread]: Using postgres connection "master"
+[0m05:08:02.023937 [debug] [MainThread]: On master: COMMIT
+[0m05:08:02.024490 [debug] [MainThread]: SQL status: COMMIT in 0.0 seconds
+[0m05:08:02.024856 [debug] [MainThread]: On master: Close
+[0m05:08:02.025493 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m05:08:02.025855 [debug] [MainThread]: Connection 'model.dbt_project.khsx_fct_bag_summary' was properly closed.
+[0m05:08:02.026177 [debug] [MainThread]: Connection 'model.dbt_project.khsx_dim_bag_std_time_quy_doi' was properly closed.
+[0m05:08:02.026476 [debug] [MainThread]: Connection 'model.dbt_project.khsx_stg_baghistory' was properly closed.
+[0m05:08:02.026783 [debug] [MainThread]: Connection 'model.dbt_project.khsx_stg_mpdope' was properly closed.
+[0m05:08:02.027079 [debug] [MainThread]: Connection 'model.dbt_project.khsx_dim_bag' was properly closed.
+[0m05:08:02.027385 [debug] [MainThread]: Connection 'model.dbt_project.khsx_dim_customer' was properly closed.
+[0m05:08:02.027673 [debug] [MainThread]: Connection 'model.dbt_project.khsx_fact_mpdope_itemno' was properly closed.
+[0m05:08:02.027977 [debug] [MainThread]: Connection 'model.dbt_project.khsx_dim_order' was properly closed.
+[0m05:08:02.028486 [info ] [MainThread]: 
+[0m05:08:02.028847 [info ] [MainThread]: Finished running 20 view models, 26 table models, 2 incremental models in 0 hours 2 minutes and 44.00 seconds (164.00s).
+[0m05:08:02.033484 [debug] [MainThread]: Command end result
+[0m05:08:02.058658 [info ] [MainThread]: 
+[0m05:08:02.059226 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m05:08:02.059600 [info ] [MainThread]: 
+[0m05:08:02.059955 [info ] [MainThread]: Done. PASS=48 WARN=0 ERROR=0 SKIP=0 TOTAL=48
+[0m05:08:02.060483 [debug] [MainThread]: Command `dbt run` succeeded at 05:08:02.060399 after 164.28 seconds
+[0m05:08:02.060914 [debug] [MainThread]: Flushing usage events
+[0m05:08:07.400213 [debug] [MainThread]: Error sending anonymous usage statistics. Disabling tracking for this execution. If you wish to permanently disable tracking, see: https://docs.getdbt.com/reference/global-configs#send-anonymous-usage-stats.
+[0m05:25:03.454508 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc9356b370>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc925e8910>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc925e88b0>]}
+
+
+============================== 05:25:03.475132 | 18283d04-a223-44bf-a488-8079ae8953b1 ==============================
+[0m05:25:03.475132 [info ] [MainThread]: Running with dbt=1.5.9
+[0m05:25:03.475667 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'debug': 'True', 'profiles_dir': '/opt/airflow/dbt_project/profiles', 'log_path': '/opt/airflow/dbt_project/logs', 'fail_fast': 'False', 'version_check': 'True', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'static_parser': 'True', 'log_format': 'default', 'introspect': 'True', 'target_path': 'None', 'send_anonymous_usage_stats': 'True'}
+[0m05:25:03.539197 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'project_id', 'label': '18283d04-a223-44bf-a488-8079ae8953b1', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc91c5edf0>]}
+[0m05:25:03.554232 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'adapter_info', 'label': '18283d04-a223-44bf-a488-8079ae8953b1', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc919acb80>]}
+[0m05:25:03.555093 [info ] [MainThread]: Registered adapter: postgres=1.5.9
+[0m05:25:03.569545 [debug] [MainThread]: checksum: dd837546c89c9d03f3c2cb0ca6165266a30da6076d5d44e9991f7c5a8e5f5831, vars: {}, profile: , target: , version: 1.5.9
+[0m05:25:03.593392 [info ] [MainThread]: Unable to do partial parsing because config vars, config profile, or config target have changed
+[0m05:25:03.593948 [debug] [MainThread]: previous checksum: dd837546c89c9d03f3c2cb0ca6165266a30da6076d5d44e9991f7c5a8e5f5831, current checksum: 82b896cdbce91d0525fa1b2869670fef398e0a46305225564ec5298906834f6f
+[0m05:25:03.594330 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'partial_parser', 'label': '18283d04-a223-44bf-a488-8079ae8953b1', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc919ac550>]}
+[0m05:25:04.300148 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_hr_production_line_transfer.sql
+[0m05:25:04.312037 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_wc_group_proto.sql
+[0m05:25:04.315513 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_tbldailyin.sql
+[0m05:25:04.318846 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_hr_checkinout.sql
+[0m05:25:04.322089 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_tblefficdetail.sql
+[0m05:25:04.325109 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_employee.sql
+[0m05:25:04.328133 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_hr_employee.sql
+[0m05:25:04.331075 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_checkinout.sql
+[0m05:25:04.334036 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_tblinvoice.sql
+[0m05:25:04.337152 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_hr_production_line.sql
+[0m05:25:04.340366 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_tblpacking.sql
+[0m05:25:04.343591 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_followcustomerorder.sql
+[0m05:25:04.346596 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_bag_department.sql
+[0m05:25:04.350153 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_daily_output_of_factory.sql
+[0m05:25:04.353328 [debug] [MainThread]: 1603: static parser failed on staging/khsx_stg_baghistory.sql
+[0m05:25:04.363552 [debug] [MainThread]: 1602: parser fallback to jinja rendering on staging/khsx_stg_baghistory.sql
+[0m05:25:04.365100 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_tblitemtype.sql
+[0m05:25:04.368236 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_followcustomerorder.sql
+[0m05:25:04.371225 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_tblBagMissingComp.sql
+[0m05:25:04.374417 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_daily_stock.sql
+[0m05:25:04.377695 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_baghistory.sql
+[0m05:25:04.380757 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_customer_clv_prediction.sql
+[0m05:25:04.383827 [debug] [MainThread]: 1699: static parser successfully parsed staging/haohut_stg_journal_history.sql
+[0m05:25:04.386921 [debug] [MainThread]: 1699: static parser successfully parsed staging/haohut_stg_eviction_gold.sql
+[0m05:25:04.389938 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_mistake.sql
+[0m05:25:04.392899 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_tblcatalog.sql
+[0m05:25:04.395866 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_bag_department_wax.sql
+[0m05:25:04.399714 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_employee_mistake.sql
+[0m05:25:04.402857 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_tblitem.sql
+[0m05:25:04.405891 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_tblItem.sql
+[0m05:25:04.408865 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_orderdetail.sql
+[0m05:25:04.411836 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_tblcatalog.sql
+[0m05:25:04.415235 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_productivity_factory.sql
+[0m05:25:04.418343 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_mistakehistory.sql
+[0m05:25:04.421481 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_mpdope.sql
+[0m05:25:04.424669 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_department_from_factory.sql
+[0m05:25:04.427988 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_department.sql
+[0m05:25:04.430997 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_orderheader.sql
+[0m05:25:04.434039 [debug] [MainThread]: 1603: static parser failed on staging/khsx_stg_orderheader.sql
+[0m05:25:04.448951 [debug] [MainThread]: 1602: parser fallback to jinja rendering on staging/khsx_stg_orderheader.sql
+[0m05:25:04.450559 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_workcenter.sql
+[0m05:25:04.453588 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_tblcustomer.sql
+[0m05:25:04.456552 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_tblefficdetail.sql
+[0m05:25:04.459472 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_lop.sql
+[0m05:25:04.462707 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_rfm_customer_segment.sql
+[0m05:25:04.465701 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_categories.sql
+[0m05:25:04.468788 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_tblPrice.sql
+[0m05:25:04.471745 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_wc_name_group_sort.sql
+[0m05:25:04.474935 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_employee.sql
+[0m05:25:04.478009 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_tbldailyout.sql
+[0m05:25:04.480987 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_workcenter.sql
+[0m05:25:04.484091 [debug] [MainThread]: 1699: static parser successfully parsed staging/haohut_stg_journal_header.sql
+[0m05:25:04.487492 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_bagheader.sql
+[0m05:25:04.490692 [debug] [MainThread]: 1699: static parser successfully parsed staging/khsx_stg_orderdetail.sql
+[0m05:25:04.493677 [debug] [MainThread]: 1699: static parser successfully parsed staging/stg_hr_department.sql
+[0m05:25:04.496648 [debug] [MainThread]: 1603: static parser failed on marts/agg_bag_qty_daily.sql
+[0m05:25:04.501868 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/agg_bag_qty_daily.sql
+[0m05:25:04.503359 [debug] [MainThread]: 1699: static parser successfully parsed marts/fact_sales_order.sql
+[0m05:25:04.506271 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_productionprocess.sql
+[0m05:25:04.509196 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_dim_date.sql
+[0m05:25:04.512406 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_wc_quan_ly_tien_do.sql
+[0m05:25:04.515551 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_departments.sql
+[0m05:25:04.518598 [debug] [MainThread]: 1603: static parser failed on marts/haohut_fact_gold_movement.sql
+[0m05:25:04.525904 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/haohut_fact_gold_movement.sql
+[0m05:25:04.527571 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_item.sql
+[0m05:25:04.530983 [debug] [MainThread]: 1699: static parser successfully parsed marts/fact_productivity_optimized.sql
+[0m05:25:04.534246 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_fact_efficdetail.sql
+[0m05:25:04.537445 [debug] [MainThread]: 1699: static parser successfully parsed marts/fact_bag_process_sample_proto.sql
+[0m05:25:04.540483 [debug] [MainThread]: 1603: static parser failed on marts/fact_bag_process.sql
+[0m05:25:04.548304 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/fact_bag_process.sql
+[0m05:25:04.549844 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_hr_employee.sql
+[0m05:25:04.553004 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_facility.sql
+[0m05:25:04.556154 [debug] [MainThread]: 1699: static parser successfully parsed marts/haohut_fact_gold_summary.sql
+[0m05:25:04.559387 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_fact_leadtime_bag.sql
+[0m05:25:04.562665 [debug] [MainThread]: 1603: static parser failed on marts/khsx_dim_bag.sql
+[0m05:25:04.572692 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/khsx_dim_bag.sql
+[0m05:25:04.574250 [debug] [MainThread]: 1603: static parser failed on marts/khsx_dim_tblcatalog.sql
+[0m05:25:04.579795 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/khsx_dim_tblcatalog.sql
+[0m05:25:04.581281 [debug] [MainThread]: 1699: static parser successfully parsed marts/haohut_dim_worker_team.sql
+[0m05:25:04.584515 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_fact_leadtime_executive_summary.sql
+[0m05:25:04.587680 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_workcenter.sql
+[0m05:25:04.590771 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_fact_productivity_department.sql
+[0m05:25:04.593792 [debug] [MainThread]: 1603: static parser failed on marts/haohut_dim_worker_team_old.sql
+[0m05:25:04.601455 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/haohut_dim_worker_team_old.sql
+[0m05:25:04.603110 [debug] [MainThread]: 1603: static parser failed on marts/khsx_dim_workcenter.sql
+[0m05:25:04.610260 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/khsx_dim_workcenter.sql
+[0m05:25:04.612089 [debug] [MainThread]: 1603: static parser failed on marts/khsx_dim_mpdope.sql
+[0m05:25:04.618830 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/khsx_dim_mpdope.sql
+[0m05:25:04.620633 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_order_sample_proto.sql
+[0m05:25:04.624147 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_detail_baghistory.sql
+[0m05:25:04.627463 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_dim_order.sql
+[0m05:25:04.631072 [debug] [MainThread]: 1699: static parser successfully parsed marts/agg_inventory_item_analysis.sql
+[0m05:25:04.634626 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_fact_leadtime_workcenter.sql
+[0m05:25:04.637809 [debug] [MainThread]: 1603: static parser failed on marts/fact_baghistory.sql
+[0m05:25:04.645389 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/fact_baghistory.sql
+[0m05:25:04.647133 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_departments.sql
+[0m05:25:04.650761 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_mistake.sql
+[0m05:25:04.653999 [debug] [MainThread]: 1603: static parser failed on marts/dim_date_productivity.sql
+[0m05:25:04.678884 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/dim_date_productivity.sql
+[0m05:25:04.680652 [debug] [MainThread]: 1603: static parser failed on marts/khsx_dim_customer.sql
+[0m05:25:04.687898 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/khsx_dim_customer.sql
+[0m05:25:04.689890 [debug] [MainThread]: 1699: static parser successfully parsed marts/rfm_customer_segment.sql
+[0m05:25:04.693227 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_fact_mpdope_itemno.sql
+[0m05:25:04.696504 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_customer.sql
+[0m05:25:04.699618 [debug] [MainThread]: 1603: static parser failed on marts/khsx_dim_departments.sql
+[0m05:25:04.706858 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/khsx_dim_departments.sql
+[0m05:25:04.708689 [debug] [MainThread]: 1699: static parser successfully parsed marts/fact_daily_stock.sql
+[0m05:25:04.712140 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_dim_lop.sql
+[0m05:25:04.715285 [debug] [MainThread]: 1603: static parser failed on marts/haohut_fact_gold_refining.sql
+[0m05:25:04.722271 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/haohut_fact_gold_refining.sql
+[0m05:25:04.723996 [debug] [MainThread]: 1603: static parser failed on marts/haohut_dim_journal.sql
+[0m05:25:04.729800 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/haohut_dim_journal.sql
+[0m05:25:04.731345 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_date.sql
+[0m05:25:04.734294 [debug] [MainThread]: 1699: static parser successfully parsed marts/fact_invoice.sql
+[0m05:25:04.737520 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_bag.sql
+[0m05:25:04.741227 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_detail_bag.sql
+[0m05:25:04.744420 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_fact_cohort_packing.sql
+[0m05:25:04.747386 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_employee_mistake.sql
+[0m05:25:04.750536 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_fct_bag_summary.sql
+[0m05:25:04.753919 [debug] [MainThread]: 1699: static parser successfully parsed marts/fact_checkinout.sql
+[0m05:25:04.756859 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_wc_name_group_sort.sql
+[0m05:25:04.759701 [debug] [MainThread]: 1699: static parser successfully parsed marts/fact_efficdetail.sql
+[0m05:25:04.762884 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_fact_leadtime_workcenter_agg.sql
+[0m05:25:04.766168 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_dim_sales_order.sql
+[0m05:25:04.769065 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_drawing.sql
+[0m05:25:04.771989 [debug] [MainThread]: 1603: static parser failed on marts/khsx_dim_tblitemtype.sql
+[0m05:25:04.778505 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/khsx_dim_tblitemtype.sql
+[0m05:25:04.780375 [debug] [MainThread]: 1699: static parser successfully parsed marts/agg_inventory_period.sql
+[0m05:25:04.783594 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_dim_bag_proto.sql
+[0m05:25:04.786827 [debug] [MainThread]: 1699: static parser successfully parsed marts/fact_gold_journal_in_out.sql
+[0m05:25:04.790458 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_detail_po.sql
+[0m05:25:04.793602 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_shift.sql
+[0m05:25:04.796709 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_department.sql
+[0m05:25:04.799712 [debug] [MainThread]: 1603: static parser failed on marts/fact_mistakehistory.sql
+[0m05:25:04.807344 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/fact_mistakehistory.sql
+[0m05:25:04.809048 [debug] [MainThread]: 1699: static parser successfully parsed marts/customer_clv_prediction.sql
+[0m05:25:04.812439 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_productionline.sql
+[0m05:25:04.815602 [debug] [MainThread]: 1603: static parser failed on marts/khsx_dim_employee.sql
+[0m05:25:04.824076 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/khsx_dim_employee.sql
+[0m05:25:04.825791 [debug] [MainThread]: 1699: static parser successfully parsed marts/fct_daily_output_of_factory.sql
+[0m05:25:04.829246 [debug] [MainThread]: 1699: static parser successfully parsed marts/fact_order.sql
+[0m05:25:04.832440 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_wc_group_gio_lam_hieu_dung.sql
+[0m05:25:04.835511 [debug] [MainThread]: 1603: static parser failed on marts/khsx_fact_bag_process.sql
+[0m05:25:04.847557 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/khsx_fact_bag_process.sql
+[0m05:25:04.849337 [debug] [MainThread]: 1699: static parser successfully parsed marts/dim_employee.sql
+[0m05:25:04.852720 [debug] [MainThread]: 1699: static parser successfully parsed marts/fact_productivity.sql
+[0m05:25:04.855687 [debug] [MainThread]: 1603: static parser failed on marts/haohut_dim_wcname.sql
+[0m05:25:04.862465 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/haohut_dim_wcname.sql
+[0m05:25:04.864162 [debug] [MainThread]: 1699: static parser successfully parsed marts/haohut_fact_gold_journal_current.sql
+[0m05:25:04.867644 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_fact_leadtime_order.sql
+[0m05:25:04.870916 [debug] [MainThread]: 1699: static parser successfully parsed marts/khsx_dim_bag_std_time_quy_doi.sql
+[0m05:25:04.873953 [debug] [MainThread]: 1603: static parser failed on marts/khsx_dim_tblitem.sql
+[0m05:25:04.880901 [debug] [MainThread]: 1602: parser fallback to jinja rendering on marts/khsx_dim_tblitem.sql
+[0m05:25:05.088787 [warn ] [MainThread]: [[33mWARNING[0m]: Did not find matching node for patch with name 'khsx_agg_leadtime_distribution' in the 'models' section of file 'models/marts/schema.yml'
+[0m05:25:05.338916 [warn ] [MainThread]: [[33mWARNING[0m]: Configuration paths exist in your dbt_project.yml file which do not apply to any resources.
+There are 2 unused configuration paths:
+- models.dbt_project.core.fact_mistakehistory
+- models.dbt_project.core.dim_bag
+[0m05:25:05.348902 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'load_project', 'label': '18283d04-a223-44bf-a488-8079ae8953b1', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc90c5a910>]}
+[0m05:25:05.385224 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'resource_counts', 'label': '18283d04-a223-44bf-a488-8079ae8953b1', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc90c5a460>]}
+[0m05:25:05.385921 [info ] [MainThread]: Found 131 models, 18 tests, 0 snapshots, 0 analyses, 426 macros, 0 operations, 13 seed files, 57 sources, 0 exposures, 0 metrics, 0 groups
+[0m05:25:05.386294 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'runnable_timing', 'label': '18283d04-a223-44bf-a488-8079ae8953b1', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc90c5aee0>]}
+[0m05:25:05.393140 [info ] [MainThread]: 
+[0m05:25:05.393937 [debug] [MainThread]: Acquiring new postgres connection 'master'
+[0m05:25:05.395374 [debug] [ThreadPool]: Acquiring new postgres connection 'list_postgres'
+[0m05:25:05.400839 [debug] [ThreadPool]: Using postgres connection "list_postgres"
+[0m05:25:05.401303 [debug] [ThreadPool]: On list_postgres: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "connection_name": "list_postgres"} */
+
+    select distinct nspname from pg_namespace
+  
+[0m05:25:05.401656 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m05:25:05.409600 [debug] [ThreadPool]: SQL status: SELECT 454 in 0.0 seconds
+[0m05:25:05.412331 [debug] [ThreadPool]: On list_postgres: Close
+[0m05:25:05.418227 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_postgres, now list_postgres_test_data_seed)
+[0m05:25:05.424552 [debug] [ThreadPool]: Acquiring new postgres connection 'list_postgres_test'
+[0m05:25:05.423727 [debug] [ThreadPool]: Using postgres connection "list_postgres_test_data_seed"
+[0m05:25:05.428075 [debug] [ThreadPool]: Using postgres connection "list_postgres_test"
+[0m05:25:05.428609 [debug] [ThreadPool]: On list_postgres_test_data_seed: BEGIN
+[0m05:25:05.429102 [debug] [ThreadPool]: On list_postgres_test: BEGIN
+[0m05:25:05.429552 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m05:25:05.430007 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m05:25:05.435908 [debug] [ThreadPool]: SQL status: BEGIN in 0.0 seconds
+[0m05:25:05.436479 [debug] [ThreadPool]: SQL status: BEGIN in 0.0 seconds
+[0m05:25:05.437080 [debug] [ThreadPool]: Using postgres connection "list_postgres_test"
+[0m05:25:05.437585 [debug] [ThreadPool]: Using postgres connection "list_postgres_test_data_seed"
+[0m05:25:05.438083 [debug] [ThreadPool]: On list_postgres_test: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "connection_name": "list_postgres_test"} */
+select
+      'postgres' as database,
+      tablename as name,
+      schemaname as schema,
+      'table' as type
+    from pg_tables
+    where schemaname ilike 'test'
+    union all
+    select
+      'postgres' as database,
+      viewname as name,
+      schemaname as schema,
+      'view' as type
+    from pg_views
+    where schemaname ilike 'test'
+  
+[0m05:25:05.438567 [debug] [ThreadPool]: On list_postgres_test_data_seed: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "connection_name": "list_postgres_test_data_seed"} */
+select
+      'postgres' as database,
+      tablename as name,
+      schemaname as schema,
+      'table' as type
+    from pg_tables
+    where schemaname ilike 'test_data_seed'
+    union all
+    select
+      'postgres' as database,
+      viewname as name,
+      schemaname as schema,
+      'view' as type
+    from pg_views
+    where schemaname ilike 'test_data_seed'
+  
+[0m05:25:05.446303 [debug] [ThreadPool]: SQL status: SELECT 88 in 0.0 seconds
+[0m05:25:05.446876 [debug] [ThreadPool]: SQL status: SELECT 14 in 0.0 seconds
+[0m05:25:05.449543 [debug] [ThreadPool]: On list_postgres_test: ROLLBACK
+[0m05:25:05.451255 [debug] [ThreadPool]: On list_postgres_test_data_seed: ROLLBACK
+[0m05:25:05.451966 [debug] [ThreadPool]: On list_postgres_test: Close
+[0m05:25:05.452431 [debug] [ThreadPool]: On list_postgres_test_data_seed: Close
+[0m05:25:05.470057 [debug] [MainThread]: Using postgres connection "master"
+[0m05:25:05.470528 [debug] [MainThread]: On master: BEGIN
+[0m05:25:05.470880 [debug] [MainThread]: Opening a new connection, currently in state init
+[0m05:25:05.476300 [debug] [MainThread]: SQL status: BEGIN in 0.0 seconds
+[0m05:25:05.476711 [debug] [MainThread]: Using postgres connection "master"
+[0m05:25:05.477115 [debug] [MainThread]: On master: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "connection_name": "master"} */
+with relation as (
+        select
+            pg_rewrite.ev_class as class,
+            pg_rewrite.oid as id
+        from pg_rewrite
+    ),
+    class as (
+        select
+            oid as id,
+            relname as name,
+            relnamespace as schema,
+            relkind as kind
+        from pg_class
+    ),
+    dependency as (
+        select distinct
+            pg_depend.objid as id,
+            pg_depend.refobjid as ref
+        from pg_depend
+    ),
+    schema as (
+        select
+            pg_namespace.oid as id,
+            pg_namespace.nspname as name
+        from pg_namespace
+        where nspname != 'information_schema' and nspname not like 'pg\_%'
+    ),
+    referenced as (
+        select
+            relation.id AS id,
+            referenced_class.name ,
+            referenced_class.schema ,
+            referenced_class.kind
+        from relation
+        join class as referenced_class on relation.class=referenced_class.id
+        where referenced_class.kind in ('r', 'v')
+    ),
+    relationships as (
+        select
+            referenced.name as referenced_name,
+            referenced.schema as referenced_schema_id,
+            dependent_class.name as dependent_name,
+            dependent_class.schema as dependent_schema_id,
+            referenced.kind as kind
+        from referenced
+        join dependency on referenced.id=dependency.id
+        join class as dependent_class on dependency.ref=dependent_class.id
+        where
+            (referenced.name != dependent_class.name or
+             referenced.schema != dependent_class.schema)
+    )
+
+    select
+        referenced_schema.name as referenced_schema,
+        relationships.referenced_name as referenced_name,
+        dependent_schema.name as dependent_schema,
+        relationships.dependent_name as dependent_name
+    from relationships
+    join schema as dependent_schema on relationships.dependent_schema_id=dependent_schema.id
+    join schema as referenced_schema on relationships.referenced_schema_id=referenced_schema.id
+    group by referenced_schema, referenced_name, dependent_schema, dependent_name
+    order by referenced_schema, referenced_name, dependent_schema, dependent_name;
+[0m05:25:05.537176 [debug] [MainThread]: SQL status: SELECT 60 in 0.0 seconds
+[0m05:25:05.540415 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'runnable_timing', 'label': '18283d04-a223-44bf-a488-8079ae8953b1', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc93aec310>]}
+[0m05:25:05.540995 [debug] [MainThread]: On master: ROLLBACK
+[0m05:25:05.541633 [debug] [MainThread]: Using postgres connection "master"
+[0m05:25:05.542018 [debug] [MainThread]: On master: BEGIN
+[0m05:25:05.542612 [debug] [MainThread]: SQL status: BEGIN in 0.0 seconds
+[0m05:25:05.542991 [debug] [MainThread]: On master: COMMIT
+[0m05:25:05.543319 [debug] [MainThread]: Using postgres connection "master"
+[0m05:25:05.543638 [debug] [MainThread]: On master: COMMIT
+[0m05:25:05.544100 [debug] [MainThread]: SQL status: COMMIT in 0.0 seconds
+[0m05:25:05.544654 [debug] [MainThread]: On master: Close
+[0m05:25:05.545385 [info ] [MainThread]: Concurrency: 8 threads (target='dev')
+[0m05:25:05.545751 [info ] [MainThread]: 
+[0m05:25:05.558967 [debug] [Thread-1  ]: Began running node model.dbt_project.haohut_stg_eviction_gold
+[0m05:25:05.559578 [debug] [Thread-2  ]: Began running node model.dbt_project.haohut_stg_journal_header
+[0m05:25:05.560317 [debug] [Thread-3  ]: Began running node model.dbt_project.haohut_stg_journal_history
+[0m05:25:05.561296 [info ] [Thread-1  ]: 1 of 8 START sql view model test.haohut_stg_eviction_gold ...................... [RUN]
+[0m05:25:05.562060 [info ] [Thread-2  ]: 2 of 8 START sql view model test.haohut_stg_journal_header ..................... [RUN]
+[0m05:25:05.562668 [info ] [Thread-3  ]: 3 of 8 START sql view model test.haohut_stg_journal_history .................... [RUN]
+[0m05:25:05.563489 [debug] [Thread-1  ]: Re-using an available connection from the pool (formerly list_postgres_test_data_seed, now model.dbt_project.haohut_stg_eviction_gold)
+[0m05:25:05.564330 [debug] [Thread-2  ]: Re-using an available connection from the pool (formerly list_postgres_test, now model.dbt_project.haohut_stg_journal_header)
+[0m05:25:05.565201 [debug] [Thread-3  ]: Acquiring new postgres connection 'model.dbt_project.haohut_stg_journal_history'
+[0m05:25:05.565810 [debug] [Thread-1  ]: Began compiling node model.dbt_project.haohut_stg_eviction_gold
+[0m05:25:05.566569 [debug] [Thread-2  ]: Began compiling node model.dbt_project.haohut_stg_journal_header
+[0m05:25:05.567060 [debug] [Thread-3  ]: Began compiling node model.dbt_project.haohut_stg_journal_history
+[0m05:25:05.574056 [debug] [Thread-1  ]: Writing injected SQL for node "model.dbt_project.haohut_stg_eviction_gold"
+[0m05:25:05.578319 [debug] [Thread-2  ]: Writing injected SQL for node "model.dbt_project.haohut_stg_journal_header"
+[0m05:25:05.582077 [debug] [Thread-3  ]: Writing injected SQL for node "model.dbt_project.haohut_stg_journal_history"
+[0m05:25:05.583458 [debug] [Thread-3  ]: Timing info for model.dbt_project.haohut_stg_journal_history (compile): 05:25:05.578816 => 05:25:05.583216
+[0m05:25:05.583997 [debug] [Thread-2  ]: Timing info for model.dbt_project.haohut_stg_journal_header (compile): 05:25:05.574460 => 05:25:05.583810
+[0m05:25:05.584418 [debug] [Thread-3  ]: Began executing node model.dbt_project.haohut_stg_journal_history
+[0m05:25:05.584914 [debug] [Thread-2  ]: Began executing node model.dbt_project.haohut_stg_journal_header
+[0m05:25:05.585492 [debug] [Thread-1  ]: Timing info for model.dbt_project.haohut_stg_eviction_gold (compile): 05:25:05.567421 => 05:25:05.585182
+[0m05:25:05.633703 [debug] [Thread-3  ]: Writing runtime sql for node "model.dbt_project.haohut_stg_journal_history"
+[0m05:25:05.634113 [debug] [Thread-2  ]: Writing runtime sql for node "model.dbt_project.haohut_stg_journal_header"
+[0m05:25:05.634806 [debug] [Thread-1  ]: Began executing node model.dbt_project.haohut_stg_eviction_gold
+[0m05:25:05.636093 [debug] [Thread-2  ]: Using postgres connection "model.dbt_project.haohut_stg_journal_header"
+[0m05:25:05.636562 [debug] [Thread-3  ]: Using postgres connection "model.dbt_project.haohut_stg_journal_history"
+[0m05:25:05.643151 [debug] [Thread-1  ]: Writing runtime sql for node "model.dbt_project.haohut_stg_eviction_gold"
+[0m05:25:05.643813 [debug] [Thread-2  ]: On model.dbt_project.haohut_stg_journal_header: BEGIN
+[0m05:25:05.644581 [debug] [Thread-3  ]: On model.dbt_project.haohut_stg_journal_history: BEGIN
+[0m05:25:05.645572 [debug] [Thread-2  ]: Opening a new connection, currently in state closed
+[0m05:25:05.646088 [debug] [Thread-3  ]: Opening a new connection, currently in state init
+[0m05:25:05.647014 [debug] [Thread-1  ]: Using postgres connection "model.dbt_project.haohut_stg_eviction_gold"
+[0m05:25:05.647642 [debug] [Thread-1  ]: On model.dbt_project.haohut_stg_eviction_gold: BEGIN
+[0m05:25:05.648259 [debug] [Thread-1  ]: Opening a new connection, currently in state closed
+[0m05:25:05.653035 [debug] [Thread-2  ]: SQL status: BEGIN in 0.0 seconds
+[0m05:25:05.653588 [debug] [Thread-2  ]: Using postgres connection "model.dbt_project.haohut_stg_journal_header"
+[0m05:25:05.654070 [debug] [Thread-2  ]: On model.dbt_project.haohut_stg_journal_header: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_stg_journal_header"} */
+
+  create view "postgres"."test"."haohut_stg_journal_header__dbt_tmp"
+    
+    
+  as (
+    with journal_header AS
+(
+    select
+        "Facility"              as facility,
+        "JournalID"             as journal_id,
+        case 
+            when "FromDate" is not null 
+            then ("FromDate"::date) 
+            else null 
+        end as from_date,
+        case 
+            when "ToDate" is not null 
+            then ("ToDate"::date) 
+            else null 
+        end as to_date,
+        "WorkerID"              as worker_id,
+        "WorkerTeam"             as worker_team,
+        "WorkerName"             as worker_name,
+        "WorkerDepartment"       as worker_department,
+        "Status"                as status,
+        "Sites"                 as sites,
+        "ProductionProcess"     as production_process,
+        'JournalHeader'     as source
+    from "postgres"."raw"."JournalHeader"
+
+    union all
+    select
+        "Facility"              as facility,
+        "JournalID"             as journal_id,
+        case 
+            when "FromDate" is not null 
+            then ("FromDate"::date) 
+            else null 
+        end as from_date,
+        case 
+            when "ToDate" is not null 
+            then ("ToDate"::date) 
+            else null 
+        end as to_date,
+        "WorkerID"              as worker_id,
+        "WorkerTeam"             as worker_team,
+        "WorkerName"             as worker_name,
+        "WorkerDepartment"       as worker_department,
+        "Status"                as status,
+        "Sites"                 as sites,
+        "ProductionProcess"     as production_process,
+        'JournalHeader2026'     as source
+
+    from "postgres"."raw"."JournalHeader2026"
+
+
+    union all
+    select
+        "Facility"              as facility,
+        "JournalID"             as journal_id,
+        case 
+            when "FromDate" is not null 
+            then ("FromDate"::date) 
+            else null 
+        end as from_date,
+        case 
+            when "ToDate" is not null 
+            then ("ToDate"::date) 
+            else null 
+        end as to_date,
+        "WorkerID"              as worker_id,
+        "WorkerTeam"             as worker_team,
+        "WorkerName"             as worker_name,
+        "WorkerDepartment"       as worker_department,
+        "Status"                as status,
+        "Sites"                 as sites,
+        "ProductionProcess"     as production_process,
+        'JournalHeader2025'     as source
+
+    from "postgres"."raw"."JournalHeader2025"
+
+)
+
+select *
+from journal_header
+  );
+[0m05:25:05.654580 [debug] [Thread-3  ]: SQL status: BEGIN in 0.0 seconds
+[0m05:25:05.655146 [debug] [Thread-3  ]: Using postgres connection "model.dbt_project.haohut_stg_journal_history"
+[0m05:25:05.655657 [debug] [Thread-3  ]: On model.dbt_project.haohut_stg_journal_history: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_stg_journal_history"} */
+
+  create view "postgres"."test"."haohut_stg_journal_history__dbt_tmp"
+    
+    
+  as (
+    with journal_history as (
+    select
+        "Facility"             as facility,
+        "JournalID"            as journal_id,
+        "JournalLine"          as journal_line,
+        "BagNumber"            as bag_number,
+        "Sites"                as sites,
+        "MetalType"            as metal_type,
+        "DspStatus"            as dsp_status,
+        "Qty"::numeric                  as qty,
+        "StepName"             as step_name,
+        "WCName"               as wc_name,
+        "TotalWeightIn"::numeric        as total_weight_in,
+        "TotalWeightOut"::numeric       as total_weight_out,
+        "TotalRemovedWeight"::numeric   as total_removed_weight,
+        "RealRemovedWeight"    as real_removed_weight,
+        "YearGold"::numeric             as year_gold,
+        "ProductionProcess"    as production_process,
+        "RejectWeight"         as reject_weight,
+        "DustWeight"           as dust_weight,
+        (coalesce("RejectWeight"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as reject_weight_24k,
+        (coalesce("DustWeight"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as dust_weight_24k,
+        -- computed
+        (coalesce("TotalWeightIn"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as weight_24k_in,
+        (coalesce("TotalWeightOut"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as weight_24k_out,
+        (coalesce("TotalRemovedWeight"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as weight_24k_loss,
+
+        'JournalHistory'        as source
+    from "postgres"."raw"."JournalHistory"
+    where "MetalType" = 'Gold' and "WCName" not in ('Stone checking')
+
+    union all
+
+    select
+        "Facility"             as facility,
+        "JournalID"            as journal_id,
+        "JournalLine"          as journal_line,
+        "BagNumber"            as bag_number,
+        "Sites"                as sites,
+        "MetalType"            as metal_type,
+        "DspStatus"            as dsp_status,
+        "Qty"::numeric                  as qty,
+        "StepName"             as step_name,
+        "WCName"               as wc_name,
+        "TotalWeightIn"::numeric        as total_weight_in,
+        "TotalWeightOut"::numeric       as total_weight_out,
+        "TotalRemovedWeight"::numeric   as total_removed_weight,
+        "RealRemovedWeight"    as real_removed_weight,
+        "YearGold"::numeric             as year_gold,
+        "ProductionProcess"    as production_process,
+        "RejectWeight"         as reject_weight,
+        "DustWeight"           as dust_weight,
+        (coalesce("RejectWeight"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as reject_weight_24k,
+        (coalesce("DustWeight"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as dust_weight_24k,
+        -- computed
+        (coalesce("TotalWeightIn"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as weight_24k_in,
+        (coalesce("TotalWeightOut"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as weight_24k_out,
+        (coalesce("TotalRemovedWeight"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as weight_24k_loss,
+
+        'JournalHistory2026'        as source
+    from "postgres"."raw"."JournalHistory2026"
+    where "MetalType" = 'Gold' and "WCName" not in ('Stone checking')
+
+    union all
+
+    select
+        "Facility"             as facility,
+        "JournalID"            as journal_id,
+        "JournalLine"          as journal_line,
+        "BagNumber"            as bag_number,
+        "Sites"                as sites,
+        "MetalType"            as metal_type,
+        "DspStatus"            as dsp_status,
+        "Qty"::numeric                  as qty,
+        "StepName"             as step_name,
+        "WCName"               as wc_name,
+        "TotalWeightIn"::numeric        as total_weight_in,
+        "TotalWeightOut"::numeric       as total_weight_out,
+        "TotalRemovedWeight"::numeric   as total_removed_weight,
+        "RealRemovedWeight"    as real_removed_weight,
+        "YearGold"::numeric             as year_gold,
+        "ProductionProcess"    as production_process,
+        "RejectWeight"         as reject_weight,
+        "DustWeight"           as dust_weight,
+        (coalesce("RejectWeight"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as reject_weight_24k,
+        (coalesce("DustWeight"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as dust_weight_24k,
+        -- computed
+        (coalesce("TotalWeightIn"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as weight_24k_in,
+        (coalesce("TotalWeightOut"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as weight_24k_out,
+        (coalesce("TotalRemovedWeight"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as weight_24k_loss,
+
+        'JournalHistory2025'        as source
+    from "postgres"."raw"."JournalHistory2025"
+    where "MetalType" = 'Gold' and "WCName" not in ('Stone checking')
+)
+
+select *
+from journal_history
+  );
+[0m05:25:05.656283 [debug] [Thread-1  ]: SQL status: BEGIN in 0.0 seconds
+[0m05:25:05.657004 [debug] [Thread-1  ]: Using postgres connection "model.dbt_project.haohut_stg_eviction_gold"
+[0m05:25:05.657470 [debug] [Thread-1  ]: On model.dbt_project.haohut_stg_eviction_gold: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_stg_eviction_gold"} */
+
+  create view "postgres"."test"."haohut_stg_eviction_gold__dbt_tmp"
+    
+    
+  as (
+    select
+    "InputDate"::date         as input_date,
+    "EvictionDate"      as eviction_date,
+    concat("EvictionDate", '01')::int     as eviction_date_id,
+    "Sites"             as sites,
+    "WorkerTeam"         as worker_team,
+    "Line"              as eviction_line,
+    "Weight"::numeric            as weight,
+    "YearGold"::numeric          as year_gold,
+    "Remark"            as remark,
+    (coalesce("Weight"::numeric,0) * coalesce("YearGold"::numeric,0) / 99.99) as eviction_weight_24k
+from "postgres"."raw"."tblEvictionGold"
+  );
+[0m05:25:05.694329 [debug] [Thread-1  ]: SQL status: CREATE VIEW in 0.0 seconds
+[0m05:25:05.700711 [debug] [Thread-1  ]: Using postgres connection "model.dbt_project.haohut_stg_eviction_gold"
+[0m05:25:05.701400 [debug] [Thread-1  ]: On model.dbt_project.haohut_stg_eviction_gold: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_stg_eviction_gold"} */
+alter table "postgres"."test"."haohut_stg_eviction_gold__dbt_tmp" rename to "haohut_stg_eviction_gold"
+[0m05:25:05.702486 [debug] [Thread-1  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:25:05.709081 [debug] [Thread-2  ]: SQL status: CREATE VIEW in 0.0 seconds
+[0m05:25:05.717081 [debug] [Thread-1  ]: On model.dbt_project.haohut_stg_eviction_gold: COMMIT
+[0m05:25:05.721151 [debug] [Thread-2  ]: Using postgres connection "model.dbt_project.haohut_stg_journal_header"
+[0m05:25:05.721852 [debug] [Thread-1  ]: Using postgres connection "model.dbt_project.haohut_stg_eviction_gold"
+[0m05:25:05.722425 [debug] [Thread-2  ]: On model.dbt_project.haohut_stg_journal_header: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_stg_journal_header"} */
+alter table "postgres"."test"."haohut_stg_journal_header__dbt_tmp" rename to "haohut_stg_journal_header"
+[0m05:25:05.722987 [debug] [Thread-1  ]: On model.dbt_project.haohut_stg_eviction_gold: COMMIT
+[0m05:25:05.724661 [debug] [Thread-2  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:25:05.725233 [debug] [Thread-1  ]: SQL status: COMMIT in 0.0 seconds
+[0m05:25:05.727113 [debug] [Thread-2  ]: On model.dbt_project.haohut_stg_journal_header: COMMIT
+[0m05:25:05.734198 [debug] [Thread-1  ]: Using postgres connection "model.dbt_project.haohut_stg_eviction_gold"
+[0m05:25:05.734832 [debug] [Thread-3  ]: SQL status: CREATE VIEW in 0.0 seconds
+[0m05:25:05.735365 [debug] [Thread-2  ]: Using postgres connection "model.dbt_project.haohut_stg_journal_header"
+[0m05:25:05.735896 [debug] [Thread-1  ]: On model.dbt_project.haohut_stg_eviction_gold: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_stg_eviction_gold"} */
+drop view if exists "postgres"."test"."haohut_stg_eviction_gold__dbt_backup" cascade
+[0m05:25:05.739357 [debug] [Thread-3  ]: Using postgres connection "model.dbt_project.haohut_stg_journal_history"
+[0m05:25:05.740150 [debug] [Thread-2  ]: On model.dbt_project.haohut_stg_journal_header: COMMIT
+[0m05:25:05.741167 [debug] [Thread-3  ]: On model.dbt_project.haohut_stg_journal_history: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_stg_journal_history"} */
+alter table "postgres"."test"."haohut_stg_journal_history__dbt_tmp" rename to "haohut_stg_journal_history"
+[0m05:25:05.741712 [debug] [Thread-1  ]: SQL status: DROP VIEW in 0.0 seconds
+[0m05:25:05.742763 [debug] [Thread-2  ]: SQL status: COMMIT in 0.0 seconds
+[0m05:25:05.743193 [debug] [Thread-3  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:25:05.744715 [debug] [Thread-1  ]: Timing info for model.dbt_project.haohut_stg_eviction_gold (execute): 05:25:05.636966 => 05:25:05.744553
+[0m05:25:05.747347 [debug] [Thread-2  ]: Using postgres connection "model.dbt_project.haohut_stg_journal_header"
+[0m05:25:05.749060 [debug] [Thread-3  ]: On model.dbt_project.haohut_stg_journal_history: COMMIT
+[0m05:25:05.749631 [debug] [Thread-1  ]: On model.dbt_project.haohut_stg_eviction_gold: Close
+[0m05:25:05.750035 [debug] [Thread-2  ]: On model.dbt_project.haohut_stg_journal_header: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_stg_journal_header"} */
+drop view if exists "postgres"."test"."haohut_stg_journal_header__dbt_backup" cascade
+[0m05:25:05.750645 [debug] [Thread-3  ]: Using postgres connection "model.dbt_project.haohut_stg_journal_history"
+[0m05:25:05.751503 [debug] [Thread-1  ]: Sending event: {'category': 'dbt', 'action': 'run_model', 'label': '18283d04-a223-44bf-a488-8079ae8953b1', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc90863580>]}
+[0m05:25:05.751965 [debug] [Thread-3  ]: On model.dbt_project.haohut_stg_journal_history: COMMIT
+[0m05:25:05.752671 [info ] [Thread-1  ]: 1 of 8 OK created sql view model test.haohut_stg_eviction_gold ................. [[32mCREATE VIEW[0m in 0.19s]
+[0m05:25:05.753504 [debug] [Thread-1  ]: Finished running node model.dbt_project.haohut_stg_eviction_gold
+[0m05:25:05.754279 [debug] [Thread-2  ]: SQL status: DROP VIEW in 0.0 seconds
+[0m05:25:05.754702 [debug] [Thread-3  ]: SQL status: COMMIT in 0.0 seconds
+[0m05:25:05.757084 [debug] [Thread-2  ]: Timing info for model.dbt_project.haohut_stg_journal_header (execute): 05:25:05.607326 => 05:25:05.756938
+[0m05:25:05.760685 [debug] [Thread-2  ]: On model.dbt_project.haohut_stg_journal_header: Close
+[0m05:25:05.760204 [debug] [Thread-3  ]: Using postgres connection "model.dbt_project.haohut_stg_journal_history"
+[0m05:25:05.757527 [debug] [Thread-5  ]: Began running node model.dbt_project.haohut_fact_gold_refining
+[0m05:25:05.761160 [debug] [Thread-3  ]: On model.dbt_project.haohut_stg_journal_history: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_stg_journal_history"} */
+drop view if exists "postgres"."test"."haohut_stg_journal_history__dbt_backup" cascade
+[0m05:25:05.761696 [info ] [Thread-5  ]: 4 of 8 START sql table model test.haohut_fact_gold_refining .................... [RUN]
+[0m05:25:05.762276 [debug] [Thread-2  ]: Sending event: {'category': 'dbt', 'action': 'run_model', 'label': '18283d04-a223-44bf-a488-8079ae8953b1', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc90517040>]}
+[0m05:25:05.763208 [debug] [Thread-5  ]: Acquiring new postgres connection 'model.dbt_project.haohut_fact_gold_refining'
+[0m05:25:05.763520 [debug] [Thread-3  ]: SQL status: DROP VIEW in 0.0 seconds
+[0m05:25:05.764036 [info ] [Thread-2  ]: 2 of 8 OK created sql view model test.haohut_stg_journal_header ................ [[32mCREATE VIEW[0m in 0.20s]
+[0m05:25:05.764595 [debug] [Thread-5  ]: Began compiling node model.dbt_project.haohut_fact_gold_refining
+[0m05:25:05.766000 [debug] [Thread-3  ]: Timing info for model.dbt_project.haohut_stg_journal_history (execute): 05:25:05.585911 => 05:25:05.765853
+[0m05:25:05.766461 [debug] [Thread-2  ]: Finished running node model.dbt_project.haohut_stg_journal_header
+[0m05:25:05.771682 [debug] [Thread-5  ]: Writing injected SQL for node "model.dbt_project.haohut_fact_gold_refining"
+[0m05:25:05.772442 [debug] [Thread-3  ]: On model.dbt_project.haohut_stg_journal_history: Close
+[0m05:25:05.773758 [debug] [Thread-7  ]: Began running node model.dbt_project.haohut_dim_journal
+[0m05:25:05.774150 [debug] [Thread-3  ]: Sending event: {'category': 'dbt', 'action': 'run_model', 'label': '18283d04-a223-44bf-a488-8079ae8953b1', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc90d99190>]}
+[0m05:25:05.774672 [debug] [Thread-5  ]: Timing info for model.dbt_project.haohut_fact_gold_refining (compile): 05:25:05.766798 => 05:25:05.774486
+[0m05:25:05.775225 [info ] [Thread-7  ]: 5 of 8 START sql table model test.haohut_dim_journal ........................... [RUN]
+[0m05:25:05.775849 [info ] [Thread-3  ]: 3 of 8 OK created sql view model test.haohut_stg_journal_history ............... [[32mCREATE VIEW[0m in 0.21s]
+[0m05:25:05.776297 [debug] [Thread-5  ]: Began executing node model.dbt_project.haohut_fact_gold_refining
+[0m05:25:05.777106 [debug] [Thread-7  ]: Acquiring new postgres connection 'model.dbt_project.haohut_dim_journal'
+[0m05:25:05.777704 [debug] [Thread-3  ]: Finished running node model.dbt_project.haohut_stg_journal_history
+[0m05:25:05.798926 [debug] [Thread-7  ]: Began compiling node model.dbt_project.haohut_dim_journal
+[0m05:25:05.799673 [debug] [Thread-5  ]: Writing runtime sql for node "model.dbt_project.haohut_fact_gold_refining"
+[0m05:25:05.804537 [debug] [Thread-7  ]: Writing injected SQL for node "model.dbt_project.haohut_dim_journal"
+[0m05:25:05.805661 [debug] [Thread-4  ]: Began running node model.dbt_project.haohut_fact_gold_journal_current
+[0m05:25:05.806578 [info ] [Thread-4  ]: 6 of 8 START sql table model test.haohut_fact_gold_journal_current ............. [RUN]
+[0m05:25:05.808029 [debug] [Thread-5  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_refining"
+[0m05:25:05.808556 [debug] [Thread-7  ]: Timing info for model.dbt_project.haohut_dim_journal (compile): 05:25:05.800499 => 05:25:05.808355
+[0m05:25:05.809242 [debug] [Thread-4  ]: Acquiring new postgres connection 'model.dbt_project.haohut_fact_gold_journal_current'
+[0m05:25:05.810355 [debug] [Thread-5  ]: On model.dbt_project.haohut_fact_gold_refining: BEGIN
+[0m05:25:05.811258 [debug] [Thread-7  ]: Began executing node model.dbt_project.haohut_dim_journal
+[0m05:25:05.811712 [debug] [Thread-4  ]: Began compiling node model.dbt_project.haohut_fact_gold_journal_current
+[0m05:25:05.812149 [debug] [Thread-5  ]: Opening a new connection, currently in state init
+[0m05:25:05.826171 [debug] [Thread-4  ]: Writing injected SQL for node "model.dbt_project.haohut_fact_gold_journal_current"
+[0m05:25:05.833530 [debug] [Thread-4  ]: Timing info for model.dbt_project.haohut_fact_gold_journal_current (compile): 05:25:05.823050 => 05:25:05.833288
+[0m05:25:05.833982 [debug] [Thread-4  ]: Began executing node model.dbt_project.haohut_fact_gold_journal_current
+[0m05:25:05.831621 [debug] [Thread-7  ]: Writing runtime sql for node "model.dbt_project.haohut_dim_journal"
+[0m05:25:05.840046 [debug] [Thread-4  ]: Writing runtime sql for node "model.dbt_project.haohut_fact_gold_journal_current"
+[0m05:25:05.841120 [debug] [Thread-7  ]: Using postgres connection "model.dbt_project.haohut_dim_journal"
+[0m05:25:05.841589 [debug] [Thread-4  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_journal_current"
+[0m05:25:05.842054 [debug] [Thread-7  ]: On model.dbt_project.haohut_dim_journal: BEGIN
+[0m05:25:05.842482 [debug] [Thread-5  ]: SQL status: BEGIN in 0.0 seconds
+[0m05:25:05.842957 [debug] [Thread-4  ]: On model.dbt_project.haohut_fact_gold_journal_current: BEGIN
+[0m05:25:05.844304 [debug] [Thread-4  ]: Opening a new connection, currently in state init
+[0m05:25:05.843887 [debug] [Thread-5  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_refining"
+[0m05:25:05.843411 [debug] [Thread-7  ]: Opening a new connection, currently in state init
+[0m05:25:05.844907 [debug] [Thread-5  ]: On model.dbt_project.haohut_fact_gold_refining: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_refining"} */
+
+  
+    
+
+  create  table "postgres"."test"."haohut_fact_gold_refining__dbt_tmp"
+  
+  
+    as
+  
+  (
+    with s as (
+    select * 
+    from "postgres"."test"."haohut_stg_eviction_gold"
+), 
+wt as (
+    select * 
+    from "postgres"."test"."haohut_dim_worker_team"
+), 
+dd as (
+    select * 
+    from "postgres"."test"."khsx_dim_date"
+)
+
+
+select
+    md5(cast(coalesce(cast(s.eviction_date_id as TEXT), '_dbt_utils_surrogate_key_null_') || '-' || coalesce(cast(s.eviction_line as TEXT), '_dbt_utils_surrogate_key_null_') || '-' || coalesce(cast(s.worker_team as TEXT), '_dbt_utils_surrogate_key_null_') as TEXT)) as refining_key,
+    d.date_key,
+    wt.worker_team,
+    s.sites,
+    s.remark,
+    sum(s.eviction_weight_24k) as refining_24k_weight
+from s
+left join wt on s.worker_team = wt.worker_team  
+-- and s.worker_id = wt.worker_id 
+-- and s.sites = wt.sites and s.worker_department = wt.worker_department
+left join dd d on s.eviction_date_id = d.date_key
+group by 1,2,3,4,5
+  );
+  
+[0m05:25:05.854467 [debug] [Thread-4  ]: SQL status: BEGIN in 0.0 seconds
+[0m05:25:05.855010 [debug] [Thread-4  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_journal_current"
+[0m05:25:05.855541 [debug] [Thread-4  ]: On model.dbt_project.haohut_fact_gold_journal_current: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_journal_current"} */
+
+  
+    
+
+  create  table "postgres"."test"."haohut_fact_gold_journal_current__dbt_tmp"
+  
+  
+    as
+  
+  (
+    with hist as (
+    select
+        a.sites,
+        b.worker_team,
+        sum(a.qty) as total_qty,
+        sum(a.total_weight_in) as total_weight_in,
+        sum(a.total_weight_out) as total_weight_out,
+        sum(a.total_removed_weight) as total_loss_weight,
+        --
+        sum(a.reject_weight) as total_reject_weight,
+        sum(a.dust_weight) as total_dust_weight,
+
+        --
+        cast(sum(a.weight_24k_in) as numeric(18, 6)) as total_24k_in,
+        cast(sum(a.weight_24k_out) as numeric(18, 6)) as total_24k_out,
+        cast(sum(a.weight_24k_loss) as numeric(18, 6)) as total_24k_loss,
+        cast(sum(a.reject_weight_24k) as numeric(18, 6)) as total_24k_reject,
+        cast(sum(a.dust_weight_24k) as numeric(18, 6)) as total_24k_dust
+    from "postgres"."test"."haohut_stg_journal_history" a
+    join "postgres"."test"."haohut_stg_journal_header" b
+        on a.journal_id = b.journal_id
+       and a.facility = b.facility
+    where a.facility = 'SIP'
+      and a.metal_type = 'Gold'
+      and a.dsp_status = '1000'
+      and a.source = 'JournalHistory'
+      and b.source = 'JournalHeader'
+      and a.wc_name not ilike 'Soldering Wire'
+    group by 1,2
+),
+
+evict as (
+    select
+        sites,
+        worker_team,
+        cast(sum(eviction_weight_24k) as numeric(18, 6)) as total_24k_refining
+    from "postgres"."test"."haohut_stg_eviction_gold"
+    where eviction_date = TO_CHAR(current_date, 'YYYYMM')
+    group by 1,2
+),
+
+final as (
+    select
+        h.*,
+        e.total_24k_refining,
+        h.total_24k_loss - coalesce(e.total_24k_refining,0) as real_loss_weight_after_refining,
+        --
+        case when h.total_24k_loss = 0 then 1  -- 100%
+             else cast(
+                    coalesce(e.total_24k_refining,0) / h.total_24k_loss as numeric(18, 6)  -- cast dữ liệu để load PBI không lỗi datatype
+                )
+        end as real_refining_rate,
+        -- reject_per_weight_out
+        CAST(
+            ( coalesce(h.total_24k_reject,0)::numeric / h.total_24k_out::numeric ) as numeric(18,6)
+        ) as reject_per_weight_out,
+        -- dust_per_weight_out
+        CAST(
+            ( coalesce(h.total_24k_dust,0)::numeric / h.total_24k_out::numeric ) as numeric(18,6)
+        ) as dust_per_weight_out
+    from hist h
+    left join evict e
+        on h.worker_team = e.worker_team
+       and h.sites = e.sites
+)
+
+select * from final
+  );
+  
+[0m05:25:05.856115 [debug] [Thread-7  ]: SQL status: BEGIN in 0.0 seconds
+[0m05:25:05.856552 [debug] [Thread-7  ]: Using postgres connection "model.dbt_project.haohut_dim_journal"
+[0m05:25:05.856971 [debug] [Thread-7  ]: On model.dbt_project.haohut_dim_journal: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_dim_journal"} */
+
+  
+    
+
+  create  table "postgres"."test"."haohut_dim_journal__dbt_tmp"
+  
+  
+    as
+  
+  (
+    with src as (
+    select distinct journal_id, facility, worker_id, worker_team, from_date, to_date, status, sites, production_process, worker_department
+    from "postgres"."test"."haohut_stg_journal_header"
+    where worker_id in (
+        select worker_id from "postgres"."test"."haohut_dim_worker_team"
+    )
+)
+
+select 
+    *,
+    md5(cast(coalesce(cast(journal_id as TEXT), '_dbt_utils_surrogate_key_null_') as TEXT)) as journal_key
+from src
+  );
+  
+[0m05:25:06.009203 [debug] [Thread-7  ]: SQL status: SELECT 104 in 0.0 seconds
+[0m05:25:06.013762 [debug] [Thread-7  ]: Using postgres connection "model.dbt_project.haohut_dim_journal"
+[0m05:25:06.014247 [debug] [Thread-7  ]: On model.dbt_project.haohut_dim_journal: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_dim_journal"} */
+alter table "postgres"."test"."haohut_dim_journal" rename to "haohut_dim_journal__dbt_backup"
+[0m05:25:06.015650 [debug] [Thread-7  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:25:06.018869 [debug] [Thread-7  ]: Using postgres connection "model.dbt_project.haohut_dim_journal"
+[0m05:25:06.019306 [debug] [Thread-7  ]: On model.dbt_project.haohut_dim_journal: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_dim_journal"} */
+alter table "postgres"."test"."haohut_dim_journal__dbt_tmp" rename to "haohut_dim_journal"
+[0m05:25:06.020096 [debug] [Thread-7  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:25:06.029801 [debug] [Thread-7  ]: On model.dbt_project.haohut_dim_journal: COMMIT
+[0m05:25:06.030375 [debug] [Thread-7  ]: Using postgres connection "model.dbt_project.haohut_dim_journal"
+[0m05:25:06.030780 [debug] [Thread-7  ]: On model.dbt_project.haohut_dim_journal: COMMIT
+[0m05:25:06.032185 [debug] [Thread-7  ]: SQL status: COMMIT in 0.0 seconds
+[0m05:25:06.035053 [debug] [Thread-7  ]: Using postgres connection "model.dbt_project.haohut_dim_journal"
+[0m05:25:06.035491 [debug] [Thread-7  ]: On model.dbt_project.haohut_dim_journal: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_dim_journal"} */
+drop table if exists "postgres"."test"."haohut_dim_journal__dbt_backup" cascade
+[0m05:25:06.043449 [debug] [Thread-7  ]: SQL status: DROP TABLE in 0.0 seconds
+[0m05:25:06.045067 [debug] [Thread-7  ]: Timing info for model.dbt_project.haohut_dim_journal (execute): 05:25:05.813079 => 05:25:06.044904
+[0m05:25:06.045502 [debug] [Thread-7  ]: On model.dbt_project.haohut_dim_journal: Close
+[0m05:25:06.046275 [debug] [Thread-7  ]: Sending event: {'category': 'dbt', 'action': 'run_model', 'label': '18283d04-a223-44bf-a488-8079ae8953b1', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc90588ee0>]}
+[0m05:25:06.047330 [info ] [Thread-7  ]: 5 of 8 OK created sql table model test.haohut_dim_journal ...................... [[32mSELECT 104[0m in 0.27s]
+[0m05:25:06.047916 [debug] [Thread-7  ]: Finished running node model.dbt_project.haohut_dim_journal
+[0m05:25:06.049491 [debug] [Thread-6  ]: Began running node model.dbt_project.haohut_fact_gold_movement
+[0m05:25:06.050146 [info ] [Thread-6  ]: 7 of 8 START sql table model test.haohut_fact_gold_movement .................... [RUN]
+[0m05:25:06.050956 [debug] [Thread-6  ]: Acquiring new postgres connection 'model.dbt_project.haohut_fact_gold_movement'
+[0m05:25:06.051381 [debug] [Thread-6  ]: Began compiling node model.dbt_project.haohut_fact_gold_movement
+[0m05:25:06.060207 [debug] [Thread-6  ]: Writing injected SQL for node "model.dbt_project.haohut_fact_gold_movement"
+[0m05:25:06.061361 [debug] [Thread-6  ]: Timing info for model.dbt_project.haohut_fact_gold_movement (compile): 05:25:06.051682 => 05:25:06.061136
+[0m05:25:06.062089 [debug] [Thread-6  ]: Began executing node model.dbt_project.haohut_fact_gold_movement
+[0m05:25:06.131481 [debug] [Thread-6  ]: Writing runtime sql for node "model.dbt_project.haohut_fact_gold_movement"
+[0m05:25:06.132894 [debug] [Thread-6  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_movement"
+[0m05:25:06.133721 [debug] [Thread-6  ]: On model.dbt_project.haohut_fact_gold_movement: BEGIN
+[0m05:25:06.134358 [debug] [Thread-6  ]: Opening a new connection, currently in state init
+[0m05:25:06.140858 [debug] [Thread-6  ]: SQL status: BEGIN in 0.0 seconds
+[0m05:25:06.141678 [debug] [Thread-6  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_movement"
+[0m05:25:06.142539 [debug] [Thread-6  ]: On model.dbt_project.haohut_fact_gold_movement: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_movement"} */
+
+  
+    
+
+  create  table "postgres"."test"."haohut_fact_gold_movement__dbt_tmp"
+  
+  
+    as
+  
+  (
+    with jour_his as (
+    select * 
+    from "postgres"."test"."haohut_stg_journal_history"
+), 
+-- lookups
+dim_worker as (
+    select * 
+    from "postgres"."test"."haohut_dim_worker_team"
+), 
+
+dim_wc as (
+    select * 
+    from "postgres"."test"."haohut_dim_wcname"
+), 
+
+dim_jour as (
+    select * 
+    from "postgres"."test"."haohut_dim_journal"
+), 
+dim_date as (
+    select * from "postgres"."test"."khsx_dim_date"
+)
+
+
+select
+    -- movement surrogate key
+    --md5(concat(jour_his.journal_id,'_',coalesce(jour_his.journal_line::text,''))) as movement_key,
+    md5(cast(coalesce(cast(jour_his.journal_id as TEXT), '_dbt_utils_surrogate_key_null_') || '-' || coalesce(cast(jour_his.journal_line as TEXT), '_dbt_utils_surrogate_key_null_') as TEXT)) as movement_key,
+
+
+    -- date from journal header if available, else use today
+    coalesce(dim_date.date_key, extract(epoch from current_date)::int) as date_key,
+    dim_jour.journal_key,
+    dim_jour.journal_id,
+    dim_worker.worker_team,
+    dim_wc.wc_key,
+
+
+    jour_his.qty,
+    jour_his.total_weight_in as weight_in,
+    jour_his.total_weight_out as weight_out,
+    jour_his.total_removed_weight as loss_weight,
+    jour_his.reject_weight,
+    jour_his.dust_weight,
+
+
+    jour_his.weight_24k_in,
+    jour_his.weight_24k_out,
+    jour_his.weight_24k_loss,
+    jour_his.reject_weight_24k,
+    jour_his.dust_weight_24k
+
+
+
+from jour_his
+inner join dim_jour on jour_his.journal_id = dim_jour.journal_id and jour_his.facility = dim_jour.facility
+left join dim_worker on dim_jour.worker_team = dim_worker.worker_team 
+-- and dim_jour.worker_id = dim_worker.worker_id 
+-- and dim_jour.sites = dim_worker.sites and dim_jour.worker_department = dim_worker.worker_department
+left join dim_wc on jour_his.wc_name = dim_wc.wc_name and jour_his.step_name = dim_wc.step_name and jour_his.production_process = dim_wc.production_process
+left join dim_date on (date_trunc('month', coalesce(dim_jour.to_date, current_date))::date = dim_date.date) 
+-- dựa vào ngày cuối có hiệu lực của sổ, để xác định sổ đó thuộc về tháng nào
+-- nếu to_date null, tức là sổ chứa đóng, thì xem sổ đó thuộc về tháng hiện tại, sổ ở tháng nào thì đóng ở tháng đó
+-- where dim_wc.wc_name not in ('Stone checking') --not ilike 'STONE CHECKING'
+  );
+  
+[0m05:25:06.334308 [debug] [Thread-5  ]: SQL status: SELECT 49257 in 0.0 seconds
+[0m05:25:06.338552 [debug] [Thread-5  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_refining"
+[0m05:25:06.339047 [debug] [Thread-5  ]: On model.dbt_project.haohut_fact_gold_refining: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_refining"} */
+alter table "postgres"."test"."haohut_fact_gold_refining" rename to "haohut_fact_gold_refining__dbt_backup"
+[0m05:25:06.340842 [debug] [Thread-5  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:25:06.343811 [debug] [Thread-5  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_refining"
+[0m05:25:06.344243 [debug] [Thread-5  ]: On model.dbt_project.haohut_fact_gold_refining: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_refining"} */
+alter table "postgres"."test"."haohut_fact_gold_refining__dbt_tmp" rename to "haohut_fact_gold_refining"
+[0m05:25:06.344931 [debug] [Thread-5  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:25:06.346981 [debug] [Thread-5  ]: On model.dbt_project.haohut_fact_gold_refining: COMMIT
+[0m05:25:06.347391 [debug] [Thread-5  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_refining"
+[0m05:25:06.347767 [debug] [Thread-5  ]: On model.dbt_project.haohut_fact_gold_refining: COMMIT
+[0m05:25:06.362851 [debug] [Thread-5  ]: SQL status: COMMIT in 0.0 seconds
+[0m05:25:06.366019 [debug] [Thread-5  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_refining"
+[0m05:25:06.366526 [debug] [Thread-5  ]: On model.dbt_project.haohut_fact_gold_refining: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_refining"} */
+drop table if exists "postgres"."test"."haohut_fact_gold_refining__dbt_backup" cascade
+[0m05:25:06.408753 [debug] [Thread-5  ]: SQL status: DROP TABLE in 0.0 seconds
+[0m05:25:06.410566 [debug] [Thread-5  ]: Timing info for model.dbt_project.haohut_fact_gold_refining (execute): 05:25:05.778046 => 05:25:06.410406
+[0m05:25:06.411036 [debug] [Thread-5  ]: On model.dbt_project.haohut_fact_gold_refining: Close
+[0m05:25:06.411847 [debug] [Thread-5  ]: Sending event: {'category': 'dbt', 'action': 'run_model', 'label': '18283d04-a223-44bf-a488-8079ae8953b1', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc905b3b80>]}
+[0m05:25:06.412486 [info ] [Thread-5  ]: 4 of 8 OK created sql table model test.haohut_fact_gold_refining ............... [[32mSELECT 49257[0m in 0.65s]
+[0m05:25:06.413040 [debug] [Thread-5  ]: Finished running node model.dbt_project.haohut_fact_gold_refining
+[0m05:25:06.951203 [debug] [Thread-4  ]: SQL status: SELECT 27 in 1.0 seconds
+[0m05:25:06.955460 [debug] [Thread-4  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_journal_current"
+[0m05:25:06.955953 [debug] [Thread-4  ]: On model.dbt_project.haohut_fact_gold_journal_current: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_journal_current"} */
+alter table "postgres"."test"."haohut_fact_gold_journal_current" rename to "haohut_fact_gold_journal_current__dbt_backup"
+[0m05:25:06.956918 [debug] [Thread-4  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:25:06.959753 [debug] [Thread-4  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_journal_current"
+[0m05:25:06.960270 [debug] [Thread-4  ]: On model.dbt_project.haohut_fact_gold_journal_current: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_journal_current"} */
+alter table "postgres"."test"."haohut_fact_gold_journal_current__dbt_tmp" rename to "haohut_fact_gold_journal_current"
+[0m05:25:06.961049 [debug] [Thread-4  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:25:06.963288 [debug] [Thread-4  ]: On model.dbt_project.haohut_fact_gold_journal_current: COMMIT
+[0m05:25:06.963794 [debug] [Thread-4  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_journal_current"
+[0m05:25:06.964226 [debug] [Thread-4  ]: On model.dbt_project.haohut_fact_gold_journal_current: COMMIT
+[0m05:25:06.966723 [debug] [Thread-4  ]: SQL status: COMMIT in 0.0 seconds
+[0m05:25:06.969515 [debug] [Thread-4  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_journal_current"
+[0m05:25:06.970056 [debug] [Thread-4  ]: On model.dbt_project.haohut_fact_gold_journal_current: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_journal_current"} */
+drop table if exists "postgres"."test"."haohut_fact_gold_journal_current__dbt_backup" cascade
+[0m05:25:06.973420 [debug] [Thread-4  ]: SQL status: DROP TABLE in 0.0 seconds
+[0m05:25:06.974815 [debug] [Thread-4  ]: Timing info for model.dbt_project.haohut_fact_gold_journal_current (execute): 05:25:05.834285 => 05:25:06.974651
+[0m05:25:06.975313 [debug] [Thread-4  ]: On model.dbt_project.haohut_fact_gold_journal_current: Close
+[0m05:25:06.976132 [debug] [Thread-4  ]: Sending event: {'category': 'dbt', 'action': 'run_model', 'label': '18283d04-a223-44bf-a488-8079ae8953b1', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc90453730>]}
+[0m05:25:06.976817 [info ] [Thread-4  ]: 6 of 8 OK created sql table model test.haohut_fact_gold_journal_current ........ [[32mSELECT 27[0m in 1.17s]
+[0m05:25:06.977413 [debug] [Thread-4  ]: Finished running node model.dbt_project.haohut_fact_gold_journal_current
+[0m05:25:15.549499 [debug] [Thread-6  ]: SQL status: SELECT 1076792 in 9.0 seconds
+[0m05:25:15.555092 [debug] [Thread-6  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_movement"
+[0m05:25:15.555555 [debug] [Thread-6  ]: On model.dbt_project.haohut_fact_gold_movement: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_movement"} */
+alter table "postgres"."test"."haohut_fact_gold_movement" rename to "haohut_fact_gold_movement__dbt_backup"
+[0m05:25:15.556474 [debug] [Thread-6  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:25:15.559159 [debug] [Thread-6  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_movement"
+[0m05:25:15.559629 [debug] [Thread-6  ]: On model.dbt_project.haohut_fact_gold_movement: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_movement"} */
+alter table "postgres"."test"."haohut_fact_gold_movement__dbt_tmp" rename to "haohut_fact_gold_movement"
+[0m05:25:15.560362 [debug] [Thread-6  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:25:15.562685 [debug] [Thread-6  ]: On model.dbt_project.haohut_fact_gold_movement: COMMIT
+[0m05:25:15.563167 [debug] [Thread-6  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_movement"
+[0m05:25:15.563590 [debug] [Thread-6  ]: On model.dbt_project.haohut_fact_gold_movement: COMMIT
+[0m05:25:15.565655 [debug] [Thread-6  ]: SQL status: COMMIT in 0.0 seconds
+[0m05:25:15.568115 [debug] [Thread-6  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_movement"
+[0m05:25:15.568597 [debug] [Thread-6  ]: On model.dbt_project.haohut_fact_gold_movement: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_movement"} */
+drop table if exists "postgres"."test"."haohut_fact_gold_movement__dbt_backup" cascade
+[0m05:25:15.607285 [debug] [Thread-6  ]: SQL status: DROP TABLE in 0.0 seconds
+[0m05:25:15.609028 [debug] [Thread-6  ]: Timing info for model.dbt_project.haohut_fact_gold_movement (execute): 05:25:06.062653 => 05:25:15.608869
+[0m05:25:15.609464 [debug] [Thread-6  ]: On model.dbt_project.haohut_fact_gold_movement: Close
+[0m05:25:15.610354 [debug] [Thread-6  ]: Sending event: {'category': 'dbt', 'action': 'run_model', 'label': '18283d04-a223-44bf-a488-8079ae8953b1', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc90500f70>]}
+[0m05:25:15.611120 [info ] [Thread-6  ]: 7 of 8 OK created sql table model test.haohut_fact_gold_movement ............... [[32mSELECT 1076792[0m in 9.56s]
+[0m05:25:15.611743 [debug] [Thread-6  ]: Finished running node model.dbt_project.haohut_fact_gold_movement
+[0m05:25:15.612907 [debug] [Thread-8  ]: Began running node model.dbt_project.haohut_fact_gold_summary
+[0m05:25:15.613479 [info ] [Thread-8  ]: 8 of 8 START sql table model test.haohut_fact_gold_summary ..................... [RUN]
+[0m05:25:15.614293 [debug] [Thread-8  ]: Acquiring new postgres connection 'model.dbt_project.haohut_fact_gold_summary'
+[0m05:25:15.614759 [debug] [Thread-8  ]: Began compiling node model.dbt_project.haohut_fact_gold_summary
+[0m05:25:15.618251 [debug] [Thread-8  ]: Writing injected SQL for node "model.dbt_project.haohut_fact_gold_summary"
+[0m05:25:15.619196 [debug] [Thread-8  ]: Timing info for model.dbt_project.haohut_fact_gold_summary (compile): 05:25:15.615108 => 05:25:15.619009
+[0m05:25:15.619676 [debug] [Thread-8  ]: Began executing node model.dbt_project.haohut_fact_gold_summary
+[0m05:25:15.625677 [debug] [Thread-8  ]: Writing runtime sql for node "model.dbt_project.haohut_fact_gold_summary"
+[0m05:25:15.626634 [debug] [Thread-8  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_summary"
+[0m05:25:15.627300 [debug] [Thread-8  ]: On model.dbt_project.haohut_fact_gold_summary: BEGIN
+[0m05:25:15.627731 [debug] [Thread-8  ]: Opening a new connection, currently in state init
+[0m05:25:15.633188 [debug] [Thread-8  ]: SQL status: BEGIN in 0.0 seconds
+[0m05:25:15.633763 [debug] [Thread-8  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_summary"
+[0m05:25:15.634281 [debug] [Thread-8  ]: On model.dbt_project.haohut_fact_gold_summary: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_summary"} */
+
+  
+    
+
+  create  table "postgres"."test"."haohut_fact_gold_summary__dbt_tmp"
+  
+  
+    as
+  
+  (
+    with fm as (
+    select * 
+    from "postgres"."test"."haohut_fact_gold_movement"
+), 
+fr as (
+    select * 
+    from "postgres"."test"."haohut_fact_gold_refining"
+), 
+fm_group as (
+    select 
+        worker_team,
+        date_key,
+
+        -- EP KIỂU VỀ numeric(18,6)
+        CAST(sum(weight_24k_in) AS numeric(18,6))       as total_24k_in,
+        CAST(sum(weight_24k_out) AS numeric(18,6))      as total_24k_out,
+        CAST(sum(weight_24k_loss) AS numeric(18,6))     as total_24k_loss,
+
+        CAST(sum(weight_in) AS numeric(18,6))       as total_weight_in,
+        CAST(sum(weight_out) AS numeric(18,6))      as total_weight_out,
+        CAST(sum(loss_weight) AS numeric(18,6))     as total_weight_loss,
+
+        CAST(sum(reject_weight_24k) AS numeric(18,6))      as total_24k_reject,
+        CAST(sum(dust_weight_24k) AS numeric(18,6))     as total_24k_dust
+    from fm
+    group by 1, 2
+),
+fr_group as (
+    select 
+        worker_team,
+        date_key,
+        CAST(sum(coalesce(fr.refining_24k_weight,0)) AS numeric(18,6)) as total_24k_refining
+    from fr
+    group by 1, 2
+)
+
+
+select
+    fm_group.worker_team,
+    fm_group.date_key,
+
+    fm_group.total_24k_in,
+    fm_group.total_24k_out,
+    fm_group.total_24k_loss,
+    fr_group.total_24k_refining,
+    fm_group.total_24k_reject,
+    fm_group.total_24k_dust,
+    fm_group.total_weight_in,
+    fm_group.total_weight_out,
+    fm_group.total_weight_loss,
+    --
+    CAST(
+        fm_group.total_24k_loss 
+        - coalesce(fr_group.total_24k_refining,0)
+        AS numeric(18,6)
+    ) as real_24k_loss_after_refining,
+
+    -- refining_rate
+    CAST(
+        case 
+            when fm_group.total_24k_loss = 0 
+                then null
+            else 
+                coalesce(fr_group.total_24k_refining,0)::numeric
+                / fm_group.total_24k_loss::numeric
+        end
+        AS numeric(18,6)
+    ) as refining_rate,
+
+    -- reject_per_weight_out
+    CAST(
+        ( coalesce(fm_group.total_24k_reject,0)::numeric / fm_group.total_24k_out::numeric ) as numeric(18,6)
+    ) as reject_per_weight_out,
+    -- dust_per_weight_out
+    CAST(
+        ( coalesce(fm_group.total_24k_dust,0)::numeric / fm_group.total_24k_out::numeric ) as numeric(18,6)
+    ) as dust_per_weight_out
+
+from fm_group
+left join fr_group
+    on fm_group.worker_team = fr_group.worker_team
+    and fm_group.date_key = fr_group.date_key
+  );
+  
+[0m05:25:16.202923 [debug] [Thread-8  ]: SQL status: SELECT 49 in 1.0 seconds
+[0m05:25:16.207284 [debug] [Thread-8  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_summary"
+[0m05:25:16.207885 [debug] [Thread-8  ]: On model.dbt_project.haohut_fact_gold_summary: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_summary"} */
+alter table "postgres"."test"."haohut_fact_gold_summary" rename to "haohut_fact_gold_summary__dbt_backup"
+[0m05:25:16.208827 [debug] [Thread-8  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:25:16.211996 [debug] [Thread-8  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_summary"
+[0m05:25:16.212530 [debug] [Thread-8  ]: On model.dbt_project.haohut_fact_gold_summary: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_summary"} */
+alter table "postgres"."test"."haohut_fact_gold_summary__dbt_tmp" rename to "haohut_fact_gold_summary"
+[0m05:25:16.213328 [debug] [Thread-8  ]: SQL status: ALTER TABLE in 0.0 seconds
+[0m05:25:16.215674 [debug] [Thread-8  ]: On model.dbt_project.haohut_fact_gold_summary: COMMIT
+[0m05:25:16.216179 [debug] [Thread-8  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_summary"
+[0m05:25:16.216614 [debug] [Thread-8  ]: On model.dbt_project.haohut_fact_gold_summary: COMMIT
+[0m05:25:16.217956 [debug] [Thread-8  ]: SQL status: COMMIT in 0.0 seconds
+[0m05:25:16.222172 [debug] [Thread-8  ]: Using postgres connection "model.dbt_project.haohut_fact_gold_summary"
+[0m05:25:16.222767 [debug] [Thread-8  ]: On model.dbt_project.haohut_fact_gold_summary: /* {"app": "dbt", "dbt_version": "1.5.9", "profile_name": "my_project", "target_name": "dev", "node_id": "model.dbt_project.haohut_fact_gold_summary"} */
+drop table if exists "postgres"."test"."haohut_fact_gold_summary__dbt_backup" cascade
+[0m05:25:16.225492 [debug] [Thread-8  ]: SQL status: DROP TABLE in 0.0 seconds
+[0m05:25:16.227279 [debug] [Thread-8  ]: Timing info for model.dbt_project.haohut_fact_gold_summary (execute): 05:25:15.620040 => 05:25:16.227124
+[0m05:25:16.227774 [debug] [Thread-8  ]: On model.dbt_project.haohut_fact_gold_summary: Close
+[0m05:25:16.228577 [debug] [Thread-8  ]: Sending event: {'category': 'dbt', 'action': 'run_model', 'label': '18283d04-a223-44bf-a488-8079ae8953b1', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc92ba49d0>]}
+[0m05:25:16.229339 [info ] [Thread-8  ]: 8 of 8 OK created sql table model test.haohut_fact_gold_summary ................ [[32mSELECT 49[0m in 0.61s]
+[0m05:25:16.229977 [debug] [Thread-8  ]: Finished running node model.dbt_project.haohut_fact_gold_summary
+[0m05:25:16.231989 [debug] [MainThread]: Using postgres connection "master"
+[0m05:25:16.232410 [debug] [MainThread]: On master: BEGIN
+[0m05:25:16.232768 [debug] [MainThread]: Opening a new connection, currently in state closed
+[0m05:25:16.238538 [debug] [MainThread]: SQL status: BEGIN in 0.0 seconds
+[0m05:25:16.238982 [debug] [MainThread]: On master: COMMIT
+[0m05:25:16.239334 [debug] [MainThread]: Using postgres connection "master"
+[0m05:25:16.239669 [debug] [MainThread]: On master: COMMIT
+[0m05:25:16.240151 [debug] [MainThread]: SQL status: COMMIT in 0.0 seconds
+[0m05:25:16.240519 [debug] [MainThread]: On master: Close
+[0m05:25:16.241164 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m05:25:16.241519 [debug] [MainThread]: Connection 'model.dbt_project.haohut_stg_eviction_gold' was properly closed.
+[0m05:25:16.241843 [debug] [MainThread]: Connection 'model.dbt_project.haohut_stg_journal_header' was properly closed.
+[0m05:25:16.242138 [debug] [MainThread]: Connection 'model.dbt_project.haohut_stg_journal_history' was properly closed.
+[0m05:25:16.242423 [debug] [MainThread]: Connection 'model.dbt_project.haohut_fact_gold_refining' was properly closed.
+[0m05:25:16.242714 [debug] [MainThread]: Connection 'model.dbt_project.haohut_dim_journal' was properly closed.
+[0m05:25:16.243025 [debug] [MainThread]: Connection 'model.dbt_project.haohut_fact_gold_journal_current' was properly closed.
+[0m05:25:16.243329 [debug] [MainThread]: Connection 'model.dbt_project.haohut_fact_gold_movement' was properly closed.
+[0m05:25:16.243617 [debug] [MainThread]: Connection 'model.dbt_project.haohut_fact_gold_summary' was properly closed.
+[0m05:25:16.244016 [info ] [MainThread]: 
+[0m05:25:16.244357 [info ] [MainThread]: Finished running 3 view models, 5 table models in 0 hours 0 minutes and 10.85 seconds (10.85s).
+[0m05:25:16.245549 [debug] [MainThread]: Command end result
+[0m05:25:16.265505 [info ] [MainThread]: 
+[0m05:25:16.266103 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m05:25:16.266454 [info ] [MainThread]: 
+[0m05:25:16.266806 [info ] [MainThread]: Done. PASS=8 WARN=0 ERROR=0 SKIP=0 TOTAL=8
+[0m05:25:16.267286 [debug] [MainThread]: Command `dbt run` succeeded at 05:25:16.267201 after 12.83 seconds
+[0m05:25:16.267715 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc9356b370>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc90c5a460>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x75fc925e2c40>]}
+[0m05:25:16.268145 [debug] [MainThread]: Flushing usage events
+[0m05:25:21.600123 [debug] [MainThread]: Error sending anonymous usage statistics. Disabling tracking for this execution. If you wish to permanently disable tracking, see: https://docs.getdbt.com/reference/global-configs#send-anonymous-usage-stats.

@@ -1,0 +1,33 @@
+---
+description: Quy định ghi chép sự cố vận hành hệ thống E2E Data Platform
+alwaysApply: true
+---
+
+# Quy định ghi chép sự cố vận hành
+
+Khi phát hiện, xử lý, hoặc khắc phục bất kỳ sự cố nào trên hệ thống (container down, OOM, pipeline lỗi, data mất, service không phản hồi...), **bắt buộc** ghi chép lại vào `docs/incidents/`.
+
+## Quy trình
+
+1. Copy template `docs/incidents/_TEMPLATE.md` → đặt tên `INC-YYYYMMDD-NNN_<tên-ngắn>.md`
+2. Điền đầy đủ 7 mục: mô tả, ảnh hưởng, timeline, root cause, xử lý, lessons learned, action items
+3. Cập nhật bảng danh sách trong `docs/incidents/README.md`
+
+## Severity
+
+- **P1**: Hệ thống ngừng hoạt động, ảnh hưởng toàn bộ pipeline
+- **P2**: Một thành phần chính bị lỗi, dữ liệu trễ/thiếu
+- **P3**: Lỗi nhỏ, không ảnh hưởng output cuối
+- **P4**: Cảnh báo, ghi nhận theo dõi
+
+## Yêu cầu nội dung bắt buộc
+
+- **Thời gian**: Ghi rõ UTC và UTC+7, chính xác đến phút
+- **Bằng chứng**: Trích dẫn log thực tế (`docker logs`, `journalctl`, `dmesg`)
+- **Lệnh khắc phục**: Ghi nguyên văn lệnh đã chạy để có thể reproduce
+- **Lessons learned**: Ít nhất 1 điều cần thay đổi để tránh lặp lại
+- **Action items**: Liệt kê hành động cụ thể, có người phụ trách và deadline
+
+## Ví dụ tham khảo
+
+Xem `docs/incidents/INC-20260309-001_pg-dwh-oom-mat-container.md` làm mẫu.

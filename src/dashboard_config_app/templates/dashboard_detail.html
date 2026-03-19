@@ -1,0 +1,461 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if dashboard %}Cấu hình: {{ dashboard.name }}{% else %}Tạo dashboard mới{% endif %}
+{% endblock %}
+
+{% block content %}
+  <div class="row mb-3">
+    <div class="col-12">
+      <a href="{{ url_for('dashboard_config_app.list_dashboards') }}" class="btn btn-link ps-0">
+        ← Quay lại danh sách dashboards
+      </a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-7 col-xl-8">
+      <div class="form-section">
+        <h5>1. Thông tin chung</h5>
+        <form method="post">
+          {% if dashboard %}
+            <input type="hidden" name="section" value="basic">
+          {% endif %}
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Code (unique)</label>
+              <input
+                type="text"
+                name="code"
+                class="form-control"
+                required
+                value="{{ (dashboard.code if dashboard else '') | default('', true) }}"
+              >
+              <div class="form-text">Ví dụ: <code>quality_control</code>, <code>productivity</code></div>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">Tên hiển thị</label>
+              <input
+                type="text"
+                name="name"
+                class="form-control"
+                required
+                value="{{ (dashboard.name if dashboard else '') | default('', true) }}"
+              >
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">DAG ID</label>
+              <input
+                type="text"
+                name="dag_id"
+                class="form-control"
+                required
+                value="{{ (dashboard.dag_id if dashboard else '') | default('', true) }}"
+              >
+              <div class="form-text">Phải trùng với <code>dag_id</code> trong file DAG Python.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Lịch chạy (cron / preset)</label>
+              <input
+                type="text"
+                name="schedule_interval"
+                class="form-control"
+                required
+                value="{{ (dashboard.schedule_interval if dashboard else '') | default('', true) }}"
+              >
+              <div class="form-text">Ví dụ: <code>0 */12 * * *</code> hoặc <code>@daily</code>.</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Mô tả</label>
+              <textarea
+                name="description"
+                rows="2"
+                class="form-control"
+              >{{ (dashboard.description if dashboard else '') | default('', true) }}</textarea>
+            </div>
+
+            {% if dashboard %}
+              <div class="col-md-4">
+                <label class="form-label">Chế độ dbt models</label>
+                <select name="dbt_mode" class="form-select">
+                  <option value="manual" {% if dashboard.dbt_mode == 'manual' %}selected{% endif %}>
+                    Manual (nhập tay)
+                  </option>
+                  <option value="auto" {% if dashboard.dbt_mode == 'auto' %}selected{% endif %}>
+                    Auto từ dbt (tags/meta)
+                  </option>
+                </select>
+                <div class="form-text">
+                  Auto: dùng tag/meta trong dbt (ví dụ tag trùng với <code>code</code>) để suy ra models.
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">Chế độ Airbyte connections</label>
+                <select name="airbyte_mode" class="form-select">
+                  <option value="manual" {% if dashboard.airbyte_mode == 'manual' %}selected{% endif %}>
+                    Manual (nhập tay)
+                  </option>
+                  <option value="auto" {% if dashboard.airbyte_mode == 'auto' %}selected{% endif %}>
+                    Auto từ dbt (meta.airbyte_connection_key)
+                  </option>
+                  <option value="mixed" {% if dashboard.airbyte_mode == 'mixed' %}selected{% endif %}>
+                    Mixed (auto + manual)
+                  </option>
+                </select>
+                <div class="form-text">
+                  Auto: đọc meta <code>airbyte_connection_key</code> trong <code>source.yml</code>.
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">dbt target (profile)</label>
+                <select name="dbt_target" class="form-select">
+                  <option value="prod" {% if not dashboard.dbt_target or dashboard.dbt_target == 'prod' %}selected{% endif %}>
+                    prod
+                  </option>
+                  <option value="dev" {% if dashboard.dbt_target == 'dev' %}selected{% endif %}>
+                    dev
+                  </option>
+                </select>
+                <div class="form-text">
+                  Chọn target trong <code>profiles.yml</code> mà dashboard này sẽ chạy dbt.
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Power BI Dataset</label>
+                <select
+                  name="powerbi_dataset_id"
+                  class="form-select"
+                >
+                  <option value="">-- Không cấu hình --</option>
+                  {% for ds in powerbi_datasets %}
+                    <option
+                      value="{{ ds.dataset_id }}"
+                      {% if dashboard.powerbi_dataset_id == ds.dataset_id %}selected{% endif %}
+                    >
+                      {{ ds.workspace_name or 'Workspace ?' }} - {{ ds.name }} ({{ ds.dataset_id }})
+                    </option>
+                  {% endfor %}
+                </select>
+                <div class="form-text">
+                  Workspace ID sẽ tự điền theo dataset đã chọn.
+                </div>
+              </div>
+
+              <div class="col-md-3 d-flex align-items-center">
+                <div class="form-check mt-3">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    value="1"
+                    id="is_active"
+                    name="is_active"
+                    {% if dashboard.is_active %}checked{% endif %}
+                  >
+                  <label class="form-check-label" for="is_active">
+                    Active
+                  </label>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="mt-3">
+            {% if dashboard %}
+              <button type="submit" class="btn btn-primary me-2">
+                Lưu thông tin chung
+              </button>
+            {% else %}
+              <button type="submit" class="btn btn-success">
+                Tạo dashboard
+              </button>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+
+      {% if dashboard %}
+        <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+          <div>
+            <form
+              method="post"
+              action="{{ url_for('dashboard_config_app.generate_dashboard_config', dashboard_id=dashboard.id) }}"
+              class="d-inline"
+            >
+              <button type="submit" class="btn btn-outline-secondary">
+                Generate Python config
+              </button>
+            </form>
+          </div>
+
+          {% if available_config_files %}
+            <form
+              method="post"
+              action="{{ url_for('dashboard_config_app.import_dashboard_config', dashboard_id=dashboard.id) }}"
+              class="d-inline"
+            >
+              <div class="input-group">
+                <select
+                  name="config_file"
+                  class="form-select form-select-sm"
+                >
+                  {% for fname in available_config_files %}
+                    <option
+                      value="{{ fname }}"
+                      {% if selected_config_file == fname %}selected{% endif %}
+                    >
+                      {{ fname }}
+                    </option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm btn-outline-primary">
+                  Import config
+                </button>
+              </div>
+            </form>
+          {% endif %}
+        </div>
+
+        <div class="form-section">
+          <h5>2. Airbyte connections cho dashboard này</h5>
+          <form method="post">
+            <input type="hidden" name="section" value="airbyte">
+            <input type="hidden" name="action" value="save">
+            <div class="mb-2">
+              <label class="form-label">
+                Danh sách (mỗi dòng): <code>key=connection_id</code>
+              </label>
+              <textarea
+                name="airbyte_pairs_text"
+                class="form-control textarea-small"
+                rows="6"
+                placeholder="vd:
+qc_bag_header_and_history=5e2a74ee-79fb-4358-8ab5-8524f77a5bf1
+qc_bagheader_2025_2026=1f3336e5-4aaa-41a2-8546-b2e64abcc00b"
+              >{{ airbyte_pairs_text }}</textarea>
+              <div class="form-text">
+                <ul class="mb-0">
+                  <li>key: dùng trong code DAG (ví dụ: <code>qc_bag_header_and_history</code>).</li>
+                  <li>connection_id: UUID của Airbyte connection (copy từ bảng tham khảo bên phải).</li>
+                  <li>Nếu chọn chế độ Auto/Mixed, app sẽ cố gắng gợi ý danh sách key từ dbt (meta.airbyte_connection_key).</li>
+                </ul>
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary">
+                Lưu Airbyte connections
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="form-section">
+          <h5>3. Danh sách dbt models</h5>
+          <form method="post">
+            <input type="hidden" name="section" value="dbt">
+            <input type="hidden" name="action" value="save">
+            <div class="mb-2">
+              <label class="form-label">
+                Mỗi dòng là 1 model, theo thứ tự muốn chạy
+              </label>
+              <textarea
+                name="dbt_models_text"
+                class="form-control textarea-small"
+                rows="8"
+              >{{ dbt_models_text }}</textarea>
+              <div class="form-text">
+                Ví dụ:
+                <code>stg_bagheader</code>,
+                <code>dim_bag</code>,
+                <code>fact_mistakehistory</code>...
+                Nếu chọn chế độ Auto, danh sách này sẽ được gợi ý theo tags/meta dbt (bao gồm cả upstream).
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary">
+                Lưu dbt models
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="form-section">
+          <h5>4. Quick Assign: Gán dbt Models cho Dashboard này</h5>
+          <p class="text-muted">
+            Chọn các models cần assign cho dashboard <strong>{{ dashboard.code }}</strong>.
+            Sau khi assign, chạy <code>dbt compile</code> và auto-fill sẽ hoạt động.
+          </p>
+
+          {% if models_with_dashboards %}
+            <form method="post">
+              <input type="hidden" name="section" value="assign_models">
+              
+              <div class="mb-3">
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                  <table class="table table-sm table-hover align-middle">
+                    <thead class="table-light sticky-top">
+                      <tr>
+                        <th style="width: 50px;">
+                          <input
+                            type="checkbox"
+                            id="select_all_models"
+                            onchange="toggleAllModels(this)"
+                          >
+                        </th>
+                        <th>Model Name</th>
+                        <th>Dashboards hiện tại</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for model_name, current_dashboards in models_with_dashboards.items() | sort %}
+                        <tr>
+                          <td>
+                            <input
+                              type="checkbox"
+                              name="selected_models"
+                              value="{{ model_name }}"
+                              id="model_{{ model_name }}"
+                              {% if dashboard.code in current_dashboards %}checked{% endif %}
+                            >
+                          </td>
+                          <td>
+                            <code>{{ model_name }}</code>
+                          </td>
+                          <td>
+                            {% if current_dashboards %}
+                              {% for dash in current_dashboards %}
+                                <span class="badge {% if dash == dashboard.code %}bg-success{% else %}bg-secondary{% endif %} me-1">
+                                  {{ dash }}
+                                </span>
+                              {% endfor %}
+                            {% else %}
+                              <span class="text-muted">Chưa assign</span>
+                            {% endif %}
+                          </td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="alert alert-warning">
+                <strong>Lưu ý:</strong> Sau khi assign, hãy chạy <code>dbt compile</code> để manifest.json được cập nhật.
+                Sau đó quay lại đây và bấm "Lưu thông tin chung" để auto-fill hoạt động.
+              </div>
+
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success">
+                  ✅ Assign Selected Models
+                </button>
+                <a
+                  href="{{ url_for('dashboard_config_app.manage_dbt_models') }}"
+                  class="btn btn-outline-secondary"
+                >
+                  Quản lý tất cả Models
+                </a>
+              </div>
+            </form>
+
+            <script>
+              function toggleAllModels(checkbox) {
+                const checkboxes = document.querySelectorAll('input[name="selected_models"]');
+                checkboxes.forEach(cb => cb.checked = checkbox.checked);
+              }
+            </script>
+          {% else %}
+            <div class="alert alert-warning">
+              Không thể đọc danh sách models từ schema.yml. 
+              <a href="{{ url_for('dashboard_config_app.manage_dbt_models') }}">Quản lý models</a>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    {% if dashboard %}
+      <div class="col-lg-5 col-xl-4">
+        <div class="form-section">
+          <h5 class="mb-2">Airbyte connections (tham khảo)</h5>
+          <div class="table-responsive" style="max-height: 320px; overflow-y: auto;">
+            <table class="table table-sm table-hover align-middle table-fixed-header mb-0">
+              <thead>
+                <tr>
+                  <th>Tên</th>
+                  <th>Source → Dest</th>
+                  <th>Connection ID</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if airbyte_connections %}
+                  {% for c in airbyte_connections %}
+                    <tr>
+                      <td>{{ c.name }}</td>
+                      <td>
+                        {{ c.source_name or '?' }} → {{ c.destination_name or '?' }}
+                      </td>
+                      <td>
+                        <code>{{ c.connection_id }}</code>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="3" class="text-center py-2">
+                      Chưa có dữ liệu trong bảng <code>dbo.airbyte_connections</code>.
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+          <div class="form-text mt-1">
+            Bảng này được đổ dữ liệu bởi script
+            <code>jobs/export_airbyte_connections.py</code>.
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h5 class="mb-2">Power BI datasets (tham khảo)</h5>
+          <div class="table-responsive" style="max-height: 320px; overflow-y: auto;">
+            <table class="table table-sm table-hover align-middle table-fixed-header mb-0">
+              <thead>
+                <tr>
+                  <th>Workspace</th>
+                  <th>Tên dataset</th>
+                  <th>Dataset ID</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if powerbi_datasets %}
+                  {% for ds in powerbi_datasets %}
+                    <tr>
+                      <td>{{ ds.workspace_name or ds.workspace_id }}</td>
+                      <td>{{ ds.name }}</td>
+                      <td>
+                        <code>{{ ds.dataset_id }}</code>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="3" class="text-center py-2">
+                      Chưa có dữ liệu trong bảng <code>dbo.powerbi_datasets</code>.
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+          <div class="form-text mt-1">
+            Bảng này được đổ dữ liệu bởi script
+            <code>jobs/export_powerbi_datasets.py</code>.
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+

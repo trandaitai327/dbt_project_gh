@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Airbyte Sync Overview{% endblock %}
+
+{% block content %}
+  <div class="row mb-3">
+    <div class="col-12">
+      <h2>🔄 Airbyte Sync Overview</h2>
+      <p class="text-muted">
+        Tổng quan trạng thái Airbyte connections dựa trên metadata
+        <code>dbo.airbyte_connections</code> và lần chạy thành công gần nhất
+        trong <code>dbo.audit_task_execution</code>.
+      </p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Connections ({{ overview|length }})</h5>
+          <small class="text-muted">
+            Dữ liệu được đổ bởi <code>export_airbyte_connections.py</code> +
+            <code>audit_logger</code>. Bạn có thể chỉnh sửa policy min interval
+            cho từng connection ngay bên dưới.
+          </small>
+        </div>
+        <div class="card-body p-0">
+          {% if overview %}
+            <form method="post">
+              <div class="table-responsive" style="max-height: 650px; overflow-y: auto;">
+                <table class="table table-sm table-hover mb-0 table-fixed-header">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Tên connection</th>
+                      <th>Source → Dest</th>
+                      <th>Connection ID</th>
+                      <th>Trạng thái</th>
+                      <th>Last success end</th>
+                      <th style="width: 140px;">Min interval (giờ)</th>
+                      <th style="width: 90px;">Skip</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for c in overview %}
+                      {% set policy = policies.get(c.connection_id) if policies else None %}
+                      <tr>
+                        <td>{{ c.name }}</td>
+                        <td>
+                          {{ c.source_name or '?' }} → {{ c.destination_name or '?' }}
+                        </td>
+                        <td><code>{{ c.connection_id }}</code></td>
+                        <td>
+                          {% if c.status == 'active' %}
+                            <span class="badge bg-success">active</span>
+                          {% elif c.status %}
+                            <span class="badge bg-secondary">{{ c.status }}</span>
+                          {% else %}
+                            <span class="text-muted">—</span>
+                          {% endif %}
+                        </td>
+                        <td>
+                          {% if c.last_success_end %}
+                            <small class="text-muted">
+                              {{ c.last_success_end.isoformat()[:19]|replace('T', ' ') }}
+                            </small>
+                          {% else %}
+                            <span class="text-muted">Chưa có bản ghi success</span>
+                          {% endif %}
+                        </td>
+                        <td>
+                          <input
+                            type="number"
+                            name="min_interval_{{ c.connection_id }}"
+                            class="form-control form-control-sm"
+                            min="0"
+                            step="any"
+                            value="{{ (policy.min_success_interval_hours if policy else 0.25) | round(2) }}"
+                          >
+                          <div class="form-text">
+                            Ví dụ: 0.25 = 15 phút, 0.5 = 30 phút, 2.0 = 2 giờ. 0 = không giới hạn.
+                          </div>
+                        </td>
+                        <td class="text-center">
+                          <div class="form-check form-switch d-inline-block">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id="skip_sync_{{ c.connection_id }}"
+                              name="skip_sync_{{ c.connection_id }}"
+                              {% if policy and policy.skip_sync %}checked{% endif %}
+                            >
+                          </div>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              <div class="p-3 border-top d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary">
+                  💾 Lưu policy
+                </button>
+              </div>
+            </form>
+          {% else %}
+            <div class="text-center py-5 text-muted">
+              <p>Chưa có dữ liệu Airbyte connections hoặc audit tương ứng.</p>
+              <p>
+                <small>
+                  Hãy chạy <code>export_airbyte_connections.py</code> và đảm bảo
+                  các task Airbyte trong DAG sử dụng <code>audit_logger</code>.
+                </small>
+              </p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

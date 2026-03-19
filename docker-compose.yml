@@ -52,13 +52,19 @@ x-airflow-common:
   environment:
     &airflow-common-env
     AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+    _PIP_ADDITIONAL_REQUIREMENTS: "lifetimes==0.11.3 pandas numpy scipy scikit-learn"
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
     AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres/airflow
   volumes:
     - ./src:/opt/airflow/
     - ./logs/airflow:/opt/airflow/logs
     - ./dbt_project:/opt/airflow/dbt_project  
+    # Lakehouse dbt project (Trino)
+    - /data/devops/lakehouse-data-platform/dbt_trino_project:/opt/airflow/dbt_trino_project
     - ./containers/spark/jars:/opt/spark/custom-jars
+    # Lakehouse project DAGs and plugins
+    - /data/devops/lakehouse-data-platform/orchestration/airflow/dags:/opt/airflow/dags/lakehouse:ro
+    - /data/devops/lakehouse-data-platform/orchestration/airflow/plugins:/opt/airflow/plugins/lakehouse:ro
   user: "${AIRFLOW_UID:-50000}:0"
   depends_on:
     &airflow-common-depends-on
@@ -68,9 +74,10 @@ x-airflow-common:
       condition: service_healthy
   networks:
     - data_platform_net
+    - lakehouse-network
 services:
   postgres:
-    image: postgres:13
+    image: postgres:16
     environment:
       POSTGRES_USER: airflow
       POSTGRES_PASSWORD: airflow
@@ -85,7 +92,7 @@ services:
     networks:
       - data_platform_net
   redis:
-    image: redis:latest
+    image: redis:8.2
     expose:
       - 6379
     healthcheck:
@@ -97,15 +104,17 @@ services:
     networks:
       - data_platform_net
   airflow-webserver:
+    mem_limit: 1536m
+    mem_reservation: 512m
     <<: *airflow-common
     command: webserver
     ports:
       - 7000:8080
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
-      interval: 10s
-      timeout: 10s
-      retries: 5
+      interval: 15s
+      timeout: 30s
+      retries: 6
     restart: always
     depends_on:
       <<: *airflow-common-depends-on
@@ -113,7 +122,10 @@ services:
         condition: service_completed_successfully
     networks:
       - data_platform_net
+      - lakehouse-network
   airflow-scheduler:
+    mem_limit: 1024m
+    mem_reservation: 512m
     <<: *airflow-common
     command: scheduler
     healthcheck:
@@ -128,7 +140,10 @@ services:
         condition: service_completed_successfully
     networks:
       - data_platform_net
+      - lakehouse-network
   airflow-worker:
+    mem_limit: 3072m
+    mem_reservation: 1024m
     <<: *airflow-common
     command: celery worker
     healthcheck:
@@ -150,7 +165,33 @@ services:
         condition: service_completed_successfully
     networks:
       - data_platform_net
+      - lakehouse-network
+  airflow-worker-2:
+    mem_limit: 3072m
+    mem_reservation: 1024m
+    <<: *airflow-common
+    command: celery worker
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - 'celery --app airflow.executors.celery_executor.app inspect ping -d "celery@$${HOSTNAME}"'
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    environment:
+      <<: *airflow-common-env
+      DUMB_INIT_SETSID: "0"
+    restart: always
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+    networks:
+      - data_platform_net
+      - lakehouse-network
   airflow-triggerer:
+    mem_limit: 512m
+    mem_reservation: 256m
     <<: *airflow-common
     command: triggerer
     healthcheck:
@@ -165,6 +206,7 @@ services:
         condition: service_completed_successfully
     networks:
       - data_platform_net
+      - lakehouse-network
   airflow-init:
     <<: *airflow-common
     entrypoint: /bin/bash
@@ -275,7 +317,7 @@ services:
       - '5434:5433'
     command: -p 5433
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -p 5433"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -288,3 +330,6 @@ volumes:
 networks:
   data_platform_net:
     external: true
+  lakehouse-network:
+    external: true
+    name: lakehouse-data-platform_lakehouse-network

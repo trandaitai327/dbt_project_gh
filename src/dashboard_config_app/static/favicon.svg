@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d6efd"/>
+      <stop offset="100%" stop-color="#6610f2"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="url(#g)"/>
+  <!-- Stylized pipeline: three stages -->
+  <circle cx="18" cy="32" r="6" fill="#ffffff"/>
+  <circle cx="32" cy="32" r="6" fill="#ffffff" fill-opacity="0.85"/>
+  <circle cx="46" cy="32" r="6" fill="#ffffff" fill-opacity="0.7"/>
+  <path d="M18 32h14M32 32h14" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-opacity="0.9"/>
+</svg>
+

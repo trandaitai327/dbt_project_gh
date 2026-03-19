@@ -21,7 +21,7 @@ with journal_header AS
         "Sites"                 as sites,
         "ProductionProcess"     as production_process,
         'JournalHeader'     as source
-    from {{ source('raw', 'JournalHeader') }}
+    from {{ source('cdc', 'JournalHeader') }}
 
     union all
     select
@@ -46,7 +46,7 @@ with journal_header AS
         "ProductionProcess"     as production_process,
         'JournalHeader2026'     as source
 
-    from {{ source('raw', 'JournalHeader2026') }}
+    from {{ source('cdc', 'JournalHeader2026') }}
 
 
     union all

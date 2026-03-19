@@ -1,3 +1,4 @@
+{{ config(materialized='table')}}
 
 with 
 base as (
@@ -20,7 +21,7 @@ base as (
         "LineID"             AS line_id,
         "LineName"           AS line_name
         
-    FROM {{ source('raw', 'OrderDetail') }}
+    FROM {{ source('cdc', 'OrderDetail') }}
 ), 
 
 temp_add_loai_hang as (
@@ -112,6 +113,7 @@ select
     item_no,
     customer_order_id,
     customer_order_line,
+    delivery_date,
     CAST(packing_date AS DATE) AS packing_date,
     CAST(invoice_date AS DATE) AS invoice_date,
     CAST(planned_date AS DATE) AS planned_date,

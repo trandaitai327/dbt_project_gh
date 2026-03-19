@@ -7,7 +7,8 @@ with params as (
 ---------------------- JOB OUT ----------------------
 job_out as (
     select
-        to_char(date_out, 'DD/MM/YYYY') as date_out
+        -- to_char(date_out, 'DD/MM/YYYY') as date_out
+        cast(date_out as date)
         , sites
         , production_process
         , wc_name
@@ -31,7 +32,8 @@ job_out as (
         and year_gold > 0
         and is_delete is null
     group by
-        to_char(date_out, 'DD/MM/YYYY')
+        -- to_char(date_out, 'DD/MM/YYYY')
+        cast(date_out as date)
         , sites
         , production_process
         , wc_name
@@ -46,7 +48,8 @@ job_out as (
 ---------------------- PLANNING IN ----------------------
 planning_in as (
     select
-        to_char(date_in, 'DD/MM/YYYY')
+        -- to_char(date_in, 'DD/MM/YYYY')
+        cast(date_in as date)
         , sites
         , production_process
         , wc_name
@@ -70,7 +73,8 @@ planning_in as (
         and year_gold > 0
         and is_delete is null
     group by
-        to_char(date_in, 'DD/MM/YYYY')
+        -- to_char(date_in, 'DD/MM/YYYY')
+        cast(date_in as date)
         , sites
         , production_process
         , wc_name
@@ -85,7 +89,8 @@ planning_in as (
 ---------------------- WAX OUT ----------------------
 wax_out as (
     select
-        to_char(date_out, 'DD/MM/YYYY')
+        -- to_char(date_out, 'DD/MM/YYYY')
+        cast(date_out as date)
         , sites
         , production_process
         , wc_name
@@ -110,7 +115,8 @@ wax_out as (
         and year_gold > 0
         and is_delete is null
     group by
-        to_char(date_out, 'DD/MM/YYYY')
+        -- to_char(date_out, 'DD/MM/YYYY')
+        cast(date_out as date)
         , sites
         , production_process
         , wc_name
@@ -125,7 +131,8 @@ wax_out as (
 ---------------------- PACKING ----------------------
 packing as (
     select
-        to_char(date_in, 'DD/MM/YYYY')
+        -- to_char(date_in, 'DD/MM/YYYY')
+        cast(date_in as date)
         , sites
         , production_process
         , wc_name
@@ -149,7 +156,8 @@ packing as (
         and year_gold > 0
         and is_delete is null
     group by 
-        to_char(date_in, 'DD/MM/YYYY')
+        -- to_char(date_in, 'DD/MM/YYYY')
+        cast(date_in as date)
         , sites
         , production_process
         , wc_name
@@ -187,7 +195,8 @@ follow_customer_order as (
 
     calc AS (
         select
-            to_char(a.input_date, 'DD/MM/YYYY') as date_out,
+            -- to_char(a.input_date, 'DD/MM/YYYY') as date_out,
+            cast(a.input_date as date) as date_out,
             ''::text as sites,
             ''::text as production_process,
             'CustomerOrder'::text as wc_name,
@@ -241,7 +250,8 @@ follow_customer_order as (
           on a.customer_order_id = b.customer_order_id
          and a.customer_order_line = b.customer_order_line
         group by 
-            to_char(a.input_date, 'DD/MM/YYYY'),
+            -- to_char(a.input_date, 'DD/MM/YYYY'),
+            cast(a.input_date as date),
             a.drawing_no,
             b.order_id,
             a.type_name,
@@ -283,7 +293,8 @@ invoice as (
 
     with inv as (
         select
-            to_char(a."InvoiceDate", 'DD/MM/YYYY') as date_out,
+            -- to_char(a."InvoiceDate", 'DD/MM/YYYY') as date_out,
+            cast(a."InvoiceDate" as date) as date_out,
             a."DrawingNo" as drawing_no,
             a."Sites" as sites,
             a."ProductionProcess" as production_process,
@@ -307,7 +318,7 @@ invoice as (
             sum(a."StoneWeight") AS stone_weight,
             sum(a."MetalWeight") AS metal_weight
 
-        from {{source("raw","tblInvoice")}} a
+        from {{source("cdc","tblInvoice")}} a
         join {{ ref('khsx_stg_orderheader') }} b
           on a."Facility" = b.facility 
           and a."OrderNumber" = b.order_id
@@ -318,7 +329,8 @@ invoice as (
             and to_char(a."InvoiceDate", 'YYYYMMDD') between p.frm_date and p.to_date
             and a."YearGold" > 0
         group by
-            to_char(a."InvoiceDate", 'DD/MM/YYYY'),
+            -- to_char(a."InvoiceDate", 'DD/MM/YYYY'),
+            cast(a."InvoiceDate" as date),
             a."DrawingNo",
             a."Sites",
             a."ProductionProcess",

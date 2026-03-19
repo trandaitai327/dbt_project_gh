@@ -40,7 +40,7 @@ final AS (
         -- Convert dates to YYYYMMDD integer format for date_key references
         CAST(TO_CHAR(customer_date, 'YYYYMMDD') AS INT) AS date_customer_order_key,
         CAST(TO_CHAR(request_delivery_date, 'YYYYMMDD') AS INT) AS date_request_delivery_key,
-
+        request_delivery_date::date AS request_delivery_date,
         -- Fact attributes
         customer_order_id,
         customer_order_line,
@@ -56,6 +56,12 @@ final AS (
         qty_orderdetail,
         so_progress,
         planned_flag AS has_production_order,
+
+        -- not_plan_month_year: M/YYYY format if so_progress = 'Chưa Plan', else NULL
+        CASE
+            WHEN so_progress = 'Chưa Plan' THEN TO_CHAR(customer_date, 'FMMM/YYYY')
+            ELSE NULL
+        END AS not_plan_month_year,
 
         -- Metadata
         current_timestamp AS last_modified_date

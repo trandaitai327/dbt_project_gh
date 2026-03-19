@@ -12,11 +12,30 @@ class AirbyteHookWithTest(BaseHook):
         self.airbyte_conn_id = airbyte_conn_id
 
     def get_conn(self):
+        """
+        Build base URL cho Airbyte server từ Airflow Connection:
+
+        - Nếu host đã bao gồm schema (http/https) thì trả nguyên.
+        - Nếu host không có schema, dùng conn.schema (mặc định 'http').
+        - Nếu có port và host chưa chứa ':port' thì thêm port.
+        """
         conn = self.get_connection(self.airbyte_conn_id)
-        base_url = conn.host
-        if not base_url.startswith("http"):
-            base_url = f"http://{base_url}"
-        return base_url
+
+        host = (conn.host or "").strip()
+        port = conn.port
+        schema = (conn.schema or "http").strip()
+
+        # Nếu host đã bao gồm schema (vd: http://172.17.90.120:8000) thì dùng nguyên
+        if host.startswith("http://") or host.startswith("https://"):
+            base = host
+        else:
+            base = host
+            # Nếu có port và host chưa chứa ':port' thì thêm port
+            if port and f":{port}" not in host:
+                base = f"{host}:{port}"
+            base = f"{schema}://{base}"
+
+        return base
 
     def test_connection(self):
         """This is the key function Airflow UI will call."""

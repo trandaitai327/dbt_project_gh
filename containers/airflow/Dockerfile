@@ -7,6 +7,7 @@ RUN apt-get update -y \
     && apt-get install -y --no-install-recommends \
         wget \
         curl \
+        git \
         gcc \
         heimdal-dev \
         openjdk-17-jre-headless \
