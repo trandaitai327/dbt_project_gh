@@ -28,9 +28,9 @@ Thay vì phải:
     flask run --host=0.0.0.0 --port=5000
     ```
   - Mở trình duyệt: `http://<host>:5000`
-  - Đăng nhập:
-    - **Username**: `sevago@sip.com.vn`
-    - **Password**: `sevago`
+  - Đăng nhập bằng credentials được cấu hình trong env vars:
+    - **Username**: `$DASHBOARD_AUTH_USERNAME`
+    - **Password**: `$DASHBOARD_AUTH_PASSWORD`
 
 Sau khi login, bạn sẽ thấy menu chính:
 - Dashboards

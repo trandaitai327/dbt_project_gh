@@ -47,8 +47,9 @@ x-airflow-common:
   # image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:2.5.0}
   build:
     context: ./containers/airflow
-  env_file: 
-    ./containers/airflow/airflow.env
+  env_file:
+    - ./containers/airflow/airflow.env
+    - ./containers/airflow/secrets.env
   environment:
     &airflow-common-env
     AIRFLOW__CORE__EXECUTOR: CeleryExecutor

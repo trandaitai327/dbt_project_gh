@@ -63,6 +63,7 @@ from jobs.export_airbyte_connections import (  # tái sử dụng helper
     get_airbyte_base_url,
     _get_basic_auth,  # type: ignore[attr-defined]
     resolve_workspace_id,
+    is_airbyte_connection_enabled,
 )
 
 
@@ -72,6 +73,8 @@ def _list_connections_raw(
 ) -> List[Dict[str, Any]]:
     """
     Lấy full payload connections từ Airbyte API (không simplify).
+
+    Chỉ giữ các connection đang bật (cùng tiêu chí ``is_airbyte_connection_enabled``).
     """
     base_url = get_airbyte_base_url(airbyte_conn_id)
     workspace_id = resolve_workspace_id(airbyte_conn_id=airbyte_conn_id, timeout=timeout)
@@ -89,7 +92,8 @@ def _list_connections_raw(
     resp.raise_for_status()
 
     payload = resp.json()
-    return payload.get("connections", []) or []
+    conns = payload.get("connections", []) or []
+    return [c for c in conns if is_airbyte_connection_enabled(c)]
 
 
 def _list_sources_map(
@@ -112,7 +116,7 @@ def _list_sources_map(
           "definitionId": "...",
           "workspaceId": "...",
           "configuration": {
-              "host": "172.17.92.7",
+              "host": "<MSSQL_HOST>",
               "port": 1433,
               "database": "Production",
               ...
@@ -189,11 +193,11 @@ def _extract_source_connection_info(source: Dict[str, Any]) -> Tuple[str, str | 
 
 
 def _get_pg_conn():
-    pg_host = os.getenv("AIRBYTE_CONN_PG_HOST", "172.17.90.120")
+    pg_host = os.getenv("AIRBYTE_CONN_PG_HOST", "")
     pg_port = int(os.getenv("AIRBYTE_CONN_PG_PORT", "5432"))
     pg_db = os.getenv("AIRBYTE_CONN_PG_DB", "postgres")
-    pg_user = os.getenv("AIRBYTE_CONN_PG_USER", "postgres")
-    pg_password = os.getenv("AIRBYTE_CONN_PG_PASSWORD", "postgres")
+    pg_user = os.getenv("AIRBYTE_CONN_PG_USER", "")
+    pg_password = os.getenv("AIRBYTE_CONN_PG_PASSWORD", "")
 
     return psycopg2.connect(
         host=pg_host,

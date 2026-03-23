@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}Run #{{ batch.id }} — {{ batch.dashboard_code }}{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+  <div class="col-12">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('dq.hub') }}">Data Quality Hub</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('dq.check_list', dashboard_code=batch.dashboard_code) }}">{{ batch.dashboard_code }}</a></li>
+        <li class="breadcrumb-item active">Run #{{ batch.id }}</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<!-- Batch summary -->
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+          Run Batch #{{ batch.id }}
+          {% if batch.status == 'success' %}
+            <span class="badge bg-success ms-2">success</span>
+          {% elif batch.status == 'warning' %}
+            <span class="badge bg-warning text-dark ms-2">warning</span>
+          {% elif batch.status == 'failed' %}
+            <span class="badge bg-danger ms-2">failed</span>
+          {% else %}
+            <span class="badge bg-secondary ms-2">{{ batch.status }}</span>
+          {% endif %}
+        </h5>
+        <form method="post" action="{{ url_for('dq.run_all', dashboard_code=batch.dashboard_code) }}">
+          <button type="submit" class="btn btn-primary btn-sm">Re-run All</button>
+        </form>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-3">
+            <small class="text-muted">Dashboard</small>
+            <div><code>{{ batch.dashboard_code }}</code></div>
+          </div>
+          <div class="col-md-2">
+            <small class="text-muted">Triggered by</small>
+            <div>{{ batch.triggered_by_user or batch.triggered_by }}</div>
+          </div>
+          <div class="col-md-3">
+            <small class="text-muted">Started</small>
+            <div>{{ batch.started_at.strftime('%Y-%m-%d %H:%M:%S') if batch.started_at else '—' }} UTC</div>
+          </div>
+          <div class="col-md-2">
+            <small class="text-muted">Ended</small>
+            <div>{{ batch.ended_at.strftime('%Y-%m-%d %H:%M:%S') if batch.ended_at else '—' }} UTC</div>
+          </div>
+          <div class="col-md-2">
+            <small class="text-muted">Duration</small>
+            <div>
+              {% if batch.started_at and batch.ended_at %}
+                {{ "%.1f"|format((batch.ended_at - batch.started_at).total_seconds()) }}s
+              {% else %}
+                —
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KPI row -->
+<div class="row mb-4">
+  {% set pass_count = results|selectattr('status', 'equalto', 'pass')|list|length %}
+  {% set warn_count = results|selectattr('status', 'equalto', 'warn')|list|length %}
+  {% set fail_count = results|rejectattr('status', 'equalto', 'pass')|rejectattr('status', 'equalto', 'warn')|list|length %}
+  <div class="col-md-3">
+    <div class="card text-center border-success">
+      <div class="card-body py-2">
+        <div class="fs-3 fw-bold text-success">{{ pass_count }}</div>
+        <small>Pass</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center border-warning">
+      <div class="card-body py-2">
+        <div class="fs-3 fw-bold text-warning">{{ warn_count }}</div>
+        <small>Warn</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center border-danger">
+      <div class="card-body py-2">
+        <div class="fs-3 fw-bold text-danger">{{ fail_count }}</div>
+        <small>Fail / Error</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body py-2">
+        <div class="fs-3 fw-bold">{{ results|length }}</div>
+        <small>Total Checks</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Results table -->
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Check Results</h5>
+      </div>
+      <div class="card-body p-0">
+        {% if results %}
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Check</th>
+                <th>Type</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Source</th>
+                <th>Target</th>
+                <th>Mismatch</th>
+                <th>Duration</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in results %}
+              <tr class="{% if r.status == 'fail' or r.status == 'error' %}table-danger{% elif r.status == 'warn' %}table-warning{% endif %}">
+                <td><strong>{{ r.check_name or '—' }}</strong></td>
+                <td><span class="badge bg-light text-dark">{{ r.check_type or '—' }}</span></td>
+                <td>
+                  {% if r.severity == 'critical' %}
+                    <span class="badge bg-danger">critical</span>
+                  {% elif r.severity == 'high' %}
+                    <span class="badge bg-warning text-dark">high</span>
+                  {% else %}
+                    <span class="badge bg-light text-dark">{{ r.severity or '—' }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if r.status == 'pass' %}
+                    <span class="badge bg-success">pass</span>
+                  {% elif r.status == 'warn' %}
+                    <span class="badge bg-warning text-dark">warn</span>
+                  {% elif r.status == 'fail' %}
+                    <span class="badge bg-danger">fail</span>
+                  {% else %}
+                    <span class="badge bg-secondary">{{ r.status }}</span>
+                  {% endif %}
+                </td>
+                <td>{{ r.source_count if r.source_count is not none else '—' }}</td>
+                <td>{{ r.target_count if r.target_count is not none else '—' }}</td>
+                <td>
+                  {% if r.mismatch_count is not none %}
+                    <strong{% if r.mismatch_count > 0 %} class="text-danger"{% endif %}>{{ r.mismatch_count }}</strong>
+                    {% if r.mismatch_pct is not none %}
+                      <small class="text-muted">({{ r.mismatch_pct }}%)</small>
+                    {% endif %}
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td>
+                  {% if r.duration_ms is not none %}
+                    {{ "%.1f"|format(r.duration_ms / 1000) }}s
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td>
+                  <button class="btn btn-outline-secondary btn-sm py-0 px-1"
+                    data-bs-toggle="collapse" data-bs-target="#detail-{{ r.id }}">
+                    Expand
+                  </button>
+                </td>
+              </tr>
+              <!-- Expandable detail row -->
+              <tr class="collapse" id="detail-{{ r.id }}">
+                <td colspan="9" class="bg-light">
+                  <div class="p-2">
+                    {% if r.error_message %}
+                      <div class="mb-2">
+                        <strong class="text-danger">Error:</strong>
+                        <pre class="mb-0 small" style="white-space: pre-wrap;">{{ r.error_message }}</pre>
+                      </div>
+                    {% endif %}
+
+                    {% if r.summary_json %}
+                      <div class="mb-2">
+                        <strong>Summary:</strong>
+                        <pre class="mb-0 small" style="max-height: 200px; overflow: auto;">{{ r.summary_json | tojson(indent=2) }}</pre>
+                      </div>
+                    {% endif %}
+
+                    {% if r.check_type == 'elementary' and r.summary_json and r.summary_json.elementary_report_ready %}
+                      <div class="mb-2">
+                        <a
+                          class="btn btn-outline-primary btn-sm"
+                          target="_blank"
+                          href="{{ url_for('dq.serve_elementary_report', batch_id=batch.id, check_definition_id=r.check_definition_id) }}"
+                        >
+                          Open Elementary Report
+                        </a>
+                      </div>
+                    {% endif %}
+
+                    {% if r.sample_rows_json %}
+                      <div>
+                        <strong>Sample Mismatched Rows ({{ r.sample_rows_json|length }}):</strong>
+                        <div class="table-responsive mt-1" style="max-height: 300px; overflow: auto;">
+                          <table class="table table-sm table-bordered mb-0" style="font-size: 0.75rem;">
+                            <thead>
+                              <tr>
+                                {% for col in r.sample_rows_json[0].keys() %}
+                                  <th>{{ col }}</th>
+                                {% endfor %}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {% for row in r.sample_rows_json %}
+                              <tr>
+                                {% for val in row.values() %}
+                                  <td>{{ val if val is not none else '' }}</td>
+                                {% endfor %}
+                              </tr>
+                              {% endfor %}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    {% endif %}
+
+                    {% if not r.error_message and not r.summary_json and not r.sample_rows_json %}
+                      <span class="text-muted">No additional details.</span>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">No results in this batch.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

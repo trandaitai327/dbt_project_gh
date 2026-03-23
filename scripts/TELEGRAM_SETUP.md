@@ -36,7 +36,7 @@ Script sẽ hướng dẫn bạn:
 2. Gửi bất kỳ message nào (ví dụ: `/start` hoặc "Hello")
 3. Truy cập URL sau để lấy Chat ID:
    ```
-   https://api.telegram.org/bot8564597038:AAG4BU61yo30yHOH4WL9cep5TzLlwLxUEsY/getUpdates
+   https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates
    ```
 4. Tìm `"chat":{"id": YOUR_CHAT_ID}` trong response JSON
 5. Copy Chat ID (số nguyên, có thể âm)
@@ -115,7 +115,7 @@ Vui lòng kiểm tra logs trong Airflow để biết thêm chi tiết.
 4. **Kiểm tra firewall:**
    ```bash
    # Test kết nối đến Telegram API
-   curl -v --connect-timeout 15 https://api.telegram.org/bot8564597038:AAG4BU61yo30yHOH4WL9cep5TzLlwLxUEsY/getMe
+   curl -v --connect-timeout 15 https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getMe
    ```
 
 ### Lỗi "chat not found"
@@ -136,7 +136,7 @@ Vui lòng kiểm tra logs trong Airflow để biết thêm chi tiết.
 
 **Giải pháp:**
 1. Kiểm tra firewall đã whitelist chưa
-2. Test kết nối: `curl https://api.telegram.org/bot8564597038:AAG4BU61yo30yHOH4WL9cep5TzLlwLxUEsY/getMe`
+2. Test kết nối: `curl https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getMe`
 
 ## Files liên quan
 
@@ -149,7 +149,7 @@ Vui lòng kiểm tra logs trong Airflow để biết thêm chi tiết.
 
 - **Bot Username**: `@power_bi_refresh_bot`
 - **Bot URL**: https://t.me/power_bi_refresh_bot
-- **Bot Token**: `8564597038:AAG4BU61yo30yHOH4WL9cep5TzLlwLxUEsY` (có thể override bằng Variable `TELEGRAM_BOT_TOKEN`)
+- **Bot Token**: Set via env var `TELEGRAM_BOT_TOKEN` or Airflow Variable `TELEGRAM_BOT_TOKEN`
 
 ## Lưu ý
 

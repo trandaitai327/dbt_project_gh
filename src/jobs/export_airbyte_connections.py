@@ -23,6 +23,29 @@ import requests
 
 from plugins.airbyte_test_plugin import AirbyteHookWithTest
 
+# Trạng thái connection từ Airbyte API (OSS/Cloud): chỉ ghi DB các connection còn bật.
+_DISABLED_CONNECTION_STATUSES = frozenset(
+    {
+        "INACTIVE",
+        "DEPRECATED",
+        "DISABLED",
+    }
+)
+
+
+def is_airbyte_connection_enabled(conn: Dict[str, Any]) -> bool:
+    """
+    Trả về True nếu connection được coi là đang bật (sync được phép chạy).
+
+    Airbyte thường trả ``status`` dạng enum (ví dụ ACTIVE / INACTIVE). Connection tắt
+    trong UI thường có status inactive.
+    """
+    status = conn.get("status")
+    if status is None or status == "":
+        return True
+    normalized = str(status).strip().upper()
+    return normalized not in _DISABLED_CONNECTION_STATUSES
+
 
 def _get_basic_auth() -> tuple[str, str] | None:
     """
@@ -113,6 +136,8 @@ def list_airbyte_connections(
     """
     Gọi Airbyte API để lấy danh sách connections trong một workspace.
 
+    Chỉ trả về connection đang bật (``status`` không thuộc inactive/deprecated/disabled).
+
     Endpoint (OSS/self-hosted điển hình):
       POST {base_url}/api/v1/connections/list
 
@@ -143,6 +168,7 @@ def list_airbyte_connections(
 
     payload = response.json()
     connections = payload.get("connections", [])
+    connections = [c for c in connections if is_airbyte_connection_enabled(c)]
 
     # Chỉ giữ lại các field quan trọng, tránh log ra quá nhiều noise
     simplified: List[Dict[str, Any]] = []
@@ -176,11 +202,11 @@ def upsert_connections_to_postgres(connections: List[Dict[str, Any]]) -> None:
     - TRUNCATE bảng trước rồi INSERT toàn bộ (overwrite mode).
     """
     # Thông tin kết nối cố định theo yêu cầu bài toán
-    pg_host = os.getenv("AIRBYTE_CONN_PG_HOST", "172.17.90.120")
+    pg_host = os.getenv("AIRBYTE_CONN_PG_HOST", "")
     pg_port = int(os.getenv("AIRBYTE_CONN_PG_PORT", "5432"))
     pg_db = os.getenv("AIRBYTE_CONN_PG_DB", "postgres")
-    pg_user = os.getenv("AIRBYTE_CONN_PG_USER", "postgres")
-    pg_password = os.getenv("AIRBYTE_CONN_PG_PASSWORD", "postgres")
+    pg_user = os.getenv("AIRBYTE_CONN_PG_USER", "")
+    pg_password = os.getenv("AIRBYTE_CONN_PG_PASSWORD", "")
     pg_schema = os.getenv("AIRBYTE_CONN_PG_SCHEMA", "dbo")
     pg_table = os.getenv("AIRBYTE_CONN_PG_TABLE", "airbyte_connections")
 

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}DQ Run History{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+  <div class="col-12">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('dq.hub') }}">Data Quality Hub</a></li>
+        <li class="breadcrumb-item active">Run History</li>
+      </ol>
+    </nav>
+    <h2>Run History</h2>
+  </div>
+</div>
+
+<!-- Filter -->
+<div class="row mb-3">
+  <div class="col-12">
+    <form method="get" class="d-flex gap-2 align-items-end">
+      <div>
+        <label class="form-label small">Dashboard</label>
+        <select name="dashboard_code" class="form-select form-select-sm">
+          <option value="">All</option>
+          {% for dc in dashboard_codes %}
+            <option value="{{ dc }}" {% if dashboard_code == dc %}selected{% endif %}>{{ dc }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label small">Limit</label>
+        <input type="number" name="limit" class="form-control form-control-sm" value="{{ limit }}" min="10" max="500" style="width: 80px;">
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    </form>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body p-0">
+        {% if batches %}
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>#</th>
+                <th>Dashboard</th>
+                <th>Status</th>
+                <th>Triggered By</th>
+                <th>Started</th>
+                <th>Duration</th>
+                <th>Checks</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in batches %}
+              <tr>
+                <td>{{ b.id }}</td>
+                <td><code>{{ b.dashboard_code }}</code></td>
+                <td>
+                  {% if b.status == 'success' %}
+                    <span class="badge bg-success">success</span>
+                  {% elif b.status == 'warning' %}
+                    <span class="badge bg-warning text-dark">warning</span>
+                  {% elif b.status == 'failed' %}
+                    <span class="badge bg-danger">failed</span>
+                  {% else %}
+                    <span class="badge bg-secondary">{{ b.status }}</span>
+                  {% endif %}
+                </td>
+                <td>{{ b.triggered_by_user or b.triggered_by }}</td>
+                <td><small>{{ b.started_at.strftime('%Y-%m-%d %H:%M:%S') if b.started_at else '—' }}</small></td>
+                <td>
+                  {% if b.started_at and b.ended_at %}
+                    {{ "%.1f"|format((b.ended_at - b.started_at).total_seconds()) }}s
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td>{{ b.results|length }}</td>
+                <td>
+                  <a href="{{ url_for('dq.run_detail', batch_id=b.id) }}" class="btn btn-outline-primary btn-sm py-0 px-1">Detail</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">No runs found.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

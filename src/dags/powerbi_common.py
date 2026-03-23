@@ -7,30 +7,26 @@ import requests
 import pendulum
 
 
-# Default Power BI Credentials (can be overridden by Airflow Variables or environment variables)
-DEFAULT_POWER_BI_TENANT_ID = "9f099471-0720-426f-8f6c-52c1778c5d1e"
-DEFAULT_POWER_BI_CLIENT_ID = "5b90edb8-a041-4c65-b72d-f92fbe843c85"
-DEFAULT_POWER_BI_CLIENT_SECRET = "das8Q~.cPBPSodewUX7DtGjIlmSZbt0cF18.ebrD"
-
-# Telegram Configuration
-DEFAULT_TELEGRAM_BOT_TOKEN = "8564597038:AAG4BU61yo30yHOH4WL9cep5TzLlwLxUEsY"
+# Power BI and Telegram credentials are loaded from Airflow Variables
+# or environment variables. No hardcoded defaults — set them via:
+#   - Airflow Variables: POWER_BI_TENANT_ID, POWER_BI_CLIENT_ID,
+#     POWER_BI_CLIENT_SECRET, TELEGRAM_BOT_TOKEN
+#   - Or env vars with the same names
 
 
 def get_powerbi_credentials():
-    """Get Power BI credentials from Airflow Variables or environment variables or defaults."""
+    """Get Power BI credentials from Airflow Variables or environment variables."""
     tenant_id = Variable.get(
         "POWER_BI_TENANT_ID",
-        default_var=os.getenv("POWER_BI_TENANT_ID", DEFAULT_POWER_BI_TENANT_ID),
+        default_var=os.getenv("POWER_BI_TENANT_ID", ""),
     )
     client_id = Variable.get(
         "POWER_BI_CLIENT_ID",
-        default_var=os.getenv("POWER_BI_CLIENT_ID", DEFAULT_POWER_BI_CLIENT_ID),
+        default_var=os.getenv("POWER_BI_CLIENT_ID", ""),
     )
     client_secret = Variable.get(
         "POWER_BI_CLIENT_SECRET",
-        default_var=os.getenv(
-            "POWER_BI_CLIENT_SECRET", DEFAULT_POWER_BI_CLIENT_SECRET
-        ),
+        default_var=os.getenv("POWER_BI_CLIENT_SECRET", ""),
     )
     return tenant_id, client_id, client_secret
 
@@ -47,7 +43,7 @@ def send_telegram_notification(context, status: str = "success"):
         # Get Telegram credentials
         bot_token = Variable.get(
             "TELEGRAM_BOT_TOKEN",
-            default_var=os.getenv("TELEGRAM_BOT_TOKEN", DEFAULT_TELEGRAM_BOT_TOKEN),
+            default_var=os.getenv("TELEGRAM_BOT_TOKEN", ""),
         )
 
         # Choose chat_id based on status
@@ -334,6 +330,11 @@ def refresh_powerbi_dataset(workspace_id: str, dataset_id: str, **context):
         refresh_id = latest.get("id")
         end_time_str = latest.get("endTime")
         start_time_str = latest.get("startTime")
+
+        if status in ("Failed", "Cancelled"):
+            svc_ex = latest.get("serviceExceptionJson")
+            if svc_ex:
+                print(f"  Power BI serviceExceptionJson: {svc_ex}")
 
         try:
             end_time_dt = pendulum.parse(end_time_str) if end_time_str else None
@@ -654,6 +655,8 @@ def refresh_powerbi_dataset(workspace_id: str, dataset_id: str, **context):
             error_msg += f" - Response: {e.response.text}"
         print(error_msg)
         raise AirflowFailException(error_msg)
+    except AirflowFailException:
+        raise
     except Exception as e:
         error_msg = f"Unexpected error: {str(e)}"
         print(error_msg)

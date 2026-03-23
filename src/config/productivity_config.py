@@ -47,6 +47,6 @@ DBT_MODELS_PRODUCTIVITY: List[str] = [
 
 # Các key này trùng với key trong `airbyte_common.AIRBYTE_CONNECTIONS`
 AIRBYTE_CONNECTION_KEYS_PRODUCTIVITY: List[str] = [
-    "productivity_main",
+    "full__mssql__productivity",
 ]
 

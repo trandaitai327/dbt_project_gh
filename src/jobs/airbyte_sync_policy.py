@@ -97,8 +97,8 @@ def _get_airbyte_auth() -> Optional[tuple[str, str]]:
     """
     Lấy Basic Auth cho Airbyte API nếu được cấu hình.
     """
-    user = os.getenv("AIRBYTE_BASIC_USER", "sevago@sip.com.vn")
-    password = os.getenv("AIRBYTE_BASIC_PASSWORD", "sevago")
+    user = os.getenv("AIRBYTE_BASIC_USER", "")
+    password = os.getenv("AIRBYTE_BASIC_PASSWORD", "")
     if user and password:
         return user, password
     return None

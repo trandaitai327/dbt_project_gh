@@ -12,7 +12,7 @@ import sys
 import os
 
 # Telegram Bot Configuration
-BOT_TOKEN = "8564597038:AAG4BU61yo30yHOH4WL9cep5TzLlwLxUEsY"
+BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 BOT_USERNAME = "power_bi_refresh_bot"
 BOT_URL = f"https://t.me/{BOT_USERNAME}"
 

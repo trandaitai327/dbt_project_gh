@@ -65,13 +65,13 @@ def _get_pg_connection():
 
     Ưu tiên DASHBOARD_CONFIG_PG_*; fallback sang POWER_SERVICE_PG_*; cuối cùng là giá trị mặc định.
     """
-    host = os.getenv("DASHBOARD_CONFIG_PG_HOST", os.getenv("POWER_SERVICE_PG_HOST", "172.17.90.120"))
+    host = os.getenv("DASHBOARD_CONFIG_PG_HOST", os.getenv("POWER_SERVICE_PG_HOST", ""))
     port = int(os.getenv("DASHBOARD_CONFIG_PG_PORT", os.getenv("POWER_SERVICE_PG_PORT", "5432")))
     db_name = os.getenv("DASHBOARD_CONFIG_PG_DB", os.getenv("POWER_SERVICE_PG_DB", "postgres"))
-    user = os.getenv("DASHBOARD_CONFIG_PG_USER", os.getenv("POWER_SERVICE_PG_USER", "postgres"))
+    user = os.getenv("DASHBOARD_CONFIG_PG_USER", os.getenv("POWER_SERVICE_PG_USER", ""))
     password = os.getenv(
         "DASHBOARD_CONFIG_PG_PASSWORD",
-        os.getenv("POWER_SERVICE_PG_PASSWORD", "postgres"),
+        os.getenv("POWER_SERVICE_PG_PASSWORD", ""),
     )
     schema = os.getenv("DASHBOARD_CONFIG_PG_SCHEMA", os.getenv("POWER_SERVICE_PG_SCHEMA", "public"))
 

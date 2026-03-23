@@ -20,18 +20,8 @@ POWER_BI_WORKSPACE_ID = "974c50a4-a661-4488-a928-50d8c26cfe4e"
 POWER_BI_DATASET_ID = "df1cc996-5552-4b8e-bec3-730e868db1f9"
 
 
-# Default Power BI Credentials (reuse from flow_produtivity.py)
-DEFAULT_POWER_BI_TENANT_ID = "9f099471-0720-426f-8f6c-52c1778c5d1e"
-DEFAULT_POWER_BI_CLIENT_ID = "5b90edb8-a041-4c65-b72d-f92fbe843c85"
-DEFAULT_POWER_BI_CLIENT_SECRET = "das8Q~.cPBPSodewUX7DtGjIlmSZbt0cF18.ebrD"
-
-
-# Telegram Configuration (giống flow_produtivity.py)
-# - TELEGRAM_FAILED_CHAT_ID: group nhận thông báo FAILED (ví dụ -5130428131).
-# - TELEGRAM_SUCCESS_GROUP_CHAT_ID: group nhận thông báo SUCCESS
-#   (ví dụ group mới "Sevago Data Pipeline Operation": https://t.me/+3op6_OrYZ505MDE1).
-# - TELEGRAM_CHAT_ID / TELEGRAM_GROUP_CHAT_ID: dùng làm fallback cho legacy config.
-DEFAULT_TELEGRAM_BOT_TOKEN = "8564597038:AAG4BU61yo30yHOH4WL9cep5TzLlwLxUEsY"
+# Power BI and Telegram credentials are loaded from Airflow Variables
+# or environment variables. No hardcoded defaults.
 
 
 def send_telegram_notification(context, status: str = "success"):
@@ -43,7 +33,7 @@ def send_telegram_notification(context, status: str = "success"):
     try:
         bot_token = Variable.get(
             "TELEGRAM_BOT_TOKEN",
-            default_var=os.getenv("TELEGRAM_BOT_TOKEN", DEFAULT_TELEGRAM_BOT_TOKEN),
+            default_var=os.getenv("TELEGRAM_BOT_TOKEN", ""),
         )
         print(f"[Telegram] Bot token retrieved: {bot_token[:10]}...")
 
@@ -196,15 +186,15 @@ def get_powerbi_credentials():
     """
     tenant_id = Variable.get(
         "POWER_BI_TENANT_ID",
-        default_var=os.getenv("POWER_BI_TENANT_ID", DEFAULT_POWER_BI_TENANT_ID),
+        default_var=os.getenv("POWER_BI_TENANT_ID", ""),
     )
     client_id = Variable.get(
         "POWER_BI_CLIENT_ID",
-        default_var=os.getenv("POWER_BI_CLIENT_ID", DEFAULT_POWER_BI_CLIENT_ID),
+        default_var=os.getenv("POWER_BI_CLIENT_ID", ""),
     )
     client_secret = Variable.get(
         "POWER_BI_CLIENT_SECRET",
-        default_var=os.getenv("POWER_BI_CLIENT_SECRET", DEFAULT_POWER_BI_CLIENT_SECRET),
+        default_var=os.getenv("POWER_BI_CLIENT_SECRET", ""),
     )
 
     return tenant_id, client_id, client_secret

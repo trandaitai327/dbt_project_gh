@@ -172,11 +172,11 @@ def upsert_datasets_to_postgres(datasets: List[Dict[str, Any]]) -> None:
     """
     Ghi (overwrite) danh sách Power BI datasets vào Postgres DWH.
     """
-    pg_host = os.getenv("POWER_SERVICE_PG_HOST", "172.17.90.120")
+    pg_host = os.getenv("POWER_SERVICE_PG_HOST", "")
     pg_port = int(os.getenv("POWER_SERVICE_PG_PORT", "5432"))
     pg_db = os.getenv("POWER_SERVICE_PG_DB", "postgres")
-    pg_user = os.getenv("POWER_SERVICE_PG_USER", "postgres")
-    pg_password = os.getenv("POWER_SERVICE_PG_PASSWORD", "postgres")
+    pg_user = os.getenv("POWER_SERVICE_PG_USER", "")
+    pg_password = os.getenv("POWER_SERVICE_PG_PASSWORD", "")
     pg_schema = os.getenv("POWER_SERVICE_PG_SCHEMA", "dbo")
     pg_table = os.getenv("POWER_SERVICE_PG_TABLE", "powerbi_datasets")
 

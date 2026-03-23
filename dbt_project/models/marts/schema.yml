@@ -677,77 +677,77 @@ models:
     description: Tổng weighted leadtime (giờ) để tính weighted average khi aggregate thêm
   - name: sum_weighted_leadtime_days
     description: Tổng weighted leadtime (ngày) để tính weighted average khi aggregate thêm
-- name: khsx_detail_po
-  description: Comprehensive PO detail table for Power BI. Combines all PO information from khsx_dim_order, khsx_fact_leadtime_order,
-    khsx_fct_bag_summary, and khsx_dim_customer. Used as detail table in Power BI Shared Dataset to avoid re-importing and
-    setting up relationships in each dashboard.
-  columns:
-  - name: order_id
-    description: Purchase Order ID (Primary Key)
-    tests:
-    - unique
-  - name: order_key
-    description: Surrogate key for order
-  - name: customer_code
-    description: Customer code
-  - name: customer_name
-    description: Customer name
-  - name: po_actual_qty
-    description: Total actual quantity in PO
-  - name: po_bag_count
-    description: Number of bags in PO
-  - name: po_weighted_avg_total_leadtime
-    description: Weighted average total leadtime (plan to packing)
-  - name: po_f2l_total_leadtime
-    description: First to Last total leadtime (from first bag to last bag)
-  - name: min_planned_date_key
-    description: Date key for minimum planned date (for Power BI relationship with dim_date)
-  - name: min_finish_date_key
-    description: Date key for minimum finish date (for Power BI relationship with dim_date)
-- name: khsx_detail_bag
-  description: Comprehensive Bag detail table for Power BI. Combines all Bag information from khsx_dim_bag, khsx_fact_leadtime_bag,
-    khsx_dim_tblitem, and khsx_dim_customer. Used as detail table in Power BI Shared Dataset.
-  columns:
-  - name: bag_number
-    description: Bag number (Primary Key)
-    tests:
-    - unique
-  - name: bag_key
-    description: Surrogate key for bag
-  - name: order_id
-    description: Order ID that this bag belongs to
-  - name: item_no
-    description: Item number
-  - name: customer_code
-    description: Customer code
-  - name: total_leadtime_days
-    description: Total leadtime from plan to packing (days)
-  - name: planned_date_key
-    description: Date key for planned date (for Power BI relationship with dim_date)
-  - name: packing_date_key
-    description: Date key for packing date (for Power BI relationship with dim_date)
-- name: khsx_detail_baghistory
-  description: Comprehensive BagHistory detail table for Power BI. Combines all BagHistory information from khsx_fact_bag_process
-    with bag and workcenter info. Used as detail table in Power BI Shared Dataset.
-  columns:
-  - name: bag_history_key
-    description: 'Bag history record key (Primary Key: bag_number + bag_line)'
-    tests:
-    - unique
-  - name: bag_number
-    description: Bag number
-  - name: bag_line
-    description: Line number in bag history
-  - name: order_id
-    description: Order ID that this bag belongs to
-  - name: wc_name_adj
-    description: Workcenter name (adjusted)
-  - name: date_in_key
-    description: Date key for date_in (for Power BI relationship with dim_date)
-  - name: is_current_wc
-    description: TRUE if this is the current workcenter (date_out IS NULL)
-  - name: wc_sequence
-    description: Sequence number of workcenter visit for this bag (1, 2, 3, ...)
+# - name: khsx_detail_po
+#   description: Comprehensive PO detail table for Power BI. Combines all PO information from khsx_dim_order, khsx_fact_leadtime_order,
+#     khsx_fct_bag_summary, and khsx_dim_customer. Used as detail table in Power BI Shared Dataset to avoid re-importing and
+#     setting up relationships in each dashboard.
+#   columns:
+#   - name: order_id
+#     description: Purchase Order ID (Primary Key)
+#     tests:
+#     - unique
+#   - name: order_key
+#     description: Surrogate key for order
+#   - name: customer_code
+#     description: Customer code
+#   - name: customer_name
+#     description: Customer name
+#   - name: po_actual_qty
+#     description: Total actual quantity in PO
+#   - name: po_bag_count
+#     description: Number of bags in PO
+#   - name: po_weighted_avg_total_leadtime
+#     description: Weighted average total leadtime (plan to packing)
+#   - name: po_f2l_total_leadtime
+#     description: First to Last total leadtime (from first bag to last bag)
+#   - name: min_planned_date_key
+#     description: Date key for minimum planned date (for Power BI relationship with dim_date)
+#   - name: min_finish_date_key
+#     description: Date key for minimum finish date (for Power BI relationship with dim_date)
+# - name: khsx_detail_bag
+#   description: Comprehensive Bag detail table for Power BI. Combines all Bag information from khsx_dim_bag, khsx_fact_leadtime_bag,
+#     khsx_dim_tblitem, and khsx_dim_customer. Used as detail table in Power BI Shared Dataset.
+#   columns:
+#   - name: bag_number
+#     description: Bag number (Primary Key)
+#     tests:
+#     - unique
+#   - name: bag_key
+#     description: Surrogate key for bag
+#   - name: order_id
+#     description: Order ID that this bag belongs to
+#   - name: item_no
+#     description: Item number
+#   - name: customer_code
+#     description: Customer code
+#   - name: total_leadtime_days
+#     description: Total leadtime from plan to packing (days)
+#   - name: planned_date_key
+#     description: Date key for planned date (for Power BI relationship with dim_date)
+#   - name: packing_date_key
+#     description: Date key for packing date (for Power BI relationship with dim_date)
+# - name: khsx_detail_baghistory
+#   description: Comprehensive BagHistory detail table for Power BI. Combines all BagHistory information from khsx_fact_bag_process
+#     with bag and workcenter info. Used as detail table in Power BI Shared Dataset.
+#   columns:
+#   - name: bag_history_key
+#     description: 'Bag history record key (Primary Key: bag_number + bag_line)'
+#     tests:
+#     - unique
+#   - name: bag_number
+#     description: Bag number
+#   - name: bag_line
+#     description: Line number in bag history
+#   - name: order_id
+#     description: Order ID that this bag belongs to
+#   - name: wc_name_adj
+#     description: Workcenter name (adjusted)
+#   - name: date_in_key
+#     description: Date key for date_in (for Power BI relationship with dim_date)
+#   - name: is_current_wc
+#     description: TRUE if this is the current workcenter (date_out IS NULL)
+#   - name: wc_sequence
+#     description: Sequence number of workcenter visit for this bag (1, 2, 3, ...)
 - name: khsx_dim_mpdope
   meta:
     dashboard:

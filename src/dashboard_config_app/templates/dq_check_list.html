@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}DQ Checks — {{ dashboard_code }}{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+  <div class="col-12">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('dq.hub') }}">Data Quality Hub</a></li>
+        <li class="breadcrumb-item active">{{ dashboard_code }}</li>
+      </ol>
+    </nav>
+    <h2>Checks: <code>{{ dashboard_code }}</code></h2>
+  </div>
+</div>
+
+<!-- Actions -->
+<div class="row mb-3">
+  <div class="col-12 d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('dq.create_check', dashboard_code=dashboard_code) }}" class="btn btn-success btn-sm">
+      + Create Check
+    </a>
+    <a href="{{ url_for('dq.spec_wizard', dashboard_code=dashboard_code) }}" class="btn btn-outline-info btn-sm">
+      Spec Wizard (Agent-assisted)
+    </a>
+    <form method="post" action="{{ url_for('dq.run_all', dashboard_code=dashboard_code) }}">
+      <button type="submit" class="btn btn-primary btn-sm"
+        onclick="return confirm('Run all active checks?')">
+        Run All Active
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Checks table -->
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Check Definitions ({{ checks|length }})</h5>
+      </div>
+      <div class="card-body p-0">
+        {% if checks %}
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Severity</th>
+                <th>Source</th>
+                <th>Target</th>
+                <th>Grain</th>
+                <th>SQL File</th>
+                <th>Active</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in checks %}
+              <tr class="{% if not c.is_active %}table-secondary{% endif %}">
+                <td>
+                  <a href="{{ url_for('dq.check_detail', dashboard_code=dashboard_code, check_id=c.id) }}">
+                    <strong>{{ c.check_name }}</strong>
+                  </a>
+                  {% if c.description %}
+                    <br><small class="text-muted">{{ c.description[:80] }}{% if c.description|length > 80 %}...{% endif %}</small>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if c.check_type == 'reconciliation' %}
+                    <span class="badge bg-info text-dark">Recon</span>
+                  {% elif c.check_type == 'dbt_test' %}
+                    <span class="badge bg-primary">dbt test</span>
+                  {% elif c.check_type == 'freshness' %}
+                    <span class="badge bg-secondary">Freshness</span>
+                  {% else %}
+                    <span class="badge bg-light text-dark">{{ c.check_type }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if c.severity == 'critical' %}
+                    <span class="badge bg-danger">critical</span>
+                  {% elif c.severity == 'high' %}
+                    <span class="badge bg-warning text-dark">high</span>
+                  {% elif c.severity == 'medium' %}
+                    <span class="badge bg-info text-dark">medium</span>
+                  {% else %}
+                    <span class="badge bg-light text-dark">{{ c.severity }}</span>
+                  {% endif %}
+                </td>
+                <td><code class="small">{{ c.source_table or '—' }}</code></td>
+                <td><code class="small">{{ c.target_model or '—' }}</code></td>
+                <td><code class="small">{{ c.grain or '—' }}</code></td>
+                <td>
+                  {% if c.sql_file_path %}
+                    <code class="small">{{ c.sql_file_path }}</code>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if c.is_active %}
+                    <span class="text-success fw-bold">Yes</span>
+                  {% else %}
+                    <span class="text-muted">No</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <a href="{{ url_for('dq.check_detail', dashboard_code=dashboard_code, check_id=c.id) }}"
+                     class="btn btn-outline-primary btn-sm py-0 px-1">Edit</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">
+          No checks defined yet. Use <strong>Create Check</strong> or <strong>Spec Wizard</strong> to add one.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Files on disk -->
+<div class="row mb-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><h6 class="mb-0">SQL Files on Disk</h6></div>
+      <div class="card-body">
+        {% if sql_files %}
+          <ul class="list-unstyled mb-0 small">
+            {% for f in sql_files %}
+              <li><code>{{ f }}</code></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <span class="text-muted small">No SQL files in <code>config/dq_checks/{{ dashboard_code }}/</code></span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><h6 class="mb-0">Spec Files (for Agent)</h6></div>
+      <div class="card-body">
+        {% if spec_files %}
+          <ul class="list-unstyled mb-0 small">
+            {% for f in spec_files %}
+              <li><code>{{ f }}</code></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <span class="text-muted small">No spec files yet. Use <strong>Spec Wizard</strong> to create one.</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent runs -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        <h5 class="mb-0">Recent Runs</h5>
+        <a href="{{ url_for('dq.run_history', dashboard_code=dashboard_code) }}" class="btn btn-outline-secondary btn-sm">
+          View All
+        </a>
+      </div>
+      <div class="card-body p-0">
+        {% if batches %}
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>#</th>
+                <th>Status</th>
+                <th>Triggered By</th>
+                <th>Started</th>
+                <th>Ended</th>
+                <th>Results</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in batches %}
+              <tr>
+                <td>{{ b.id }}</td>
+                <td>
+                  {% if b.status == 'success' %}
+                    <span class="badge bg-success">success</span>
+                  {% elif b.status == 'warning' %}
+                    <span class="badge bg-warning text-dark">warning</span>
+                  {% elif b.status == 'failed' %}
+                    <span class="badge bg-danger">failed</span>
+                  {% else %}
+                    <span class="badge bg-secondary">{{ b.status }}</span>
+                  {% endif %}
+                </td>
+                <td>{{ b.triggered_by_user or b.triggered_by }}</td>
+                <td><small>{{ b.started_at.strftime('%Y-%m-%d %H:%M:%S') if b.started_at else '—' }}</small></td>
+                <td><small>{{ b.ended_at.strftime('%Y-%m-%d %H:%M:%S') if b.ended_at else '—' }}</small></td>
+                <td>
+                  {% set rc = b.results|length %}
+                  {{ rc }} check{{ 's' if rc != 1 else '' }}
+                </td>
+                <td>
+                  <a href="{{ url_for('dq.run_detail', batch_id=b.id) }}" class="btn btn-outline-primary btn-sm py-0 px-1">Detail</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">No runs yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

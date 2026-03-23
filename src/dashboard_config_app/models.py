@@ -214,3 +214,112 @@ class PipelineDashboardMember(db.Model):
     dashboard = db.relationship("DashboardConfig")
 
 
+# ---------------------------------------------------------------------------
+# Data Quality Hub models
+# ---------------------------------------------------------------------------
+
+class DQCheckDefinition(db.Model):
+    """
+    Định nghĩa một check trong Data Quality Hub.
+
+    check_type:
+      - freshness      : kiểm tra dữ liệu có mới không
+      - dbt_test       : chạy dbt test --select ...
+      - reconciliation : so sánh source (cdc.*) vs target (mart)
+      - elementary     : chạy elementary report
+      - gx             : Great Expectations checkpoint (phase sau)
+    """
+
+    __tablename__ = "dq_check_definition"
+
+    id = db.Column(db.Integer, primary_key=True)
+    dashboard_code = db.Column(db.String(100), nullable=False, index=True)
+    check_name = db.Column(db.String(255), nullable=False)
+    check_type = db.Column(db.String(50), nullable=False, default="reconciliation")
+    severity = db.Column(db.String(20), nullable=False, default="high")
+    owner = db.Column(db.String(100))
+    description = db.Column(db.Text)
+
+    source_table = db.Column(db.String(255))
+    target_model = db.Column(db.String(255))
+    grain = db.Column(db.String(255))
+
+    sql_file_path = db.Column(db.String(500))
+    spec_md_path = db.Column(db.String(500))
+
+    config_json = db.Column(db.JSON)
+
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint("dashboard_code", "check_name", name="uq_dq_check_dash_name"),
+    )
+
+
+class DQRunBatch(db.Model):
+    """
+    Một lần chạy batch (có thể gồm nhiều checks cùng dashboard).
+    """
+
+    __tablename__ = "dq_run_batch"
+
+    id = db.Column(db.Integer, primary_key=True)
+    dashboard_code = db.Column(db.String(100), nullable=False, index=True)
+    triggered_by = db.Column(db.String(50), nullable=False, default="manual_ui")
+    triggered_by_user = db.Column(db.String(100))
+    status = db.Column(db.String(20), nullable=False, default="running")
+    started_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    ended_at = db.Column(db.DateTime)
+
+
+class DQRunResult(db.Model):
+    """
+    Kết quả chạy từng check trong một run batch.
+    Normalize chung cho mọi check_type (dbt_test, reconciliation, gx, ...).
+    """
+
+    __tablename__ = "dq_run_result"
+
+    id = db.Column(db.Integer, primary_key=True)
+    run_batch_id = db.Column(
+        db.Integer,
+        db.ForeignKey("dq_run_batch.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    check_definition_id = db.Column(
+        db.Integer,
+        db.ForeignKey("dq_check_definition.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    check_name = db.Column(db.String(255))
+    check_type = db.Column(db.String(50))
+    severity = db.Column(db.String(20))
+    status = db.Column(db.String(20), nullable=False, default="running")
+
+    source_count = db.Column(db.Integer)
+    target_count = db.Column(db.Integer)
+    mismatch_count = db.Column(db.Integer)
+    mismatch_pct = db.Column(db.Float)
+
+    duration_ms = db.Column(db.Integer)
+    error_message = db.Column(db.Text)
+    summary_json = db.Column(db.JSON)
+    sample_rows_json = db.Column(db.JSON)
+
+    executed_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+    run_batch = db.relationship(
+        "DQRunBatch",
+        backref=db.backref("results", cascade="all, delete-orphan", order_by="DQRunResult.id"),
+    )
+    check_definition = db.relationship("DQCheckDefinition")
+
+

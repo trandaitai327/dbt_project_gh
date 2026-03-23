@@ -110,6 +110,11 @@ ENV/
 env.bak/
 venv.bak/
 
+# Project-specific env files with secrets
+src/*.env
+*.secrets
+containers/airflow/secrets.env
+
 # Spyder project settings
 .spyderproject
 .spyproject

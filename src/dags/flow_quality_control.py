@@ -120,10 +120,12 @@
 # extract_and_transform_dag = extract_and_transform()
 
 from pendulum import datetime
+from datetime import timedelta
 from airflow.decorators import dag
 from airflow.operators.bash import BashOperator
 from airflow.providers.airbyte.operators.airbyte import AirbyteTriggerSyncOperator
 from airflow.operators.python import PythonOperator
+from airbyte_common import AIRBYTE_CONNECTIONS, DEFAULT_AIRBYTE_CONN_ID
 
 from powerbi_common import (
     refresh_powerbi_dataset as common_refresh_powerbi_dataset,
@@ -137,6 +139,20 @@ from powerbi_common import (
 # Link: https://app.powerbi.com/onelake/details/974c50a4-a661-4488-a928-50d8c26cfe4e/dataset/47eaf310-d865-4916-81eb-cefcbd6aedf9/overview
 POWER_BI_WORKSPACE_ID = "974c50a4-a661-4488-a928-50d8c26cfe4e"
 POWER_BI_DATASET_ID = "47eaf310-d865-4916-81eb-cefcbd6aedf9"
+
+# ---------------------------------------------------------------------------
+# Airbyte connections cần sync raw data (bronze layer)
+# ---------------------------------------------------------------------------
+AIRBYTE_SYNC_KEYS = [
+    "cdc__mssql__bag_history",
+    "cdc__mssql__bag_header",
+    "cdc__mssql__bag__2026",
+    "cdc__mssql__order",
+    "full__mssql__mistake",
+    "cdc__mssql__effic",
+    "cdc__mssql__mistake_history",
+
+]
 
 
 def refresh_powerbi_dataset(**context):
@@ -183,63 +199,23 @@ def extract_and_transform():
     )
 
     # ---------------------------
-    # 2 Extract: chạy song song 5 Airbyte sync task
+    # 2 Extract: sync song song các Airbyte connections (bronze layer)
     # ---------------------------
-    airbyte_conn_id = "airbyte_connection"
-
-    extract_bag = AirbyteTriggerSyncOperator(
-        task_id="extract_bag",
-        airbyte_conn_id=airbyte_conn_id,
-        connection_id="5e2a74ee-79fb-4358-8ab5-8524f77a5bf1",
-        asynchronous=False,
-        timeout=3600,
-        wait_seconds=3,
-    )
-
-    extract_bagheader2025 = AirbyteTriggerSyncOperator(
-        task_id="extract_bagheader2026",
-        airbyte_conn_id=airbyte_conn_id,
-        connection_id="1f3336e5-4aaa-41a2-8546-b2e64abcc00b",
-        asynchronous=False,
-        timeout=3600,
-        wait_seconds=3,
-    )
-
-    extract_baghistory2025 = AirbyteTriggerSyncOperator(
-        task_id="extract_baghistory2026",
-        airbyte_conn_id=airbyte_conn_id,
-        connection_id="1436f42c-5b22-4c2c-ab0f-cebf6f2a0e33",
-        asynchronous=False,
-        timeout=3600,
-        wait_seconds=3,
-    )
-
-    extract_order = AirbyteTriggerSyncOperator(
-        task_id="extract_order",
-        airbyte_conn_id=airbyte_conn_id,
-        connection_id="9bca2a45-970b-41dd-8556-b86597aa07a5",
-        asynchronous=False,
-        timeout=3600,
-        wait_seconds=3,
-    )
-
-    extract_mistake = AirbyteTriggerSyncOperator(
-        task_id="extract_mistake",
-        airbyte_conn_id=airbyte_conn_id,
-        connection_id="4583c1b7-d0ac-4dd5-89e8-7a5bcdc71a2a",
-        asynchronous=False,
-        timeout=3600,
-        wait_seconds=3,
-    )
-
-    extract_effic = AirbyteTriggerSyncOperator(
-        task_id="extract_effic",
-        airbyte_conn_id=airbyte_conn_id,
-        connection_id="016df6b2-bfe4-4717-b518-b9d73480edbd",
-        asynchronous=False,
-        timeout=3600,
-        wait_seconds=3,
-    )
+    extract_tasks = []
+    for key in AIRBYTE_SYNC_KEYS:
+        conn = AIRBYTE_CONNECTIONS[key]
+        safe_task_id = f"extract_{key}".replace("__", "_")
+        task = AirbyteTriggerSyncOperator(
+            task_id=safe_task_id,
+            airbyte_conn_id=DEFAULT_AIRBYTE_CONN_ID,
+            connection_id=conn.id,
+            asynchronous=False,
+            timeout=3600,
+            wait_seconds=3,
+            retries=2,
+            retry_delay=timedelta(minutes=3),
+        )
+        extract_tasks.append(task)
 
 
     # ---------------------------
@@ -284,14 +260,7 @@ def extract_and_transform():
     # ---------------------------
     # 6 Define dependencies (song song)
     # ---------------------------
-    start >> [
-        extract_bag,
-        extract_bagheader2025,
-        extract_baghistory2025,
-        extract_order,
-        extract_mistake,
-        extract_effic,
-    ] >> dbt_run >> refresh_powerbi >> end
+    start >> extract_tasks >> dbt_run >> refresh_powerbi >> end
 
     # start >> dbt_run >> refresh_powerbi >> end
 # Instantiate DAG

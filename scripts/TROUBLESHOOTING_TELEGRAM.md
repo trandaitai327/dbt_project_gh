@@ -44,7 +44,7 @@ python3 scripts/quick_test_telegram.py -5130428131 "❌ Test failure notificatio
 
 ```bash
 # Test kết nối đến Telegram API
-curl -v --connect-timeout 15 https://api.telegram.org/bot8564597038:AAG4BU61yo30yHOH4WL9cep5TzLlwLxUEsY/getMe
+curl -v --connect-timeout 15 https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getMe
 ```
 
 Nếu timeout → Cần whitelist `api.telegram.org` trong firewall
@@ -109,7 +109,7 @@ python3 scripts/test_telegram_notification.py
 python3 scripts/quick_test_telegram.py -5130428131 "Test message"
 
 # 3. Test kết nối API
-curl https://api.telegram.org/bot8564597038:AAG4BU61yo30yHOH4WL9cep5TzLlwLxUEsY/getMe
+curl https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getMe
 ```
 
 ## Liên hệ

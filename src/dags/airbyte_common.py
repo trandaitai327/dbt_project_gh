@@ -35,9 +35,9 @@ class AirbyteConnection:
 # - Key:   airbyte_connection_key (thường trùng với connection_name trong Airbyte).
 # - Value: AirbyteConnection với id (UUID) và tên hiển thị.
 AIRBYTE_CONNECTIONS: Dict[str, AirbyteConnection] = {
-    "cdc__mssql__bag_2026": AirbyteConnection(
+    "cdc__mssql__bag__2026": AirbyteConnection(
         id="bca73e6c-ae2b-46e1-a950-b7e8beb74024",
-        ui_name="cdc__mssql__bag_2026",
+        ui_name="cdc__mssql__bag__2026",
         description=None,
     ),
     "cdc__mssql__bag_header": AirbyteConnection(
@@ -90,9 +90,9 @@ AIRBYTE_CONNECTIONS: Dict[str, AirbyteConnection] = {
         ui_name="cdc__mssql__journal",
         description=None,
     ),
-    "cdc__mssql__journal_2026": AirbyteConnection(
+    "cdc__mssql__journal__2026": AirbyteConnection(
         id="fa78fd80-9f3f-493e-8cea-5a329bcc1bac",
-        ui_name="cdc__mssql__journal_2026",
+        ui_name="cdc__mssql__journal__2026",
         description=None,
     ),
     "cdc__mssql__mistake_history": AirbyteConnection(
@@ -115,9 +115,9 @@ AIRBYTE_CONNECTIONS: Dict[str, AirbyteConnection] = {
         ui_name="cdc__mssql__packing",
         description=None,
     ),
-    "cdc__mssql__packing_2026": AirbyteConnection(
+    "cdc__mssql__packing__2026": AirbyteConnection(
         id="0ef8fb7d-5b54-468f-8260-4a7666142015",
-        ui_name="cdc__mssql__packing_2026",
+        ui_name="cdc__mssql__packing__2026",
         description=None,
     ),
     "cdc__mssql__pricefp": AirbyteConnection(
@@ -155,44 +155,49 @@ AIRBYTE_CONNECTIONS: Dict[str, AirbyteConnection] = {
         ui_name="file__wc_quan_ly_tien_do",
         description=None,
     ),
-    "mssql__bag": AirbyteConnection(
-        id="5e2a74ee-79fb-4358-8ab5-8524f77a5bf1",
-        ui_name="mssql__bag",
+    "full__mssql__bag__2024": AirbyteConnection(
+        id="db4e7e3e-5013-4302-9097-fe670de757c9",
+        ui_name="full__mssql__bag__2024",
         description=None,
     ),
-    "mssql__bag__2024": AirbyteConnection(
-        id="6a3331c4-b928-4ea0-bcdf-c092ba13fae1",
-        ui_name="mssql__bag__2024",
+    "full__mssql__bag__2025": AirbyteConnection(
+        id="3c897ff7-cf7b-4dc2-ae50-370ca6bbaf58",
+        ui_name="full__mssql__bag__2025",
         description=None,
     ),
-    "mssql__bag__2025": AirbyteConnection(
-        id="c9191ba8-e038-406f-897a-c9ceff5a0a1c",
-        ui_name="mssql__bag__2025",
+    "full__mssql__customer": AirbyteConnection(
+        id="43128e98-10fb-4fa5-ab43-7038aea5f765",
+        ui_name="full__mssql__customer",
         description=None,
     ),
-    "mssql__bag_header__2026": AirbyteConnection(
-        id="1f3336e5-4aaa-41a2-8546-b2e64abcc00b",
-        ui_name="mssql__bag_header__2026",
+    "full__mssql__employee": AirbyteConnection(
+        id="93f2ce0e-3e54-4bac-93b0-139d0d31f254",
+        ui_name="full__mssql__employee",
         description=None,
     ),
-    "mssql__bag_history__2026": AirbyteConnection(
-        id="1436f42c-5b22-4c2c-ab0f-cebf6f2a0e33",
-        ui_name="mssql__bag_history__2026",
+    "full__mssql__item_type": AirbyteConnection(
+        id="070b1c99-a512-4789-862f-3a880dbaa6b7",
+        ui_name="full__mssql__item_type",
         description=None,
     ),
-    "mssql__bag_missing_comp": AirbyteConnection(
-        id="6a42967d-8ee6-4f30-aa40-33b5d0cd5275",
-        ui_name="mssql__bag_missing_comp",
+    "full__mssql__lop": AirbyteConnection(
+        id="b15efe8b-ee74-4af5-bff3-99bc93670f76",
+        ui_name="full__mssql__lop",
         description=None,
     ),
-    "mssql__catalog": AirbyteConnection(
-        id="75ded925-1870-4eaf-bc51-38296418e06d",
-        ui_name="mssql__catalog",
+    "full__mssql__mistake": AirbyteConnection(
+        id="bd3a4f65-57d1-4dcb-a0ec-e8d57a9a6312",
+        ui_name="full__mssql__mistake",
         description=None,
     ),
-    "mssql__customer": AirbyteConnection(
-        id="82f284e4-e3a8-4840-a28e-69c75c30072f",
-        ui_name="mssql__customer",
+    "full__mssql__mpdmat": AirbyteConnection(
+        id="3373d0a2-db87-4492-a666-2edb5dc02ce6",
+        ui_name="full__mssql__mpdmat",
+        description=None,
+    ),
+    "full__mssql__productivity": AirbyteConnection(
+        id="d8de53a8-edf3-47e5-baa5-a35cc67911ae",
+        ui_name="full__mssql__productivity",
         description=None,
     ),
     "mssql__daily_in": AirbyteConnection(
@@ -208,16 +213,6 @@ AIRBYTE_CONNECTIONS: Dict[str, AirbyteConnection] = {
     "mssql__daily_stock": AirbyteConnection(
         id="4ab096ff-2683-4adc-a90c-91e0565f5a10",
         ui_name="mssql__daily_stock",
-        description=None,
-    ),
-    "mssql__efficiency": AirbyteConnection(
-        id="016df6b2-bfe4-4717-b518-b9d73480edbd",
-        ui_name="mssql__efficiency",
-        description=None,
-    ),
-    "mssql__follow_customer_order": AirbyteConnection(
-        id="7f4f6cb8-b98e-4333-a73d-16b1ae768255",
-        ui_name="mssql__follow_customer_order",
         description=None,
     ),
     "mssql__hrm__employee": AirbyteConnection(
@@ -243,81 +238,6 @@ AIRBYTE_CONNECTIONS: Dict[str, AirbyteConnection] = {
     "mssql__hr_org": AirbyteConnection(
         id="d80de820-47f2-4575-bd0c-7b9a456beec9",
         ui_name="mssql__hr_org",
-        description=None,
-    ),
-    "mssql__invoice": AirbyteConnection(
-        id="0d30535d-6d7d-461d-9016-ac4f39da58fa",
-        ui_name="mssql__invoice",
-        description=None,
-    ),
-    "mssql__item": AirbyteConnection(
-        id="69244ed4-41ee-44da-a822-9ab84133e707",
-        ui_name="mssql__item",
-        description=None,
-    ),
-    "mssql__item_type": AirbyteConnection(
-        id="26dc9476-c1a9-4bca-9232-86cd08d32540",
-        ui_name="mssql__item_type",
-        description=None,
-    ),
-    "mssql__journal": AirbyteConnection(
-        id="28e13c89-79ee-407d-912f-788b4d3c3a33",
-        ui_name="mssql__journal",
-        description=None,
-    ),
-    "mssql__journal__2026": AirbyteConnection(
-        id="a776f611-6caf-4c5a-b0c8-791486658f1a",
-        ui_name="mssql__journal__2026",
-        description=None,
-    ),
-    "mssql__lop": AirbyteConnection(
-        id="283756cc-618f-45a0-9e9a-2a5ff53d43b2",
-        ui_name="mssql__lop",
-        description=None,
-    ),
-    "mssql__mistake": AirbyteConnection(
-        id="4583c1b7-d0ac-4dd5-89e8-7a5bcdc71a2a",
-        ui_name="mssql__mistake",
-        description=None,
-    ),
-    "mssql__mpdmat": AirbyteConnection(
-        id="4dba60cc-b773-4117-b880-abbb404c1357",
-        ui_name="mssql__mpdmat",
-        description=None,
-    ),
-    "mssql__mpdope": AirbyteConnection(
-        id="af69e306-0b01-45be-bf12-d4e03e133cd8",
-        ui_name="mssql__mpdope",
-        description=None,
-    ),
-    "mssql__order": AirbyteConnection(
-        id="9bca2a45-970b-41dd-8556-b86597aa07a5",
-        ui_name="mssql__order",
-        description=None,
-    ),
-    "mssql__packing": AirbyteConnection(
-        id="9ac20708-742b-4cae-bebd-1865c6b89cf9",
-        ui_name="mssql__packing",
-        description=None,
-    ),
-    "mssql__packing__2026": AirbyteConnection(
-        id="cb81253d-0ef5-4b2a-9713-20110d19143d",
-        ui_name="mssql__packing__2026",
-        description=None,
-    ),
-    "mssql__price_fp": AirbyteConnection(
-        id="8ec4802e-9229-4a08-a4c9-2daae17ff8a6",
-        ui_name="mssql__price_fp",
-        description=None,
-    ),
-    "mssql__production__employee": AirbyteConnection(
-        id="a0eff37b-c29f-4394-a562-53b76e1a41b3",
-        ui_name="mssql__production__employee",
-        description=None,
-    ),
-    "mssql__view_productivity": AirbyteConnection(
-        id="5d8746cf-9c13-4979-9d87-c3a44a72130d",
-        ui_name="mssql__view_productivity",
         description=None,
     ),
 }

@@ -68,7 +68,7 @@ def export_airbyte_connections_dag():
     vào bảng Postgres `dbo.airbyte_connections` (overwrite mode).
 
     Thực chất là bọc lại logic trong `jobs.export_airbyte_connections`:
-      - Gọi Airbyte API để lấy danh sách connections.
+      - Gọi Airbyte API để lấy danh sách connections (chỉ connection đang bật / active).
       - Ghi (TRUNCATE + INSERT) vào bảng `dbo.airbyte_connections`.
     """
 

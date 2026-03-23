@@ -21,6 +21,8 @@
 # ------------------------------------------------------------
 # 1. Import libraries
 # ------------------------------------------------------------
+import os
+
 import pandas as pd
 import numpy as np
 from lifetimes import BetaGeoFitter
@@ -77,17 +79,12 @@ def build_evaluation_window(analysis_date: str):
 # 3. IO
 # ------------------------------------------------------------
 
-DB_URL = "postgresql+psycopg2://postgres:postgres@172.17.90.120:5432/postgres"
+DB_URL = os.environ.get("DWH_DATABASE_URL", "")
 SOURCE_QUERY = "select * from test.khsx_dim_sales_order"
 
 def get_engine():
-    return create_engine(DB_URL)
-
-def load_source_data(engine) -> pd.DataFrame:
-    df = pd.read_sql(SOURCE_QUERY, engine)
-    return df
-
-def get_engine():
+    if not DB_URL:
+        raise RuntimeError("DWH_DATABASE_URL environment variable is not set")
     return create_engine(DB_URL)
 
 def load_source_data(engine) -> pd.DataFrame:

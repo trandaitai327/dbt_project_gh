@@ -45,11 +45,11 @@ from airflow.utils.context import Context
 
 
 def _get_audit_pg_conn():
-    host = os.getenv("AUDIT_PG_HOST", "172.17.90.120")
+    host = os.getenv("AUDIT_PG_HOST", "")
     port = int(os.getenv("AUDIT_PG_PORT", "5432"))
     db = os.getenv("AUDIT_PG_DB", "postgres")
-    user = os.getenv("AUDIT_PG_USER", "postgres")
-    password = os.getenv("AUDIT_PG_PASSWORD", "postgres")
+    user = os.getenv("AUDIT_PG_USER", "")
+    password = os.getenv("AUDIT_PG_PASSWORD", "")
 
     return psycopg2.connect(
         host=host,

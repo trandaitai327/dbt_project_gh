@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Data Quality Hub{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+  <div class="col-12">
+    <h2>Data Quality Hub</h2>
+    <p class="text-muted">
+      Giám sát chất lượng dữ liệu: freshness, dbt tests, reconciliation ERP vs DWH.
+    </p>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-12 d-flex gap-2">
+    <a href="{{ url_for('dq.run_history') }}" class="btn btn-outline-secondary btn-sm">
+      Run History
+    </a>
+  </div>
+</div>
+
+{% if dashboards %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+  {% for dash in dashboards %}
+  {% set s = stats.get(dash.code, {}) %}
+  <div class="col">
+    <div class="card h-100 {% if s.last_status == 'failed' %}border-danger{% elif s.last_status == 'warning' %}border-warning{% elif s.last_status == 'success' %}border-success{% endif %}">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">
+          <a href="{{ url_for('dq.check_list', dashboard_code=dash.code) }}" class="text-decoration-none">
+            {{ dash.name or dash.code }}
+          </a>
+        </h6>
+        {% if s.last_status == 'success' %}
+          <span class="badge bg-success">Pass</span>
+        {% elif s.last_status == 'warning' %}
+          <span class="badge bg-warning text-dark">Warning</span>
+        {% elif s.last_status == 'failed' %}
+          <span class="badge bg-danger">Failed</span>
+        {% else %}
+          <span class="badge bg-secondary">No runs</span>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <div class="row text-center mb-3">
+          <div class="col-4">
+            <div class="fs-4 fw-bold text-success">{{ s.pass_count }}</div>
+            <small class="text-muted">Pass</small>
+          </div>
+          <div class="col-4">
+            <div class="fs-4 fw-bold text-warning">{{ s.warn_count }}</div>
+            <small class="text-muted">Warn</small>
+          </div>
+          <div class="col-4">
+            <div class="fs-4 fw-bold text-danger">{{ s.fail_count }}</div>
+            <small class="text-muted">Fail</small>
+          </div>
+        </div>
+
+        <ul class="list-unstyled mb-0 small text-muted">
+          <li>
+            <strong>Code:</strong> <code>{{ dash.code }}</code>
+          </li>
+          <li>
+            <strong>Active checks:</strong> {{ s.check_count }}
+          </li>
+          <li>
+            <strong>Last run:</strong>
+            {% if s.last_run_at %}
+              {{ s.last_run_at.strftime('%Y-%m-%d %H:%M') }} UTC
+            {% else %}
+              —
+            {% endif %}
+          </li>
+        </ul>
+      </div>
+      <div class="card-footer">
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('dq.check_list', dashboard_code=dash.code) }}" class="btn btn-outline-primary btn-sm flex-fill">
+            View Checks
+          </a>
+          <form method="post" action="{{ url_for('dq.run_all', dashboard_code=dash.code) }}" class="flex-fill">
+            <button type="submit" class="btn btn-primary btn-sm w-100"
+              onclick="return confirm('Run all active checks for {{ dash.code }}?')">
+              Run All
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <p>Chưa có dashboard nào. Hãy tạo dashboard trong Pipeline Config Center trước.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,5 +1,7 @@
 """File for DAGs related configs"""
 
+import os
+
 from pyspark.conf import SparkConf
 from pyspark.sql.types import *
 
@@ -11,9 +13,9 @@ class ServiceConfig:
     """Class for service configs"""
     def __init__(self, key: str):
         lookup = {
-            "spark": ("spark", "spark-master", "7077"),
-            "mssql": ("sqlserver", "172.17.92.7", "1433"),
-            "postgres": ("postgresql", "172.17.90.120", "5432"),
+            "spark": ("spark", os.environ.get("SPARK_MASTER_HOST", "spark-master"), "7077"),
+            "mssql": ("sqlserver", os.environ.get("MSSQL_HOST", ""), os.environ.get("MSSQL_PORT", "1433")),
+            "postgres": ("postgresql", os.environ.get("POSTGRES_HOST", ""), os.environ.get("POSTGRES_PORT", "5432")),
         }
         try:
             self.service, self.hostname, self.port = lookup[key]
@@ -40,13 +42,13 @@ def get_default_SparkConf() -> SparkConf:
 
     default_configs = [
         ("spark.sql.session.timeZone", "Asia/Ho_Chi_Minh"),
-        ("spark.driver.extraClassPath", "/opt/spark/jars/*"),  # JDBC drivers mounted here
+        ("spark.driver.extraClassPath", "/opt/spark/jars/*"),
         ("spark.executor.extraClassPath", "/opt/spark/jars/*"),
         ("spark.sql.adaptive.enabled", "true"),
         ("spark.sql.shuffle.partitions", "8"),
         ("spark.sql.execution.arrow.pyspark.enabled", "true"),
     ]
-        
+
     conf = SparkConf().setAll(default_configs)
     return conf
 
@@ -58,16 +60,16 @@ class DBConfig:
 
     MSSQL = {
         "url": f"jdbc:sqlserver://{ServiceConfig('mssql').addr};databaseName=Production_bck;encrypt=true;trustServerCertificate=true",
-        "user": "devselect",
-        "password": "Sip@123456",
+        "user": os.environ.get("MSSQL_USER", ""),
+        "password": os.environ.get("MSSQL_PASSWORD", ""),
         "driver": "com.microsoft.sqlserver.jdbc.SQLServerDriver",
         "table": "BagHistory2025",
     }
 
     POSTGRES = {
         "url": f"jdbc:postgresql://{ServiceConfig('postgres').addr}/postgres",
-        "user": "postgres",
-        "password": "postgres",
+        "user": os.environ.get("POSTGRES_USER", ""),
+        "password": os.environ.get("POSTGRES_PASSWORD", ""),
         "driver": "org.postgresql.Driver",
         "schema": "dev",
         "table": "baghistory2025",
@@ -80,7 +82,6 @@ class SparkSchema:
     """Contains PySpark schemas used for structured reads."""
 
     def __init__(self):
-        # Schema for BagHistory2025 (based on CREATE TABLE)
         self.raw_baghistory2025 = StructType([
             StructField("facility", StringType(), False),
             StructField("bagnumber", StringType(), False),

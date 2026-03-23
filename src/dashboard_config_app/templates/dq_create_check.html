@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Create Check — {{ dashboard_code }}{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+  <div class="col-12">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('dq.hub') }}">Data Quality Hub</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('dq.check_list', dashboard_code=dashboard_code) }}">{{ dashboard_code }}</a></li>
+        <li class="breadcrumb-item active">Create Check</li>
+      </ol>
+    </nav>
+    <h2>Create Check for <code>{{ dashboard_code }}</code></h2>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-body">
+        <form method="post">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Check Name <span class="text-danger">*</span></label>
+              <input type="text" name="check_name" class="form-control" required
+                     placeholder="bag_count_parity">
+              <div class="form-text">Unique within dashboard. Use snake_case.</div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Type</label>
+              <select name="check_type" class="form-select">
+                <option value="reconciliation" selected>Reconciliation SQL</option>
+                <option value="dbt_test">dbt test</option>
+                <option value="freshness">Freshness</option>
+                <option value="elementary">elementary (OSS)</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Severity</label>
+              <select name="severity" class="form-select">
+                <option value="low">low</option>
+                <option value="medium">medium</option>
+                <option value="high" selected>high</option>
+                <option value="critical">critical</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Owner</label>
+              <input type="text" name="owner" class="form-control" placeholder="da_team">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">SQL File</label>
+              <input type="text" name="sql_file_path" class="form-control font-monospace"
+                     placeholder="bag_count_parity.sql">
+              <div class="form-text">
+                File in <code>config/dq_checks/{{ dashboard_code }}/</code>.
+                {% if sql_files %}
+                  Available: {{ sql_files | join(', ') }}
+                {% endif %}
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <textarea name="description" class="form-control" rows="2"
+                        placeholder="Kiểm tra tổng số túi/PO giữa raw data và mart"></textarea>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Source Table</label>
+              <input type="text" name="source_table" class="form-control font-monospace"
+                     placeholder='cdc."BagHistory"'>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Target Model</label>
+              <input type="text" name="target_model" class="form-control font-monospace"
+                     placeholder="dbo.khsx_fact_leadtime_order">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Grain</label>
+              <input type="text" name="grain" class="form-control font-monospace"
+                     placeholder="order_id">
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-success">Create Check</button>
+              <a href="{{ url_for('dq.check_list', dashboard_code=dashboard_code) }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><h6 class="mb-0">Tips</h6></div>
+      <div class="card-body small">
+        <ul class="mb-0">
+          <li><strong>Reconciliation SQL</strong>: so sánh source (cdc.*) vs target (mart). Query phải trả về chỉ rows lệch.</li>
+          <li><strong>dbt test</strong>: chạy <code>dbt test --select ...</code>. Cấu hình selector trong config_json sau.</li>
+          <li><strong>Freshness</strong>: kiểm tra khoảng cách thời gian từ lần pipeline chạy thành công gần nhất.</li>
+          <li><strong>elementary (OSS)</strong>: chạy <code>dbt test</code> theo selector và sinh report HTML qua <code>edr report</code>.</li>
+          <li class="mt-2">Nếu chưa có SQL file, dùng <strong>Spec Wizard</strong> để tạo file hướng dẫn cho Agent sinh SQL.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -14,9 +14,9 @@ def test_azure_ad_auth():
     
     # You can set these via environment variables or use defaults
     import os
-    tenant_id = os.getenv("POWER_BI_TENANT_ID", "9f099471-0720-426f-8f6c-52c1778c5d1e")
-    client_id = os.getenv("POWER_BI_CLIENT_ID", "5b90edb8-a041-4c65-b72d-f92fbe843c85")
-    client_secret = os.getenv("POWER_BI_CLIENT_SECRET", "das8Q~.cPBPSodewUX7DtGjIlmSZbt0cF18.ebrD")
+    tenant_id = os.getenv("POWER_BI_TENANT_ID", "")
+    client_id = os.getenv("POWER_BI_CLIENT_ID", "")
+    client_secret = os.getenv("POWER_BI_CLIENT_SECRET", "")
     
     token_url = f"https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token"
     

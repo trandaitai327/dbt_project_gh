@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}Spec Wizard — {{ dashboard_code }}{% endblock %}
+
+{% block content %}
+<style>
+  .wizard-step { display: none; }
+  .wizard-step.active { display: block; }
+  .step-indicator .step { display: inline-block; width: 2.5rem; height: 2.5rem; line-height: 2.5rem; text-align: center; border-radius: 50%; background: #e9ecef; color: #6c757d; font-weight: bold; margin-right: 0.5rem; }
+  .step-indicator .step.active { background: #0d6efd; color: #fff; }
+  .step-indicator .step.completed { background: #198754; color: #fff; }
+</style>
+
+<div class="row mb-3">
+  <div class="col-12">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('dq.hub') }}">Data Quality Hub</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('dq.check_list', dashboard_code=dashboard_code) }}">{{ dashboard_code }}</a></li>
+        <li class="breadcrumb-item active">Spec Wizard</li>
+      </ol>
+    </nav>
+    <h2>Spec Wizard: <code>{{ dashboard_code }}</code></h2>
+    <p class="text-muted">
+      Thu thập thông tin theo 5 bước. Kết quả: file <code>.spec.md</code> hướng dẫn Agent sinh SQL check.
+    </p>
+  </div>
+</div>
+
+<!-- Step indicator -->
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="step-indicator">
+      <span class="step active" id="ind-1">1</span>
+      <span class="step" id="ind-2">2</span>
+      <span class="step" id="ind-3">3</span>
+      <span class="step" id="ind-4">4</span>
+      <span class="step" id="ind-5">5</span>
+      <span class="ms-3 text-muted" id="step-label">Identity</span>
+    </div>
+  </div>
+</div>
+
+<form method="post" id="wizardForm">
+  <!-- Step 1: Identity -->
+  <div class="wizard-step active" id="step-1">
+    <div class="card">
+      <div class="card-header"><h5 class="mb-0">Step 1: Check Identity</h5></div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Check Name <span class="text-danger">*</span></label>
+            <input type="text" name="check_name" class="form-control" required placeholder="bag_count_parity">
+            <div class="form-text">Unique, snake_case. Sẽ dùng làm tên file SQL.</div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Type</label>
+            <select name="check_type" class="form-select">
+              <option value="reconciliation" selected>Reconciliation SQL</option>
+              <option value="dbt_test">dbt test</option>
+              <option value="freshness">Freshness</option>
+              <option value="elementary">elementary (OSS)</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Severity</label>
+            <select name="severity" class="form-select">
+              <option value="low">low</option>
+              <option value="medium">medium</option>
+              <option value="high" selected>high</option>
+              <option value="critical">critical</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Owner</label>
+            <input type="text" name="owner" class="form-control" placeholder="da_team">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: Business Definition -->
+  <div class="wizard-step" id="step-2">
+    <div class="card">
+      <div class="card-header"><h5 class="mb-0">Step 2: Business Definition</h5></div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Business Context</label>
+            <textarea name="business_context" class="form-control" rows="3"
+              placeholder="Metric/KPI cần kiểm tra là gì? Ví dụ: Tổng số túi (bag) theo PO trên dashboard phải khớp với ERP."></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label">ERP Logic (ngôn ngữ tự nhiên)</label>
+            <textarea name="erp_logic" class="form-control" rows="4"
+              placeholder="Mô tả cách ERP tính metric này. Ví dụ: ERP đếm số BagNumber distinct từ bảng BagHistory WHERE Status NOT IN ('X','DEL'), GROUP BY OrderID."></textarea>
+            <div class="form-text">Mô tả càng chi tiết, Agent sinh SQL càng chính xác.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3: Data Mapping -->
+  <div class="wizard-step" id="step-3">
+    <div class="card">
+      <div class="card-header"><h5 class="mb-0">Step 3: Data Mapping</h5></div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Source Raw Table(s)</label>
+            <input type="text" name="source_table" class="form-control font-monospace"
+              placeholder='cdc."BagHistory"'>
+            <div class="form-text">Table(s) trong Postgres chứa raw data (mirror từ SQL Server qua Airbyte).</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Target Mart Model / dbt selector</label>
+            <input type="text" name="target_model" class="form-control font-monospace"
+              placeholder="dbo.khsx_fact_leadtime_order">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Grain (Join Key)</label>
+            <input type="text" name="grain" class="form-control font-monospace" placeholder="order_id">
+            <div class="form-text">Cột dùng để join/so sánh giữa source và target.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Source Value Column(s)</label>
+            <input type="text" name="source_value_columns" class="form-control font-monospace"
+              placeholder="COUNT(DISTINCT BagNumber)">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Target Value Column(s)</label>
+            <input type="text" name="target_value_columns" class="form-control font-monospace"
+              placeholder="po_bag_count">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Source Filter</label>
+            <input type="text" name="source_filter" class="form-control font-monospace"
+              placeholder='Status NOT IN (&#39;X&#39;, &#39;DEL&#39;)'>
+            <div class="form-text">WHERE clause phía source (nếu có).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 4: Compare Rules -->
+  <div class="wizard-step" id="step-4">
+    <div class="card">
+      <div class="card-header"><h5 class="mb-0">Step 4: Compare Rules</h5></div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Compare Mode</label>
+            <select name="compare_mode" class="form-select">
+              <option value="exact" selected>Exact (delta = 0)</option>
+              <option value="tolerance_pct">Tolerance %</option>
+              <option value="tolerance_abs">Tolerance absolute</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Tolerance (nếu dùng)</label>
+            <input type="text" name="tolerance_pct" class="form-control" placeholder="0.5">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">NULL Handling</label>
+            <select name="null_handling" class="form-select">
+              <option value="treat as mismatch" selected>Treat as mismatch</option>
+              <option value="treat as zero">Treat NULL as 0</option>
+              <option value="ignore">Ignore NULLs</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Warn threshold (abs)</label>
+            <input type="number" name="warn_abs" class="form-control" value="0" min="0">
+            <div class="form-text">Mismatches <= này = pass/warn.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Fail threshold (abs)</label>
+            <input type="number" name="fail_abs" class="form-control" value="1" min="0">
+            <div class="form-text">Mismatches > này = fail.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Sample size</label>
+            <input type="number" name="sample_size" class="form-control" value="50" min="1" max="500">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 5: Runtime & Ops -->
+  <div class="wizard-step" id="step-5">
+    <div class="card">
+      <div class="card-header"><h5 class="mb-0">Step 5: Runtime & Ops</h5></div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Timeout (seconds)</label>
+            <input type="number" name="timeout_seconds" class="form-control" value="600" min="30">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Fail Policy</label>
+            <select name="fail_policy" class="form-select">
+              <option value="fail_closed" selected>Fail Closed (block refresh)</option>
+              <option value="fail_open">Fail Open (warn only)</option>
+            </select>
+            <div class="form-text">fail_closed = ngưng Power BI refresh khi check fail.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-3 border-info">
+      <div class="card-body">
+        <h6>Summary</h6>
+        <p class="text-muted mb-1">
+          Bấm <strong>Generate Spec</strong> sẽ:
+        </p>
+        <ol class="small text-muted mb-0">
+          <li>Tạo file <code>.spec.md</code> trong <code>config/dq_checks/{{ dashboard_code }}/</code></li>
+          <li>Đăng ký check definition (inactive) trong DB</li>
+          <li>Bạn dùng Agent (Cursor AI) mở file spec để sinh SQL check</li>
+          <li>Sau đó quay lại đây, đặt SQL file path, bật Active, và chạy check</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="row mt-4">
+    <div class="col-12 d-flex justify-content-between">
+      <button type="button" class="btn btn-outline-secondary" id="prevBtn" onclick="changeStep(-1)" disabled>
+        Previous
+      </button>
+      <div>
+        <button type="button" class="btn btn-primary" id="nextBtn" onclick="changeStep(1)">
+          Next
+        </button>
+        <button type="submit" class="btn btn-success d-none" id="submitBtn">
+          Generate Spec
+        </button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 5;
+  const stepLabels = { 1: 'Identity', 2: 'Business Definition', 3: 'Data Mapping', 4: 'Compare Rules', 5: 'Runtime & Ops' };
+
+  function changeStep(direction) {
+    const nextStep = currentStep + direction;
+    if (nextStep < 1 || nextStep > totalSteps) return;
+
+    document.getElementById('step-' + currentStep).classList.remove('active');
+    document.getElementById('step-' + nextStep).classList.add('active');
+
+    document.getElementById('ind-' + currentStep).classList.remove('active');
+    if (direction > 0) document.getElementById('ind-' + currentStep).classList.add('completed');
+    else document.getElementById('ind-' + currentStep).classList.remove('completed');
+    document.getElementById('ind-' + nextStep).classList.add('active');
+
+    currentStep = nextStep;
+    document.getElementById('step-label').textContent = stepLabels[currentStep];
+
+    document.getElementById('prevBtn').disabled = (currentStep === 1);
+    if (currentStep === totalSteps) {
+      document.getElementById('nextBtn').classList.add('d-none');
+      document.getElementById('submitBtn').classList.remove('d-none');
+    } else {
+      document.getElementById('nextBtn').classList.remove('d-none');
+      document.getElementById('submitBtn').classList.add('d-none');
+    }
+  }
+</script>
+{% endblock %}

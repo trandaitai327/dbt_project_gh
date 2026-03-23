@@ -60,3 +60,8 @@ models:
       dim_bag:
         +post-hook:
           - "CREATE INDEX IF NOT EXISTS idx_dim_bag_bag_number ON core.dim_bag(bag_number)"
+
+  # Elementary dbt package models will be created under this schema.
+  # Elementary uses the installed package to load dbt test results & dbt artifacts.
+  elementary:
+    +schema: "elementary"

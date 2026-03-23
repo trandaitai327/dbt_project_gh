@@ -29,7 +29,7 @@ AIRBYTE_SYNC_KEYS = [
     # stg_bagheader, khsx_stg_baghistory  ← Bagheader2026, Baghistory2026
     #"mssql__bag_header__2026",
     #"mssql__bag_history__2026",
-    "cdc__mssql__bag_2026",
+    "cdc__mssql__bag__2026",
     "cdc__mssql__bag_header",
     "cdc__mssql__bag_history",
     # Dữ liệu lịch sử 2024/2025 - đã sync 1 lần, không cần sync định kỳ:
@@ -40,7 +40,7 @@ AIRBYTE_SYNC_KEYS = [
     # khsx_stg_tblpacking ← tblPacking
     "cdc__mssql__packing",
     # khsx_stg_tblpacking ← tblPacking2026
-    "cdc__mssql__packing_2026",
+    "cdc__mssql__packing__2026",
     # khsx_stg_tblinvoice ← tblInvoice
     "cdc__mssql__invoice",
     # stg_tblefficdetail (→ khsx_stg_bag_department, khsx_stg_bag_department_wax) ← tblEfficDetail

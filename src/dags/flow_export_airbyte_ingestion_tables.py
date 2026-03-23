@@ -70,7 +70,7 @@ def export_airbyte_ingestion_tables_dag():
     vào bảng Postgres `dbo.airbyte_ingestion_tables` (overwrite mode).
 
     Bọc lại logic trong `jobs.export_airbyte_ingestion_tables`:
-      - Lấy danh sách connections & sources từ Airbyte.
+      - Lấy danh sách connections (chỉ bật/active) & sources từ Airbyte.
       - Build ingestion rows cho từng stream.
       - Ghi (TRUNCATE + INSERT) vào bảng `dbo.airbyte_ingestion_tables`.
     """

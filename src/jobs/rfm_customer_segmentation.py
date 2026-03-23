@@ -30,7 +30,7 @@ from sqlalchemy import create_engine
 # pd.set_option("display.max_columns", None)
 
 # Database
-DB_URL = "postgresql+psycopg2://postgres:postgres@172.17.90.120:5432/postgres"
+DB_URL = os.environ.get("DWH_DATABASE_URL", "")
 SOURCE_QUERY = "select * from test.khsx_dim_sales_order"
 
 # Modeling
@@ -123,6 +123,8 @@ def build_evaluation_window(analysis_date: str):
 # 4. IO
 # ======================
 def get_engine():
+    if not DB_URL:
+        raise RuntimeError("DWH_DATABASE_URL environment variable is not set")
     return create_engine(DB_URL)
 
 

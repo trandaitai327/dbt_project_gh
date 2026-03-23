@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import List, Dict, Any, Optional
 from datetime import datetime
+import importlib
+import os
 import subprocess
 
 from flask import (
@@ -42,10 +44,24 @@ from pathlib import Path
 
 _BASE_DIR = Path(__file__).resolve().parents[1]  # trỏ tới thư mục src/
 _DAGS_DIR = _BASE_DIR / "dags"
-if str(_DAGS_DIR) not in sys.path:
-    sys.path.append(str(_DAGS_DIR))
+_DAGS_PATH = str(_DAGS_DIR)
+if _DAGS_PATH not in sys.path:
+    # insert(0): ưu tiên src/dags, tránh trùng tên module trên sys.path
+    sys.path.insert(0, _DAGS_PATH)
 
-from airbyte_common import get_airbyte_connection
+
+def _airbyte_common_runtime():
+    """
+    Luôn đọc lại ``dags/airbyte_common.py`` từ disk.
+
+    Flask (và ``from airbyte_common import ...`` một lần lúc start) giữ bản
+    ``AIRBYTE_CONNECTIONS`` cũ trong ``sys.modules``. Sau khi regenerate file
+    hoặc thêm key mới (vd: ``mssql__hr_org``), process chưa restart sẽ vẫn
+    KeyError / thiếu ``connection_id`` khi auto-fill.
+    """
+    import airbyte_common
+
+    return importlib.reload(airbyte_common)
 
 
 bp = Blueprint("dashboard_config_app", __name__)
@@ -120,9 +136,8 @@ def _run_dbt_compile(section: str = "manage_dbt_models") -> None:
         )
 
 
-# Credentials cho authentication
-AUTH_USERNAME = "sevago@sip.com.vn"
-AUTH_PASSWORD = "sevago"
+AUTH_USERNAME = os.environ.get("DASHBOARD_AUTH_USERNAME", "sevago@sip.com.vn")
+AUTH_PASSWORD = os.environ.get("DASHBOARD_AUTH_PASSWORD", "sevago")
 
 
 def login_required(f):
@@ -517,6 +532,9 @@ def _generate_sources_airbyte_yml() -> Path:
     File này chứa các bảng raw được ingest từ Airbyte, với meta.airbyte_connection_key
     để mapping với connection_id trong airbyte_common.py.
 
+    Bản ghi có ``connection_name`` bắt đầu bằng prefix "cdc" (không phân biệt hoa thường)
+    thuộc source ``cdc`` (schema ``cdc``); các bản ghi còn lại thuộc source ``raw`` (schema ``raw``).
+
     Lưu ý: File sources_manual.yml (nếu có) sẽ chứa các bảng raw khác không từ Airbyte.
     dbt sẽ tự động merge cả 2 file khi compile.
     """
@@ -539,16 +557,25 @@ def _generate_sources_airbyte_yml() -> Path:
             f"Không thể đọc bảng dbo.airbyte_ingestion_tables: {type(exc).__name__}: {exc}"
         ) from exc
 
-    # Group streams theo connection_name
-    streams_by_connection: Dict[str, List[str]] = {}
+    def _is_cdc_connection(name: str) -> bool:
+        return name.lower().startswith("cdc")
+
+    # Group streams theo connection_name, tách raw vs cdc theo prefix connection_name
+    raw_by_connection: Dict[str, List[str]] = {}
+    cdc_by_connection: Dict[str, List[str]] = {}
     for row in rows:
         stream_name = row.get("stream_name")
         connection_name = row.get("connection_name")
         if not stream_name or not connection_name:
             continue
-        if connection_name not in streams_by_connection:
-            streams_by_connection[connection_name] = []
-        streams_by_connection[connection_name].append(stream_name)
+        bucket = (
+            cdc_by_connection
+            if _is_cdc_connection(connection_name)
+            else raw_by_connection
+        )
+        if connection_name not in bucket:
+            bucket[connection_name] = []
+        bucket[connection_name].append(stream_name)
 
     # Đường dẫn file đích: dbt_project/models/staging/sources_airbyte.yml
     dbt_project_dir = _BASE_DIR.parent / "dbt_project"
@@ -567,6 +594,11 @@ def _generate_sources_airbyte_yml() -> Path:
     lines.append("# để mapping với connection_id trong airbyte_common.py.")
     lines.append("#")
     lines.append(
+        "# connection_name bắt đầu bằng prefix \"cdc\" → source cdc (schema cdc); "
+        "còn lại → source raw (schema raw)."
+    )
+    lines.append("#")
+    lines.append(
         "# WARNING: Không nên chỉnh sửa file này bằng tay; hãy dùng Dashboard Config App để regenerate."
     )
     lines.append("#")
@@ -577,18 +609,30 @@ def _generate_sources_airbyte_yml() -> Path:
     lines.append("version: 2")
     lines.append("")
     lines.append("sources:")
-    lines.append("  - name: raw")
-    lines.append("    database: postgres")
-    lines.append("    schema: raw")
-    lines.append("    tables:")
 
-    # Generate tables với meta.airbyte_connection_key
-    for connection_name in sorted(streams_by_connection.keys()):
-        streams = sorted(streams_by_connection[connection_name])
-        for stream_name in streams:
-            lines.append(f"      - name: {stream_name}")
-            lines.append("        meta:")
-            lines.append(f"          airbyte_connection_key: {connection_name}")
+    def _append_tables_for_source(
+        lines_out: List[str],
+        source_name: str,
+        schema_name: str,
+        streams_by_connection: Dict[str, List[str]],
+    ) -> None:
+        lines_out.append(f"  - name: {source_name}")
+        lines_out.append("    database: postgres")
+        lines_out.append(f"    schema: {schema_name}")
+        lines_out.append("    tables:")
+        for connection_name in sorted(streams_by_connection.keys()):
+            streams = sorted(streams_by_connection[connection_name])
+            for stream_name in streams:
+                lines_out.append(f"      - name: {stream_name}")
+                lines_out.append("        meta:")
+                lines_out.append(f"          airbyte_connection_key: {connection_name}")
+
+    if raw_by_connection:
+        _append_tables_for_source(lines, "raw", "raw", raw_by_connection)
+    if cdc_by_connection:
+        _append_tables_for_source(lines, "cdc", "cdc", cdc_by_connection)
+    if not raw_by_connection and not cdc_by_connection:
+        _append_tables_for_source(lines, "raw", "raw", {})
 
     content = "\n".join(lines) + "\n"
     target_path.write_text(content, encoding="utf-8")
@@ -1014,12 +1058,13 @@ def edit_dashboard(dashboard_id: int):
                     _, airbyte_keys = get_dbt_models_and_airbyte_keys_for_dashboard(
                         dashboard.code
                     )
+                    ab_mod = _airbyte_common_runtime()
                     for key in sorted(airbyte_keys):
                         # Tự động map key -> connection_id từ code (dags.airbyte_common)
                         connection_id = ""
                         connection_name = ""
                         try:
-                            airbyte_conf = get_airbyte_connection(key)
+                            airbyte_conf = ab_mod.get_airbyte_connection(key)
                             connection_id = airbyte_conf.id
                             connection_name = airbyte_conf.ui_name
                         except Exception as exc:  # pragma: no cover
@@ -1122,12 +1167,13 @@ def edit_dashboard(dashboard_id: int):
                     )
                     airbyte_keys = set()
 
+                ab_mod = _airbyte_common_runtime()
                 for key in sorted(airbyte_keys):
                     # Ưu tiên lấy connection_id từ cấu hình code (dags.airbyte_common)
                     connection_id = ""
                     connection_name = ""
                     try:
-                        airbyte_conf = get_airbyte_connection(key)
+                        airbyte_conf = ab_mod.get_airbyte_connection(key)
                         connection_id = airbyte_conf.id
                         connection_name = airbyte_conf.ui_name
                     except Exception as exc:  # pragma: no cover - key có thể chưa được khai báo

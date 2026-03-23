@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Check: {{ check.check_name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+  <div class="col-12">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('dq.hub') }}">Data Quality Hub</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('dq.check_list', dashboard_code=dashboard_code) }}">{{ dashboard_code }}</a></li>
+        <li class="breadcrumb-item active">{{ check.check_name }}</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Left: Edit form -->
+  <div class="col-lg-7">
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Check Definition</h5>
+        <div class="d-flex gap-2">
+          <form method="post" action="{{ url_for('dq.run_all', dashboard_code=dashboard_code) }}">
+            <input type="hidden" name="check_ids" value="{{ check.id }}">
+            <button type="submit" class="btn btn-primary btn-sm">Run This Check</button>
+          </form>
+          <form method="post" action="{{ url_for('dq.delete_check', dashboard_code=dashboard_code, check_id=check.id) }}"
+                onsubmit="return confirm('Delete this check?')">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+          </form>
+        </div>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Check Name</label>
+              <input type="text" name="check_name" class="form-control" value="{{ check.check_name }}" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Type</label>
+              <select name="check_type" class="form-select">
+                {% for t in ['reconciliation', 'dbt_test', 'freshness', 'elementary', 'gx'] %}
+                  <option value="{{ t }}" {% if check.check_type == t %}selected{% endif %}>{{ t }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Severity</label>
+              <select name="severity" class="form-select">
+                {% for s in ['low', 'medium', 'high', 'critical'] %}
+                  <option value="{{ s }}" {% if check.severity == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Owner</label>
+              <input type="text" name="owner" class="form-control" value="{{ check.owner or '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">SQL File Path</label>
+              <input type="text" name="sql_file_path" class="form-control font-monospace"
+                     value="{{ check.sql_file_path or '' }}"
+                     placeholder="{{ check.check_name }}.sql">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <textarea name="description" class="form-control" rows="2">{{ check.description or '' }}</textarea>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Source Table</label>
+              <input type="text" name="source_table" class="form-control font-monospace"
+                     value="{{ check.source_table or '' }}" placeholder='cdc."BagHistory"'>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Target Model</label>
+              <input type="text" name="target_model" class="form-control font-monospace"
+                     value="{{ check.target_model or '' }}" placeholder="dbo.khsx_fact_leadtime_order">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Grain</label>
+              <input type="text" name="grain" class="form-control font-monospace"
+                     value="{{ check.grain or '' }}" placeholder="order_id">
+            </div>
+            <div class="col-md-3">
+              <div class="form-check mt-4">
+                <input type="checkbox" name="is_active" class="form-check-input" id="isActive"
+                  {% if check.is_active %}checked{% endif %}>
+                <label class="form-check-label" for="isActive">Active</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- SQL Preview -->
+    {% if sql_content %}
+    <div class="card mb-4">
+      <div class="card-header">
+        <h6 class="mb-0">SQL Content <small class="text-muted">({{ sql_path }})</small></h6>
+      </div>
+      <div class="card-body p-0">
+        <pre class="p-3 mb-0" style="max-height: 500px; overflow: auto; font-size: 0.8rem; background: #f8f9fa;">{{ sql_content }}</pre>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Right: Run history for this check -->
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Recent Results ({{ last_results|length }})</h5>
+      </div>
+      <div class="card-body p-0">
+        {% if last_results %}
+        <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+          <table class="table table-sm table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Status</th>
+                <th>Mismatch</th>
+                <th>Duration</th>
+                <th>Executed</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in last_results %}
+              <tr>
+                <td>
+                  {% if r.status == 'pass' %}
+                    <span class="badge bg-success">pass</span>
+                  {% elif r.status == 'warn' %}
+                    <span class="badge bg-warning text-dark">warn</span>
+                  {% elif r.status == 'fail' %}
+                    <span class="badge bg-danger">fail</span>
+                  {% else %}
+                    <span class="badge bg-secondary">{{ r.status }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if r.mismatch_count is not none %}
+                    {{ r.mismatch_count }}
+                    {% if r.mismatch_pct is not none %}
+                      <small class="text-muted">({{ r.mismatch_pct }}%)</small>
+                    {% endif %}
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td>
+                  {% if r.duration_ms is not none %}
+                    {{ "%.1f"|format(r.duration_ms / 1000) }}s
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td><small>{{ r.executed_at.strftime('%m-%d %H:%M') if r.executed_at else '—' }}</small></td>
+                <td>
+                  <a href="{{ url_for('dq.run_detail', batch_id=r.run_batch_id) }}"
+                     class="btn btn-outline-primary btn-sm py-0 px-1" title="View run">
+                    View
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">No results yet. Run this check first.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Meta info -->
+    {% if check.spec_md_path %}
+    <div class="card mt-3">
+      <div class="card-header"><h6 class="mb-0">Spec File</h6></div>
+      <div class="card-body">
+        <code class="small">{{ check.spec_md_path }}</code>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if check.config_json %}
+    <div class="card mt-3">
+      <div class="card-header"><h6 class="mb-0">Config JSON</h6></div>
+      <div class="card-body p-0">
+        <pre class="p-3 mb-0 small" style="max-height: 200px; overflow: auto;">{{ check.config_json | tojson(indent=2) }}</pre>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
