@@ -1,6 +1,14 @@
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
+
+# Đảm bảo src/ nằm trên sys.path để sibling package `config` luôn resolve được,
+# bất kể Flask được gọi từ thư mục nào hoặc với FLASK_APP dạng src.dashboard_config_app.
+_SRC_ROOT = str(Path(__file__).resolve().parents[1])
+if _SRC_ROOT not in sys.path:
+    sys.path.insert(0, _SRC_ROOT)
 
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
@@ -62,8 +70,10 @@ def create_app() -> Flask:
 
     # Đăng ký blueprint
     from .routes import bp as main_bp
+    from .routes_data_quality import dq_bp
 
     app.register_blueprint(main_bp)
+    app.register_blueprint(dq_bp)
 
     # Tự động tạo bảng nếu chưa có
     with app.app_context():
